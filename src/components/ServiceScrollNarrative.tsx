@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Check, FileText, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
+import { ArrowRight, Check, FileText, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
 import { PrimaryButton } from './CommonUI';
 
 export interface NarrativeStep {
@@ -353,8 +353,8 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
             </p>
           </div>
           <PrimaryButton onClick={onBackToLogin} className="shrink-0">
-            <ArrowUp className="w-4 h-4" aria-hidden="true" />
-            <span>Volver al inicio de sesión</span>
+            <span>Iniciar sesión</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </PrimaryButton>
         </div>
       </div>
