@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -24,6 +24,8 @@ import {
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { ServiceScrollNarrative } from '../components/ServiceScrollNarrative';
 import { CampoRegistro, validarDatosRegistro } from '../services/domainRules';
+
+const SpaceMaintenanceHero3D = lazy(() => import('../components/SpaceMaintenanceHero3D'));
 
 export function LoginScreen() {
   const { pathname, navigate, login, registrarCuenta, loginNotice, clearLoginNotice, resetDemoData } = useApp();
@@ -284,36 +286,52 @@ export function LoginScreen() {
         </div>
       </header>
 
-      {/* Full-Bleed Alpine Blue-Hour Photographic Hero */}
-      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px]">
-        {/* Atmospheric Alpine Blue-Hour Photography Layer */}
+      {/* Full-Bleed Outer Space & Black Hole Hero with Orbiting 3D Maintenance Assets */}
+      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] bg-[#0a0b12] text-[#ededf3]">
+        {/* Deep Space Black Hole Photographic Layer */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
           <img
-            src="/assets/hero-blue-hour.jpg"
+            src="/assets/hero-space-blackhole.jpg"
             alt=""
             className="w-full h-full object-cover object-center"
           />
+          {/* Left-side editorial contrast scrim + seamless fade into page canvas */}
           <div
             className="absolute inset-0"
-            style={{ background: 'var(--hero-scrim)' }}
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(10, 11, 18, 0.88) 0%, rgba(10, 11, 18, 0.56) 46%, rgba(10, 11, 18, 0.14) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-[180px]"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(10, 11, 18, 0) 0%, var(--bg-canvas) 100%)',
+            }}
           />
         </div>
 
-        {/* Centered Mercury Editorial Stack */}
-        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-28">
-          <div className="max-w-[700px] space-y-6">
-            <p className="nav-label text-[var(--text-secondary)]">
+        {/* Interactive 3D Orbiting Maintenance Objects (Gear, Wrench, Server, Facility, Hex Nuts) */}
+        <Suspense fallback={null}>
+          <SpaceMaintenanceHero3D className="absolute inset-0 z-[5] w-full h-full" />
+        </Suspense>
+
+        {/* Left-Aligned Editorial Stack over Starry Negative Space */}
+        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center py-20 lg:py-24">
+          <div className="max-w-[580px] space-y-6">
+            <p className="nav-label text-[#c3c3cc]">
               Plataforma corporativa · Gestión de mantenimiento
             </p>
-            <h1 className="text-[40px] sm:text-[54px] lg:text-[64px] leading-[1.08] tracking-[0.01em] font-[480] text-[var(--text-primary)]">
+            <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] text-[#ededf3]">
               Cada falla reportada, en un solo lugar.
             </h1>
-            <p className="text-[17px] sm:text-[18px] leading-[1.48] font-[400] text-[var(--text-secondary)] max-w-[560px] mx-auto">
+            <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[400] text-[#c3c3cc] max-w-[500px]">
               Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
             </p>
 
             {/* Primary Actions */}
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="pt-3 flex flex-wrap items-center gap-3.5">
               <PrimaryButton
                 type="button"
                 data-testid="btn-abrir-login-hero"
@@ -326,7 +344,7 @@ export function LoginScreen() {
               <OutlineButton
                 type="button"
                 onClick={() => scrollToSection('servicio-narrativa')}
-                className="!px-6 !py-3 !text-[16px]"
+                className="!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10"
               >
                 <span>Conocer el servicio</span>
                 <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -335,28 +353,28 @@ export function LoginScreen() {
           </div>
 
           {/* Quiet Operational Strip at Hero Base */}
-          <div className="mt-16 sm:mt-20 pt-8 border-t border-[var(--border-subtle)] w-full max-w-[780px] grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center">
+          <div className="mt-16 sm:mt-20 pt-7 border-t border-white/12 w-full max-w-[580px] grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
-              <p className="text-[22px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+              <p className="text-[21px] font-[480] tracking-[0.01em] text-[#ededf3] tabular-nums">
                 4 tipos
               </p>
-              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.4]">
+              <p className="text-[13px] text-[#c3c3cc]/80 mt-1 leading-[1.4]">
                 Equipos, planta, maquinaria y herramientas
               </p>
             </div>
             <div>
-              <p className="text-[22px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+              <p className="text-[21px] font-[480] tracking-[0.01em] text-[#ededf3] tabular-nums">
                 3 roles
               </p>
-              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.4]">
+              <p className="text-[13px] text-[#c3c3cc]/80 mt-1 leading-[1.4]">
                 Acceso separado para cliente, técnico y admin
               </p>
             </div>
             <div>
-              <p className="text-[22px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+              <p className="text-[21px] font-[480] tracking-[0.01em] text-[#ededf3] tabular-nums">
                 100%
               </p>
-              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.4]">
+              <p className="text-[13px] text-[#c3c3cc]/80 mt-1 leading-[1.4]">
                 Historial de estados y auditoría por solicitud
               </p>
             </div>
