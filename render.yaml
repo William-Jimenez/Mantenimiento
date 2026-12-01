@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: plataforma-mantenimiento
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install --include=dev --legacy-peer-deps && npm run build:render
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false

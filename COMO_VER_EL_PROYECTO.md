@@ -212,3 +212,25 @@ Para desplegar la aplicación en Windows Server o Windows con Internet Informati
 
 2. **Guía completa y configuraciones avanzadas:**
    Consulta el documento oficial [docs/DESPLIEGUE_IIS.md](docs/DESPLIEGUE_IIS.md) para conocer las arquitecturas disponibles (Reverse Proxy con ARR, iisnode nativo y Static SPA), configuración de Application Pools sin código administrado, permisos de carpetas para `IIS_IUSRS` y validación de endpoints en IIS.
+
+---
+
+## 10. Despliegue en la Nube con Render (`render.yaml`)
+
+El repositorio está listo para desplegarse directamente en **Render** (plan gratuito `free`) sirviendo tanto el frontend SPA como la API REST `/api` en un solo servicio web Node.js:
+
+### Opción A: Despliegue automático con Blueprint (Recomendada)
+1. Ingresa a [dashboard.render.com](https://dashboard.render.com) y haz clic en **New + > Blueprint**.
+2. Conecta tu repositorio de GitHub (`William-Jimenez/Mantenimiento`).
+3. Render leerá automáticamente [render.yaml](render.yaml), `.node-version` (`22.14.0`) y `.npmrc` (`legacy-peer-deps=true`).
+4. Opcionalmente ingresa `GEMINI_API_KEY` (si la dejas vacía, la plataforma funciona igualmente con clasificación local).
+5. Haz clic en **Apply** y abre la URL pública `https://<tu-servicio>.onrender.com` cuando el *health check* `/api/health` marque **Live**.
+
+### Opción B: Servicio Web manual en Render
+Si prefieres crearlo desde **New + > Web Service**:
+* **Branch:** `main`
+* **Runtime:** `Node`
+* **Build Command:** `npm install --include=dev --legacy-peer-deps && npm run build:render`
+* **Start Command:** `npm run start:render`
+* **Health Check Path:** `/api/health`
+* **Variables de entorno:** `NODE_VERSION=22.14.0`, `NODE_ENV=production` y (opcional) `GEMINI_API_KEY`.

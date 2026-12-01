@@ -3,12 +3,18 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "build:server": "esbuild src/server/productionServer.ts --bundle --platform=node --format=cjs --target=node20 --outfile=server.cjs --packages=external && esbuild src/server/productionServer.ts --bundle --platform=node --format=esm --target=node20 --outfile=server.mjs --packages=external",
-    "start": "node server.cjs",
+    "build:server": "esbuild src/server/productionServer.ts --bundle --platform=node --format=cjs --target=node22 --outfile=server.cjs --packages=external && esbuild src/server/productionServer.ts --bundle --platform=node --format=esm --target=node22 --outfile=server.mjs --packages=external",
+    "build:render": "npm run build && npm run build:server",
+    "start": "node server.mjs",
+    "start:render": "node server.mjs",
+    "start:cjs": "node server.cjs",
     "deploy:iis": "powershell -ExecutionPolicy Bypass -File scripts/deploy-iis.ps1",
     "install:rewrite": "powershell -ExecutionPolicy Bypass -File scripts/install-url-rewrite.ps1",
     "clean": "rm -rf dist server.js server.cjs server.mjs",

@@ -86,9 +86,13 @@ npm.cmd run test:jules
 npm.cmd run ecc:verify
 
 # 7. Compilar frontend (dist/) y servidor de producción (server.cjs / server.mjs)
-npm.cmd run build
-npm.cmd run build:server
+npm.cmd run build:render
 ```
+
+Para desplegar y abrir el proyecto en **Render** (usando el Blueprint [render.yaml](render.yaml)):
+1. En [Render](https://dashboard.render.com), selecciona **New + > Blueprint** y conecta este repositorio (`main`).
+2. Render detectará automáticamente `render.yaml`, `.node-version` (`22.14.0`) y `.npmrc` (`legacy-peer-deps=true`), ejecutará `npm install --include=dev --legacy-peer-deps && npm run build:render` y levantará `npm run start:render` con *health check* en `/api/health`.
+3. Opcionalmente configura `GEMINI_API_KEY` si deseas habilitar el análisis con Google Gemini (sin ella, la aplicación funciona completamente con respaldo local).
 
 Para levantar el backend Java con PostgreSQL en contenedores:
 
