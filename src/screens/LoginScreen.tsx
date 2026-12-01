@@ -1,14 +1,12 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
-  CheckCircle2,
+  Check,
   ChevronDown,
   Eye,
   EyeOff,
-  KeyRound,
   RotateCcw,
-  UserPlus,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LogoLockup } from '../components/ConstellationCanvas';
@@ -16,6 +14,7 @@ import {
   AlertBanner,
   FieldError,
   FieldLabel,
+  GhostButton,
   inputBaseClass,
   OutlineButton,
   PrimaryButton,
@@ -24,8 +23,6 @@ import {
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { ServiceScrollNarrative } from '../components/ServiceScrollNarrative';
 import { CampoRegistro, validarDatosRegistro } from '../services/domainRules';
-
-const HeroModel3D = lazy(() => import('../components/HeroModel3D'));
 
 export function LoginScreen() {
   const { pathname, navigate, login, registrarCuenta, loginNotice, clearLoginNotice, resetDemoData } = useApp();
@@ -41,7 +38,7 @@ export function LoginScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Estado de registro de usuario (autofill-sign-up-form & validate-input-after-interaction)
+  // Estado de registro de usuario
   const [regNombres, setRegNombres] = useState('');
   const [regApellidos, setRegApellidos] = useState('');
   const [regDocumento, setRegDocumento] = useState('');
@@ -229,76 +226,110 @@ export function LoginScreen() {
 
   return (
     <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Initial Viewport: Precision Industrial Gateway */}
+      {/* Full-Bleed Blue-Hour Photographic Hero */}
       <div
         ref={topSectionRef}
-        className="technical-grid-bg min-h-screen flex flex-col justify-between"
+        className="relative min-h-screen flex flex-col justify-between overflow-hidden"
       >
-        {/* Top Utility Header */}
-        <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
-          <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-3">
+        {/* Atmospheric Alpine Blue-Hour Photography Layer */}
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
+          <img
+            src="/assets/hero-blue-hour.jpg"
+            alt=""
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: 'var(--hero-scrim)' }}
+          />
+        </div>
+
+        {/* Transparent Frosted Top Navigation Bar */}
+        <header className="relative z-20 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
+          <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
             <LogoLockup />
-            <div className="flex items-center gap-2.5">
-              <ThemeLanguageControls />
-              <OutlineButton
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <GhostButton
                 onClick={scrollToNarrative}
-                className="!min-h-[40px] !py-1.5 !px-3.5 !text-[13px] hidden sm:inline-flex"
+                className="hidden sm:inline-flex"
               >
                 <span>Conocer el servicio</span>
-                <ArrowDown
-                  className="w-3.5 h-3.5 text-[var(--brand-primary-text)]"
-                  aria-hidden="true"
-                />
-              </OutlineButton>
+                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+              </GhostButton>
+              <ThemeLanguageControls />
             </div>
           </div>
         </header>
 
-        {/* Main Split Composition */}
-        <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center py-8 lg:py-12">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left column: Value Proposition + Structured Auth Card */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-3">
-                <p className="nav-label text-[var(--brand-primary-text)] flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="w-2 h-2 rounded-full bg-[var(--brand-accent)] inline-block"
-                  />
-                  <span>
-                    {authMode === 'register'
-                      ? 'Plataforma corporativa · Registro de cliente'
-                      : 'Plataforma corporativa · Acceso'}
-                  </span>
+        {/* Main Editorial Split Composition */}
+        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex items-center py-12 lg:py-16">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Architectural Headline & Quiet Operational Overview */}
+            <div className="lg:col-span-6 space-y-7">
+              <div className="space-y-4">
+                <p className="nav-label text-[var(--text-secondary)]">
+                  {authMode === 'register'
+                    ? 'Plataforma corporativa · Registro de cliente'
+                    : 'Plataforma corporativa · Acceso'}
                 </p>
-                <h1 className="text-[32px] sm:text-[42px] lg:text-[48px] leading-[1.08] tracking-[-0.03em] font-bold text-[var(--text-primary)]">
+                <h1 className="text-[36px] sm:text-[46px] lg:text-[56px] leading-[1.08] tracking-[0.01em] font-[480] text-[var(--text-primary)]">
                   {authMode === 'register'
                     ? 'Cree su cuenta para reportar y dar seguimiento.'
                     : 'Cada falla reportada, en un solo lugar.'}
                 </h1>
-                <p className="body-readable text-[var(--text-secondary)] max-w-[500px] text-[15px] sm:text-[16px]">
+                <p className="text-[17px] sm:text-[18px] leading-[1.45] font-[400] text-[var(--text-secondary)] max-w-[500px]">
                   {authMode === 'register'
                     ? 'Complete sus datos para habilitar su acceso como cliente y gestionar solicitudes de mantenimiento en tiempo real.'
                     : 'Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre.'}
                 </p>
               </div>
 
-              <SurfaceCard className="max-w-[500px] space-y-5">
-                {/* Segmented Mode Switcher: Iniciar sesión / Crear cuenta */}
+              <div className="pt-6 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-6 max-w-[480px]">
+                <div>
+                  <p className="text-[21px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+                    4 tipos
+                  </p>
+                  <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.35]">
+                    Equipos, planta, maquinaria y herramientas
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[21px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+                    3 roles
+                  </p>
+                  <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.35]">
+                    Acceso separado por perfil operativo
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[21px] font-[480] tracking-[0.01em] text-[var(--text-primary)] tabular-nums">
+                    100%
+                  </p>
+                  <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.35]">
+                    Historial y auditoría por solicitud
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Flat Graphite Auth Card + Demo Accounts */}
+            <div className="lg:col-span-6 w-full max-w-[500px] lg:ml-auto space-y-4">
+              <SurfaceCard className="space-y-6">
+                {/* Pill Mode Switcher */}
                 <div
                   role="tablist"
                   aria-label="Opciones de acceso"
-                  className="grid grid-cols-2 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 gap-1"
+                  className="grid grid-cols-2 rounded-[40px] bg-[var(--bg-canvas)] p-1 gap-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={authMode === 'login'}
                     onClick={() => switchMode('login')}
-                    className={`px-4 py-2 min-h-[40px] rounded-[9px] text-[13px] font-semibold tracking-[0.01em] transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
+                    className={`px-4 py-2 min-h-[40px] rounded-[40px] text-[14px] tracking-[0.005em] transition-[background-color,color] duration-150 cursor-pointer ${
                       authMode === 'login'
-                        ? 'bg-[var(--brand-primary)] text-white shadow-xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                        ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-[480]'
+                        : 'text-[var(--text-muted)] font-[400] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     Iniciar sesión
@@ -309,14 +340,13 @@ export function LoginScreen() {
                     aria-selected={authMode === 'register'}
                     onClick={() => switchMode('register')}
                     data-testid="tab-crear-cuenta"
-                    className={`px-4 py-2 min-h-[40px] rounded-[9px] text-[13px] font-semibold tracking-[0.01em] transition-[background-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                    className={`px-4 py-2 min-h-[40px] rounded-[40px] text-[14px] tracking-[0.005em] transition-[background-color,color] duration-150 cursor-pointer ${
                       authMode === 'register'
-                        ? 'bg-[var(--brand-primary)] text-white shadow-xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                        ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-[480]'
+                        : 'text-[var(--text-muted)] font-[400] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Crear cuenta</span>
+                    Crear cuenta
                   </button>
                 </div>
 
@@ -328,7 +358,7 @@ export function LoginScreen() {
                   <>
                     {errorMsg && <AlertBanner variant="error">{errorMsg}</AlertBanner>}
 
-                    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                       <div>
                         <FieldLabel htmlFor="login-correo" required>
                           Correo electrónico
@@ -361,14 +391,14 @@ export function LoginScreen() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••••"
-                            className={`${inputBaseClass} pr-11`}
+                            className={`${inputBaseClass} pr-12`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowLoginPassword((prev) => !prev)}
                             aria-label={showLoginPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                             aria-pressed={showLoginPassword}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-[8px] cursor-pointer transition-colors"
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer transition-colors"
                           >
                             {showLoginPassword ? (
                               <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -384,7 +414,7 @@ export function LoginScreen() {
                         <PrimaryButton
                           type="submit"
                           loading={submitting}
-                          className="flex-1 sm:flex-initial min-w-[140px]"
+                          className="flex-1 sm:flex-initial min-w-[148px]"
                         >
                           {submitting ? 'Ingresando…' : 'Ingresar'}
                         </PrimaryButton>
@@ -398,45 +428,33 @@ export function LoginScreen() {
                       </div>
                     </form>
 
-                    {/* SU-08: módulo "¿Olvidó su contraseña?" */}
+                    {/* SU-08: Recuperación de contraseña */}
                     <div
                       data-testid="modulo-olvido-contrasena"
-                      className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3.5 flex items-start gap-3 transition-colors hover:border-[var(--border-default)]"
+                      className="pt-5 border-t border-[var(--border-subtle)] space-y-1.5"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="w-9 h-9 rounded-[9px] bg-[var(--status-warning-soft)] border border-[var(--status-warning-border)] flex items-center justify-center shrink-0 text-[var(--status-warning-text)] mt-0.5"
+                      <a
+                        href="/recuperar-contrasena"
+                        data-testid="link-cambiar-contrasena"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          clearLoginNotice();
+                          const targetUrl = correo.trim()
+                            ? `/recuperar-contrasena?correo=${encodeURIComponent(correo.trim())}`
+                            : '/recuperar-contrasena';
+                          navigate(targetUrl);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-[14px] font-[480] text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
                       >
-                        <KeyRound className="w-4 h-4" />
-                      </span>
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <a
-                          href="/recuperar-contrasena"
-                          data-testid="link-cambiar-contrasena"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            clearLoginNotice();
-                            const targetUrl = correo.trim()
-                              ? `/recuperar-contrasena?correo=${encodeURIComponent(correo.trim())}`
-                              : '/recuperar-contrasena';
-                            navigate(targetUrl);
-                          }}
-                          className="inline-flex items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-[var(--brand-primary-text)] hover:underline underline-offset-4 transition-colors cursor-pointer w-fit"
-                        >
-                          <span>Ir a cambio y recuperación de contraseña</span>
-                          <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        </a>
-                        <p className="text-[13px] leading-[1.45] text-[var(--text-muted)]">
-                          <span className="font-medium text-[var(--text-secondary)]">
-                            ¿Olvidó su contraseña?
-                          </span>{' '}
-                          Comuníquese con el{' '}
-                          <span className="text-[var(--status-warning-text)] font-medium">
-                            Administrador
-                          </span>
-                          .
-                        </p>
-                      </div>
+                        <span>Ir a cambio y recuperación de contraseña</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                      </a>
+                      <p className="text-[13px] leading-[1.45] text-[var(--text-muted)]">
+                        <span className="text-[var(--text-secondary)]">
+                          ¿Olvidó su contraseña?
+                        </span>{' '}
+                        Comuníquese con el Administrador.
+                      </p>
                     </div>
                   </>
                 ) : (
@@ -476,7 +494,7 @@ export function LoginScreen() {
                               id="reg-nombres-error"
                               data-error
                               role="alert"
-                              className="mt-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+                              className="mt-1.5 text-[13px] text-[var(--status-danger-text)]"
                             >
                               {regFieldErrors.nombres}
                             </p>
@@ -505,7 +523,7 @@ export function LoginScreen() {
                             onBlur={() => handleFieldBlur('apellidos')}
                             aria-invalid={Boolean(regFieldErrors.apellidos)}
                             aria-describedby={regFieldErrors.apellidos ? 'reg-apellidos-error' : undefined}
-                            placeholder="Ej. Méndez Ríos"
+                            placeholder="Ej. Méndez"
                             className={getValidatedInputClass('apellidos', regApellidos)}
                           />
                           {regFieldErrors.apellidos && (
@@ -513,7 +531,7 @@ export function LoginScreen() {
                               id="reg-apellidos-error"
                               data-error
                               role="alert"
-                              className="mt-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+                              className="mt-1.5 text-[13px] text-[var(--status-danger-text)]"
                             >
                               {regFieldErrors.apellidos}
                             </p>
@@ -530,9 +548,9 @@ export function LoginScreen() {
                             id="reg-documento"
                             name="documento"
                             type="text"
-                            autoComplete="off"
+                            inputMode="numeric"
                             required
-                            minLength={4}
+                            minLength={5}
                             value={regDocumento}
                             onChange={(e) => {
                               const val = e.target.value;
@@ -544,7 +562,7 @@ export function LoginScreen() {
                             onBlur={() => handleFieldBlur('documento')}
                             aria-invalid={Boolean(regFieldErrors.documento)}
                             aria-describedby={regFieldErrors.documento ? 'reg-documento-error' : undefined}
-                            placeholder="Ej. 1032456789"
+                            placeholder="Ej. 1020304050"
                             className={getValidatedInputClass('documento', regDocumento)}
                           />
                           {regFieldErrors.documento && (
@@ -552,7 +570,7 @@ export function LoginScreen() {
                               id="reg-documento-error"
                               data-error
                               role="alert"
-                              className="mt-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+                              className="mt-1.5 text-[13px] text-[var(--status-danger-text)]"
                             >
                               {regFieldErrors.documento}
                             </p>
@@ -582,7 +600,7 @@ export function LoginScreen() {
                             onBlur={() => handleFieldBlur('correo')}
                             aria-invalid={Boolean(regFieldErrors.correo)}
                             aria-describedby={regFieldErrors.correo ? 'reg-correo-error' : undefined}
-                            placeholder="nombre@empresa.com"
+                            placeholder="laura.mendez@empresa.com"
                             className={getValidatedInputClass('correo', regCorreo)}
                           />
                           {regFieldErrors.correo && (
@@ -590,7 +608,7 @@ export function LoginScreen() {
                               id="reg-correo-error"
                               data-error
                               role="alert"
-                              className="mt-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+                              className="mt-1.5 text-[13px] text-[var(--status-danger-text)]"
                             >
                               {regFieldErrors.correo}
                             </p>
@@ -605,40 +623,46 @@ export function LoginScreen() {
 
                         <ul
                           id="reg-password-rules"
-                          className="mb-2 flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-[var(--text-secondary)] list-none p-0"
+                          className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[var(--text-muted)] list-none p-0"
                         >
                           <li className="inline-flex items-center gap-1.5">
-                            <CheckCircle2
+                            <Check
                               className={`w-3.5 h-3.5 ${
                                 cumpleLongitud
                                   ? 'text-[var(--status-success-text)]'
-                                  : 'text-[var(--text-muted)]'
+                                  : 'text-[var(--text-muted)] opacity-50'
                               }`}
                               aria-hidden="true"
                             />
-                            <span>Mínimo 10 caracteres</span>
+                            <span className={cumpleLongitud ? 'text-[var(--text-primary)]' : ''}>
+                              Mínimo 10 caracteres
+                            </span>
                           </li>
                           <li className="inline-flex items-center gap-1.5">
-                            <CheckCircle2
+                            <Check
                               className={`w-3.5 h-3.5 ${
                                 cumpleLetra
                                   ? 'text-[var(--status-success-text)]'
-                                  : 'text-[var(--text-muted)]'
+                                  : 'text-[var(--text-muted)] opacity-50'
                               }`}
                               aria-hidden="true"
                             />
-                            <span>Al menos 1 letra</span>
+                            <span className={cumpleLetra ? 'text-[var(--text-primary)]' : ''}>
+                              Al menos 1 letra
+                            </span>
                           </li>
                           <li className="inline-flex items-center gap-1.5">
-                            <CheckCircle2
+                            <Check
                               className={`w-3.5 h-3.5 ${
                                 cumpleNumero
                                   ? 'text-[var(--status-success-text)]'
-                                  : 'text-[var(--text-muted)]'
+                                  : 'text-[var(--text-muted)] opacity-50'
                               }`}
                               aria-hidden="true"
                             />
-                            <span>Al menos 1 número</span>
+                            <span className={cumpleNumero ? 'text-[var(--text-primary)]' : ''}>
+                              Al menos 1 número
+                            </span>
                           </li>
                         </ul>
 
@@ -667,14 +691,14 @@ export function LoginScreen() {
                                 : 'reg-password-rules'
                             }
                             placeholder="Mínimo 10 caracteres (letras y números)"
-                            className={`${getValidatedInputClass('password', regPassword)} pr-11`}
+                            className={`${getValidatedInputClass('password', regPassword)} pr-12`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowRegPassword((prev) => !prev)}
                             aria-label={showRegPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                             aria-pressed={showRegPassword}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-[8px] cursor-pointer transition-colors"
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer transition-colors"
                           >
                             {showRegPassword ? (
                               <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -689,21 +713,21 @@ export function LoginScreen() {
                             id="reg-password-error"
                             data-error
                             role="alert"
-                            className="mt-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+                            className="mt-1.5 text-[13px] text-[var(--status-danger-text)]"
                           >
                             {regFieldErrors.password}
                           </p>
                         )}
                       </div>
 
-                      <div className="pt-1 flex flex-wrap items-center gap-3.5">
+                      <div className="pt-2 flex flex-wrap items-center gap-4">
                         <PrimaryButton type="submit" loading={regSubmitting}>
                           {regSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
                         </PrimaryButton>
                         <button
                           type="button"
                           onClick={() => switchMode('login')}
-                          className="text-[13px] font-medium text-[var(--brand-primary-text)] hover:underline underline-offset-4 cursor-pointer min-h-[40px]"
+                          className="text-[14px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer min-h-[40px]"
                         >
                           ¿Ya tiene cuenta? Iniciar sesión
                         </button>
@@ -714,15 +738,15 @@ export function LoginScreen() {
               </SurfaceCard>
 
               {/* Collapsible Demo Accounts Card */}
-              <details className="max-w-[500px] rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 px-4 py-3 text-[13px] text-[var(--text-secondary)] group">
-                <summary className="flex items-center justify-between gap-2 cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors select-none list-none">
+              <details className="surface-card px-6 py-4 text-[13px] text-[var(--text-secondary)] group">
+                <summary className="flex items-center justify-between gap-2 cursor-pointer font-[480] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors select-none list-none">
                   <span>Cuentas disponibles para verificación de flujo</span>
                   <ChevronDown
                     className="w-4 h-4 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="mt-3 space-y-2 border-t border-[var(--border-subtle)] pt-3">
+                <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
                   {[
                     { label: 'Administrador', email: 'admin@empresa.com', pass: 'admin12345' },
                     { label: 'Empleado Técnico', email: 'tecnico@empresa.com', pass: 'Tecnico2026' },
@@ -731,10 +755,10 @@ export function LoginScreen() {
                   ].map((acc) => (
                     <div
                       key={acc.email}
-                      className="flex items-center justify-between gap-2 py-1"
+                      className="flex items-center justify-between gap-3 py-1"
                     >
                       <div className="min-w-0">
-                        <span className="font-medium text-[var(--text-primary)]">{acc.label}</span>{' '}
+                        <span className="font-[480] text-[var(--text-primary)]">{acc.label}</span>{' '}
                         <span className="font-mono-code text-[12px] text-[var(--text-muted)]">
                           ({acc.email})
                         </span>
@@ -742,13 +766,13 @@ export function LoginScreen() {
                       <button
                         type="button"
                         onClick={() => prefill(acc.email, acc.pass)}
-                        className="px-2.5 py-1 rounded-[6px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary)] hover:text-white text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
+                        className="px-3.5 py-1.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--brand-primary)] hover:text-white text-[12px] font-[480] transition-colors cursor-pointer shrink-0"
                       >
                         Usar
                       </button>
                     </div>
                   ))}
-                  <div className="pt-2 border-t border-[var(--border-subtle)]">
+                  <div className="pt-3 border-t border-[var(--border-subtle)]">
                     <button
                       type="button"
                       onClick={resetDemoData}
@@ -761,35 +785,19 @@ export function LoginScreen() {
                 </div>
               </details>
             </div>
-
-            {/* Right column: Featured interactive 3D maintenance core model (unclipped, zero zoom) */}
-            <div className="lg:col-span-6 h-[320px] sm:h-[400px] lg:h-[520px] xl:h-[560px] relative">
-              <Suspense
-                fallback={
-                  <div
-                    aria-hidden="true"
-                    className="w-full h-full flex items-center justify-center rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/40"
-                  >
-                    <div className="w-16 h-16 rounded-full border-2 border-[var(--brand-primary-border)] animate-pulse" />
-                  </div>
-                }
-              >
-                <HeroModel3D className="w-full h-full" />
-              </Suspense>
-            </div>
           </div>
         </div>
 
-        {/* Mobile scroll cue */}
-        <div className="sm:hidden px-4 pb-5 flex justify-center">
-          <OutlineButton onClick={scrollToNarrative} className="!min-h-[40px] !py-1.5 !px-4 !text-[13px]">
+        {/* Mobile Scroll Cue */}
+        <div className="relative z-10 sm:hidden px-4 pb-6 flex justify-center">
+          <OutlineButton onClick={scrollToNarrative} className="!min-h-[40px] !py-1.5 !px-5 !text-[13px]">
             <span>Conocer el servicio</span>
-            <ArrowDown className="w-3.5 h-3.5 text-[var(--brand-primary-text)]" aria-hidden="true" />
+            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
           </OutlineButton>
         </div>
       </div>
 
-      {/* Scroll-Driven Narrative Screens with 3D Interactive Scenes */}
+      {/* Below-the-Fold Editorial Product Showcase (Mercury Sections) */}
       <ServiceScrollNarrative onBackToLogin={scrollToLogin} />
     </div>
   );

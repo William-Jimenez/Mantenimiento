@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Check } from 'lucide-react';
-import { SceneVariant, ServiceScene3D } from './ServiceScene3D';
+import React from 'react';
+import { ArrowUp, Check, FileText, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
 import { PrimaryButton } from './CommonUI';
 
 export interface NarrativeStep {
@@ -10,12 +9,7 @@ export interface NarrativeStep {
   title: string;
   paragraph: string;
   highlights: string[];
-  variant: SceneVariant;
-  accentHex: string;
-  accentTextClass: string;
-  accentBadgeClass: string;
-  hudLabel: string;
-  hudMetric: string;
+  previewKind: 'assets' | 'intake' | 'dispatch' | 'audit';
 }
 
 export const SERVICE_NARRATIVE_STEPS: NarrativeStep[] = [
@@ -31,13 +25,7 @@ export const SERVICE_NARRATIVE_STEPS: NarrativeStep[] = [
       'Clasificación por criticidad',
       'Visibilidad corporativa 24/7',
     ],
-    variant: 'core-network',
-    accentHex: '#3b82f6',
-    accentTextClass: 'text-[var(--brand-primary-text)]',
-    accentBadgeClass:
-      'bg-[var(--brand-primary-soft)] border-[var(--brand-primary-border)] text-[var(--brand-primary-text)]',
-    hudLabel: 'NÚCLEO DE ACTIVOS · RED CONECTADA',
-    hudMetric: '100% Trazabilidad de recursos',
+    previewKind: 'assets',
   },
   {
     id: 'como-funciona-el-reporte',
@@ -51,13 +39,7 @@ export const SERVICE_NARRATIVE_STEPS: NarrativeStep[] = [
       'Validación automática de datos',
       'Radicación inmediata en cola',
     ],
-    variant: 'diagnostic-scanner',
-    accentHex: '#f59e0b',
-    accentTextClass: 'text-[var(--status-warning-text)]',
-    accentBadgeClass:
-      'bg-[var(--status-warning-soft)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]',
-    hudLabel: 'ESCÁNER DE DIAGNÓSTICO · RADICACIÓN',
-    hudMetric: 'Registro estructurado de fallas',
+    previewKind: 'intake',
   },
   {
     id: 'coordinacion-y-ejecucion',
@@ -71,13 +53,7 @@ export const SERVICE_NARRATIVE_STEPS: NarrativeStep[] = [
       'Versionado de análisis técnico',
       'Bitácora de intervención',
     ],
-    variant: 'precision-gears',
-    accentHex: '#10b981',
-    accentTextClass: 'text-[var(--status-success-text)]',
-    accentBadgeClass:
-      'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]',
-    hudLabel: 'SINCRONIZACIÓN · FLUJO TÉCNICO',
-    hudMetric: 'Coordinación de especialistas',
+    previewKind: 'dispatch',
   },
   {
     id: 'cierre-y-auditoria',
@@ -91,148 +67,248 @@ export const SERVICE_NARRATIVE_STEPS: NarrativeStep[] = [
       'Métricas de disponibilidad',
       'Historial por equipo y sede',
     ],
-    variant: 'shield-metrics',
-    accentHex: '#6366f1',
-    accentTextClass: 'text-[var(--ai-accent-text)]',
-    accentBadgeClass:
-      'bg-[var(--ai-accent-soft)] border-[var(--ai-accent-border)] text-[var(--ai-accent-text)]',
-    hudLabel: 'VERIFICACIÓN · INTEGRIDAD OPERATIVA',
-    hudMetric: 'Ciclo de vida auditado',
+    previewKind: 'audit',
   },
 ];
+
+function ProductPreviewCard({ kind }: { kind: NarrativeStep['previewKind'] }) {
+  if (kind === 'assets') {
+    const rows = [
+      { code: 'REC-MAQ-001', name: 'Compresor Industrial Atlas 40HP', loc: 'Planta Norte · Zona B', status: 'En atención' },
+      { code: 'REC-TI-004', name: 'Servidor de Red Core Rack-02', loc: 'Centro de Datos · Piso 2', status: 'Operativo' },
+      { code: 'REC-INS-008', name: 'Tablero Eléctrico Principal T3', loc: 'Edificio Administrativo', status: 'En revisión' },
+      { code: 'REC-HER-012', name: 'Torquímetro Digital Calibrado', loc: 'Taller de Precisión', status: 'Operativo' },
+    ];
+
+    return (
+      <div className="surface-card p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+          <div>
+            <p className="text-[12px] font-[480] text-[var(--text-muted)] uppercase tracking-[0.06em]">
+              Registro de activos
+            </p>
+            <p className="text-[18px] font-[480] text-[var(--text-primary)] mt-1">
+              Inventario operativo activo
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-[40px] bg-[var(--bg-subtle)] text-[12px] font-mono-code text-[var(--text-secondary)]">
+            4 categorías
+          </span>
+        </div>
+
+        <div className="divide-y divide-[var(--border-subtle)]">
+          {rows.map((row) => (
+            <div
+              key={row.code}
+              className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+            >
+              <div className="min-w-0">
+                <p className="text-[14px] font-[480] text-[var(--text-primary)] truncate">
+                  {row.name}
+                </p>
+                <p className="text-[12px] text-[var(--text-muted)] mt-0.5 truncate">
+                  <span className="font-mono-code">{row.code}</span> · {row.loc}
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-[40px] bg-[var(--bg-canvas)] text-[12px] text-[var(--text-secondary)] shrink-0">
+                {row.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === 'intake') {
+    return (
+      <div className="surface-card p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+          <div>
+            <p className="text-[12px] font-[480] text-[var(--text-muted)] uppercase tracking-[0.06em]">
+              Expediente #SOL-2026-014
+            </p>
+            <p className="text-[18px] font-[480] text-[var(--text-primary)] mt-1">
+              Radicación de incidencia
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-[40px] bg-[var(--bg-subtle)] text-[12px] text-[var(--text-primary)] font-[480]">
+            Validado
+          </span>
+        </div>
+
+        <div className="space-y-3.5">
+          <div className="rounded-[12px] bg-[var(--bg-canvas)] px-4 py-3.5 space-y-1">
+            <p className="text-[12px] text-[var(--text-muted)]">Recurso seleccionado</p>
+            <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+              REC-MAQ-001 · Compresor Industrial Atlas 40HP
+            </p>
+          </div>
+
+          <div className="rounded-[12px] bg-[var(--bg-canvas)] px-4 py-3.5 space-y-1">
+            <p className="text-[12px] text-[var(--text-muted)]">Descripción del hallazgo</p>
+            <p className="text-[14px] text-[var(--text-secondary)] leading-[1.5]">
+              Caída de presión intermitente en la válvula de descarga y vibración inusual durante el ciclo de carga.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-[12px] bg-[var(--bg-canvas)] px-4 py-3 flex items-center gap-2.5">
+              <FileText className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-[13px] text-[var(--text-primary)] truncate">lectura-manometro.jpg</p>
+                <p className="text-[11px] font-mono-code text-[var(--text-muted)]">JPEG · 1.4 MB</p>
+              </div>
+            </div>
+            <div className="rounded-[12px] bg-[var(--bg-canvas)] px-4 py-3 flex items-center gap-2.5">
+              <FileText className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-[13px] text-[var(--text-primary)] truncate">bitacora-turno.pdf</p>
+                <p className="text-[11px] font-mono-code text-[var(--text-muted)]">PDF · 420 KB</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === 'dispatch') {
+    const techs = [
+      { name: 'Carlos Mendoza', role: 'Especialista Electromecánico', load: '2 activas', active: true },
+      { name: 'Valeria Soto', role: 'Ingeniera de Infraestructura', load: '1 activa', active: false },
+      { name: 'Diego Herrera', role: 'Técnico de Redes y TI', load: '0 activas', active: false },
+    ];
+
+    return (
+      <div className="surface-card p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+          <div>
+            <p className="text-[12px] font-[480] text-[var(--text-muted)] uppercase tracking-[0.06em]">
+              Despacho técnico
+            </p>
+            <p className="text-[18px] font-[480] text-[var(--text-primary)] mt-1">
+              Asignación por carga vigente
+            </p>
+          </div>
+          <Wrench className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
+        </div>
+
+        <div className="space-y-2.5">
+          {techs.map((tech) => (
+            <div
+              key={tech.name}
+              className={`rounded-[12px] px-4 py-3.5 flex items-center justify-between gap-3 ${
+                tech.active
+                  ? 'bg-[var(--bg-subtle)] border border-[var(--border-strong)]'
+                  : 'bg-[var(--bg-canvas)]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <UserCheck className="w-4 h-4 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-[480] text-[var(--text-primary)] truncate">
+                    {tech.name}
+                  </p>
+                  <p className="text-[12px] text-[var(--text-muted)] truncate">{tech.role}</p>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-[40px] bg-[var(--bg-surface)] text-[12px] font-mono-code text-[var(--text-secondary)] shrink-0">
+                {tech.load}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-2 flex items-center justify-between text-[13px] text-[var(--text-muted)]">
+          <span>Clasificación sugerida · v2</span>
+          <span className="text-[var(--text-primary)] font-[480]">Mecánica · Prioridad Alta</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="surface-card p-6 sm:p-8 space-y-6">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div>
+          <p className="text-[12px] font-[480] text-[var(--text-muted)] uppercase tracking-[0.06em]">
+            Auditoría de cierre
+          </p>
+          <p className="text-[18px] font-[480] text-[var(--text-primary)] mt-1">
+            Trazabilidad completa de estados
+          </p>
+        </div>
+        <ShieldCheck className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
+      </div>
+
+      <ol className="space-y-4 list-none p-0 m-0">
+        {[
+          { transition: 'En proceso → Finalizada', note: 'Sello mecánico reemplazado y prueba de presión conforme.', date: '14 Nov · 16:40' },
+          { transition: 'Asignada → En proceso', note: 'Inicio de intervención en Planta Norte.', date: '14 Nov · 11:15' },
+          { transition: 'Pendiente → Asignada', note: 'Asignado a Carlos Mendoza por especialidad.', date: '14 Nov · 09:02' },
+        ].map((item, idx) => (
+          <li key={item.transition} className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                aria-hidden="true"
+                className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                  idx === 0 ? 'bg-[var(--brand-primary)]' : 'bg-[var(--border-strong)]'
+                }`}
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+                  {item.transition}
+                </p>
+                <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-[1.45]">
+                  {item.note}
+                </p>
+              </div>
+            </div>
+            <span className="font-mono-code text-[11px] text-[var(--text-muted)] whitespace-nowrap shrink-0 mt-0.5">
+              {item.date}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 interface ServiceScrollNarrativeProps {
   onBackToLogin: () => void;
 }
 
 export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrativeProps) {
-  const sectionRefs = useRef<Array<HTMLElement | null>>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [intersectingMap, setIntersectingMap] = useState<boolean[]>(() =>
-    SERVICE_NARRATIVE_STEPS.map((_, idx) => idx <= 1)
-  );
-  const [progressMap, setProgressMap] = useState<number[]>(() =>
-    SERVICE_NARRATIVE_STEPS.map((_, idx) => (idx === 0 ? 0.35 : 0))
-  );
-  const [isPaused] = useState(false);
-
-  useEffect(() => {
-    const sections = sectionRefs.current.filter(Boolean) as HTMLElement[];
-    if (sections.length === 0) return;
-
-    const supportsNativeViewTimeline =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
-
-    const prefersNoMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    const thresholds = Array.from({ length: 41 }, (_, i) => i / 40);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setIntersectingMap((prev) => {
-          const next = [...prev];
-          entries.forEach((entry) => {
-            const indexAttr = entry.target.getAttribute('data-step-index');
-            const idx = indexAttr ? Number(indexAttr) : -1;
-            if (idx >= 0 && idx < next.length) {
-              next[idx] = entry.isIntersecting;
-            }
-          });
-          return next;
-        });
-
-        setProgressMap((prev) => {
-          const next = [...prev];
-          entries.forEach((entry) => {
-            const indexAttr = entry.target.getAttribute('data-step-index');
-            const idx = indexAttr ? Number(indexAttr) : -1;
-            if (idx >= 0 && idx < next.length) {
-              const rect = entry.boundingClientRect;
-              const vh = window.innerHeight || 1;
-              const rawProgress = (vh - rect.top) / (vh + rect.height);
-              const clamped = Math.max(0, Math.min(1, rawProgress));
-              next[idx] = clamped;
-
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
-                setActiveIndex(idx);
-              }
-
-              if (!supportsNativeViewTimeline && !prefersNoMotion) {
-                const contentEl = entry.target.querySelector<HTMLElement>(
-                  '.narrative-screen-content'
-                );
-                const stageEl = entry.target.querySelector<HTMLElement>(
-                  '.narrative-stage-3d'
-                );
-                const visibility = Math.min(1, entry.intersectionRatio * 1.65);
-                if (contentEl) {
-                  contentEl.style.opacity = `${0.22 + visibility * 0.78}`;
-                  contentEl.style.transform = `translate3d(0, ${(1 - visibility) * 22}px, 0)`;
-                }
-                if (stageEl) {
-                  stageEl.style.opacity = `${0.25 + visibility * 0.75}`;
-                  stageEl.style.transform = `scale(${0.94 + visibility * 0.06})`;
-                }
-              }
-            }
-          });
-          return next;
-        });
-      },
-      {
-        threshold: thresholds,
-      }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
       id="servicio-narrativa"
-      aria-label="Explicación interactiva del servicio de mantenimiento"
-      className="relative bg-[var(--bg-canvas)] text-[var(--text-primary)] border-t border-[var(--border-subtle)]"
+      aria-label="Explicación del servicio de mantenimiento"
+      className="bg-[var(--bg-canvas)] text-[var(--text-primary)] border-t border-[var(--border-subtle)]"
     >
       <div className="divide-y divide-[var(--border-subtle)]">
         {SERVICE_NARRATIVE_STEPS.map((step, index) => {
-          const stepProgress = progressMap[index] ?? 0;
-          const isStepActive =
-            Boolean(intersectingMap[index]) || Math.abs(activeIndex - index) <= 1;
-
+          const isReversed = index % 2 === 1;
           return (
             <article
               key={step.id}
               id={`pantalla-${step.id}`}
-              data-step-index={index}
-              ref={(el) => {
-                sectionRefs.current[index] = el;
-              }}
-              className="narrative-screen min-h-[82vh] flex items-center px-4 sm:px-6 lg:px-8 py-16 lg:py-24"
+              className="px-4 sm:px-6 lg:px-8 py-[72px] lg:py-[96px]"
             >
-              <div className="max-w-[1280px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                {/* Left side: Structured editorial explanation */}
-                <div className="narrative-screen-content lg:col-span-6 space-y-5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`font-mono-code text-[12px] font-semibold px-2.5 py-1 rounded-[8px] border ${step.accentBadgeClass}`}
-                    >
-                      {step.number}
-                    </span>
-                    <span className={`nav-label ${step.accentTextClass}`}>
-                      {step.eyebrow}
-                    </span>
+              <div className="max-w-[1200px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                {/* Editorial Copy Column */}
+                <div className={`lg:col-span-6 space-y-5 ${isReversed ? 'lg:order-2' : ''}`}>
+                  <div className="flex items-center gap-3 text-[12px] font-[480] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                    <span className="font-mono-code text-[var(--text-secondary)]">{step.number}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{step.eyebrow}</span>
                   </div>
 
-                  <h2 className="text-[28px] sm:text-[36px] lg:text-[42px] leading-[1.12] tracking-[-0.025em] font-bold text-[var(--text-primary)]">
+                  <h2 className="text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.15] tracking-[0.012em] font-[480] text-[var(--text-primary)]">
                     {step.title}
                   </h2>
 
-                  <p className="body-readable text-[var(--text-secondary)] max-w-[540px] text-[16px]">
+                  <p className="body-readable text-[var(--text-secondary)] max-w-[540px]">
                     {step.paragraph}
                   </p>
 
@@ -243,10 +319,10 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
                     {step.highlights.map((item) => (
                       <li
                         key={item}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[9px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[13px] font-medium text-[var(--text-secondary)]"
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[40px] bg-[var(--bg-subtle)] text-[13px] font-[420] text-[var(--text-secondary)]"
                       >
                         <Check
-                          className={`w-3.5 h-3.5 shrink-0 ${step.accentTextClass}`}
+                          className="w-3.5 h-3.5 shrink-0 text-[var(--text-primary)]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -255,32 +331,9 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
                   </ul>
                 </div>
 
-                {/* Right side: Precision 3D interactive telemetry stage */}
-                <div className="narrative-stage-3d lg:col-span-6">
-                  <div className="surface-card technical-grid-bg relative h-[300px] sm:h-[360px] lg:h-[430px] w-full overflow-hidden flex flex-col justify-between p-4 sm:p-5">
-                    {/* Top HUD metadata */}
-                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--bg-header)] backdrop-blur-sm border border-[var(--border-subtle)] text-[11px] font-mono-code tracking-[0.04em] uppercase text-[var(--text-muted)]">
-                      <span>{step.hudLabel}</span>
-                      <span className="flex items-center gap-2 text-[12px] font-sans normal-case tracking-normal font-medium text-[var(--text-primary)]">
-                        <span
-                          className="w-2 h-2 rounded-full inline-block shrink-0"
-                          style={{ backgroundColor: step.accentHex }}
-                        />
-                        {step.hudMetric}
-                      </span>
-                    </div>
-
-                    {/* 3D WebGL / Canvas Stage */}
-                    <div className="absolute inset-0">
-                      <ServiceScene3D
-                        variant={step.variant}
-                        scrollProgress={stepProgress}
-                        isActive={isStepActive}
-                        isPaused={isPaused}
-                        accentColor={step.accentHex}
-                      />
-                    </div>
-                  </div>
+                {/* Product UI Preview Column */}
+                <div className={`lg:col-span-6 ${isReversed ? 'lg:order-1' : ''}`}>
+                  <ProductPreviewCard kind={step.previewKind} />
                 </div>
               </div>
             </article>
@@ -288,14 +341,14 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
         })}
       </div>
 
-      {/* Bottom footer CTA to return smoothly to the login form */}
-      <div className="border-t border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-12 bg-[var(--bg-surface)]">
-        <div className="max-w-[1280px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <p className="nav-label text-[var(--brand-primary-text)]">
+      {/* Bottom CTA Strip */}
+      <div className="border-t border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-[72px] bg-[var(--bg-canvas)]">
+        <div className="max-w-[1200px] w-full mx-auto surface-card p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-[600px]">
+            <p className="nav-label text-[var(--text-muted)]">
               ¿Listo para gestionar sus solicitudes?
             </p>
-            <p className="font-display text-[22px] sm:text-[26px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+            <p className="font-display text-[24px] sm:text-[28px] leading-[1.2] tracking-[0.015em] font-[480] text-[var(--text-primary)]">
               Inicie sesión con su cuenta corporativa en la vista principal.
             </p>
           </div>
@@ -305,6 +358,14 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
           </PrimaryButton>
         </div>
       </div>
+
+      {/* Quiet Mercury Disclaimer Strip */}
+      <footer className="border-t border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-6 bg-[var(--bg-canvas)]">
+        <div className="max-w-[1200px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
+          <span>Plataforma Corporativa de Solicitudes de Mantenimiento</span>
+          <span>Control de acceso RBAC · Historial versionado · Auditoría operativa</span>
+        </div>
+      </footer>
     </section>
   );
 }

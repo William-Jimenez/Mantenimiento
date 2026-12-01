@@ -26,7 +26,7 @@ export function ThemeLanguageControls({ className = '' }: { className?: string }
       aria-label={isEs ? 'Preferencias de visualización e idioma' : 'Display and language preferences'}
       className={`inline-flex items-center gap-2 shrink-0 ${className}`}
     >
-      {/* Theme Toggle (40x40 accessible touch target) */}
+      {/* Theme Toggle (40x40 Pill Control) */}
       <button
         type="button"
         data-testid="theme-toggle-btn"
@@ -34,16 +34,16 @@ export function ThemeLanguageControls({ className = '' }: { className?: string }
         aria-label={themeAriaLabel}
         aria-pressed={!isDark}
         title={themeAriaLabel}
-        className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2"
+        className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-[40px] border border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] transition-[background-color,border-color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
       >
         {isDark ? (
-          <Sun className="w-[17px] h-[17px] text-[var(--status-warning-text)] shrink-0" aria-hidden="true" />
+          <Sun className="w-[16px] h-[16px] text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
         ) : (
-          <Moon className="w-[17px] h-[17px] text-[var(--brand-primary-text)] shrink-0" aria-hidden="true" />
+          <Moon className="w-[16px] h-[16px] text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
         )}
       </button>
 
-      {/* Language Toggle ES / EN (40px min-height) */}
+      {/* Language Toggle ES / EN (Pill Control) */}
       <button
         type="button"
         data-testid="lang-toggle-btn"
@@ -51,17 +51,17 @@ export function ThemeLanguageControls({ className = '' }: { className?: string }
         aria-label={langAriaLabel}
         aria-pressed={!isEs}
         title={langAriaLabel}
-        className="inline-flex items-center gap-1.5 px-3 h-[40px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-primary)] transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2"
+        className="inline-flex items-center gap-1.5 px-3.5 h-[40px] rounded-[40px] border border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-subtle)] text-[12px] font-[480] uppercase tracking-[0.04em] text-[var(--text-primary)] transition-[background-color,border-color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
       >
-        <Globe className="w-[15px] h-[15px] text-[var(--brand-primary-text)] shrink-0" aria-hidden="true" />
+        <Globe className="w-[14px] h-[14px] text-[var(--text-muted)] shrink-0" aria-hidden="true" />
         <span className="inline-flex items-center gap-1">
-          <span className={isEs ? 'text-[var(--text-primary)] font-bold' : 'text-[var(--text-muted)] font-normal'}>
+          <span className={isEs ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] font-[400]'}>
             ES
           </span>
-          <span aria-hidden="true" className="text-[var(--border-strong)]">
+          <span aria-hidden="true" className="text-[var(--border-default)]">
             /
           </span>
-          <span className={!isEs ? 'text-[var(--text-primary)] font-bold' : 'text-[var(--text-muted)] font-normal'}>
+          <span className={!isEs ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] font-[400]'}>
             EN
           </span>
         </span>

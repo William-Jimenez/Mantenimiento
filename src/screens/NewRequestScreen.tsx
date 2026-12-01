@@ -14,6 +14,7 @@ import {
   PageHeader,
   PrimaryButton,
   SurfaceCard,
+  textareaBaseClass,
 } from '../components/CommonUI';
 import {
   formatearTamano,
@@ -226,10 +227,10 @@ export function NewRequestScreen() {
   const descLen = descripcion.trim().length;
 
   return (
-    <section className="max-w-[900px] space-y-7">
+    <section className="max-w-[900px] space-y-8">
       <PageHeader
         backAction={
-          <GhostButton onClick={handleCancelClick} className="-ml-2.5">
+          <GhostButton onClick={handleCancelClick} className="-ml-3">
             ← Volver al inicio
           </GhostButton>
         }
@@ -273,7 +274,7 @@ export function NewRequestScreen() {
 
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -282,7 +283,7 @@ export function NewRequestScreen() {
                   value={solicitanteQuery}
                   onChange={(e) => setSolicitanteQuery(e.target.value)}
                   placeholder="Buscar por nombre, documento o correo…"
-                  className={`${inputBaseClass} pl-10`}
+                  className={`${inputBaseClass} pl-11`}
                 />
               </div>
 
@@ -293,7 +294,7 @@ export function NewRequestScreen() {
                     <button
                       type="button"
                       onClick={() => navigate('/admin/empleados/nuevo')}
-                      className="underline font-semibold text-[var(--text-primary)] cursor-pointer"
+                      className="underline font-[480] text-[var(--text-primary)] cursor-pointer"
                     >
                       Registrar empleado
                     </button>
@@ -341,7 +342,7 @@ export function NewRequestScreen() {
 
             <div className="relative">
               <Search
-                className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -350,11 +351,11 @@ export function NewRequestScreen() {
                 value={recursoQuery}
                 onChange={(e) => setRecursoQuery(e.target.value)}
                 placeholder="Buscar recurso por código, nombre o ubicación…"
-                className={`${inputBaseClass} pl-10`}
+                className={`${inputBaseClass} pl-11`}
               />
             </div>
 
-            <div className="max-h-[260px] overflow-y-auto border border-[var(--border-default)] rounded-[12px] bg-[var(--bg-canvas)]/60 divide-y divide-[var(--border-subtle)]">
+            <div className="max-h-[260px] overflow-y-auto border border-[var(--border-subtle)] rounded-[12px] bg-[var(--bg-canvas)] divide-y divide-[var(--border-subtle)]">
               {recursosFiltrados.length === 0 ? (
                 <p className="p-4 text-[14px] text-[var(--text-muted)]">
                   No hay recursos activos que coincidan con la búsqueda.
@@ -372,31 +373,31 @@ export function NewRequestScreen() {
                         setRecursoId(rec.id);
                         setErroresCampo((prev) => ({ ...prev, recursoId: '' }));
                       }}
-                      className={`w-full text-left px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors duration-150 ${
+                      className={`w-full text-left px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors duration-150 ${
                         selected
-                          ? 'bg-[var(--brand-primary-soft)]'
-                          : 'hover:bg-[var(--bg-subtle)]/70'
+                          ? 'bg-[var(--bg-subtle)]'
+                          : 'hover:bg-[var(--bg-surface)]'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <span
                           aria-hidden="true"
                           className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                             selected
                               ? 'bg-[var(--brand-primary)] border-[var(--brand-primary)] text-white'
-                              : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                              : 'border-[var(--border-default)] bg-transparent'
                           }`}
                         >
                           {selected && <Check className="w-3 h-3" />}
                         </span>
-                        <span className="font-mono-code text-[12px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--status-warning-text)] shrink-0">
+                        <span className="font-mono-code text-[12px] font-[480] px-2.5 py-0.5 rounded-[40px] bg-[var(--bg-surface)] text-[var(--text-secondary)] shrink-0">
                           {rec.codigo}
                         </span>
-                        <span className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                        <span className="text-[14px] font-[480] text-[var(--text-primary)] truncate">
                           {rec.nombre}
                         </span>
                       </div>
-                      <span className="text-[12px] text-[var(--text-muted)] pl-7 sm:pl-0 shrink-0">
+                      <span className="text-[12px] text-[var(--text-muted)] pl-8 sm:pl-0 shrink-0">
                         {tipo?.nombre} · {rec.ubicacion}
                       </span>
                     </button>
@@ -414,9 +415,9 @@ export function NewRequestScreen() {
                 Descripción del problema
               </FieldLabel>
               <span
-                className={`text-[12px] font-mono-code font-medium px-2.5 py-0.5 rounded-[6px] border ${
+                className={`text-[12px] font-mono-code font-[480] px-3 py-0.5 rounded-[40px] border ${
                   descLen < 20
-                    ? 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                    ? 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                     : 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
                 }`}
               >
@@ -435,7 +436,7 @@ export function NewRequestScreen() {
                 }
               }}
               placeholder="Describa qué falla presenta el recurso, desde cuándo ocurre y si afecta la operación…"
-              className={inputBaseClass}
+              className={textareaBaseClass}
             />
             <FieldError message={erroresCampo.descripcion} />
           </SurfaceCard>
@@ -470,16 +471,16 @@ export function NewRequestScreen() {
                   void handleFilesSelected(e.dataTransfer.files);
                 }
               }}
-              className={`flex flex-col items-center justify-center gap-2.5 border-2 border-dashed rounded-[14px] p-7 cursor-pointer transition-[border-color,background-color] duration-150 text-center ${
+              className={`flex flex-col items-center justify-center gap-3 border border-dashed rounded-[12px] p-8 cursor-pointer transition-[border-color,background-color] duration-150 text-center ${
                 isDragging
                   ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)]'
-                  : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/50 hover:border-[var(--brand-primary-text)] hover:bg-[var(--bg-subtle)]/40'
+                  : 'border-[var(--border-default)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]'
               }`}
             >
-              <span className="w-11 h-11 rounded-[12px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] flex items-center justify-center text-[var(--brand-primary-text)]">
-                <Upload className="w-5 h-5" aria-hidden="true" />
+              <span className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)]">
+                <Upload className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="text-[15px] font-semibold text-[var(--text-primary)]">
+              <span className="text-[15px] font-[480] text-[var(--text-primary)]">
                 Arrastre y suelte o seleccione fotografías y documentos PDF
               </span>
               <span className="text-[13px] text-[var(--text-muted)] max-w-[440px]">
@@ -505,7 +506,7 @@ export function NewRequestScreen() {
                 {archivos.map((arc) => (
                   <li
                     key={arc.id}
-                    className="border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 rounded-[12px] p-3 flex items-center justify-between gap-3"
+                    className="bg-[var(--bg-canvas)] rounded-[12px] p-3.5 flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {arc.tipo === 'FOTOGRAFIA' ? (
@@ -515,15 +516,15 @@ export function NewRequestScreen() {
                           className="w-12 h-12 object-cover rounded-[8px] shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-[8px] border border-[var(--status-warning-border)] bg-[var(--status-warning-soft)] flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-[8px] bg-[var(--bg-subtle)] flex items-center justify-center shrink-0">
                           <FileText
-                            className="w-5 h-5 text-[var(--status-warning-text)]"
+                            className="w-5 h-5 text-[var(--text-secondary)]"
                             aria-hidden="true"
                           />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+                        <p className="text-[14px] font-[480] text-[var(--text-primary)] truncate">
                           {arc.nombreOriginal}
                         </p>
                         <p className="text-[12px] font-mono-code text-[var(--text-muted)]">
@@ -537,7 +538,7 @@ export function NewRequestScreen() {
                       onClick={() =>
                         setArchivos((prev) => prev.filter((item) => item.id !== arc.id))
                       }
-                      className="text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] p-2 rounded-[8px] transition-colors cursor-pointer shrink-0"
+                      className="text-[var(--text-muted)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] p-2 rounded-full transition-colors cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -564,7 +565,7 @@ export function NewRequestScreen() {
         title="¿Descartar la solicitud?"
         onClose={() => setConfirmDiscardOpen(false)}
       >
-        <p className="body-readable text-[var(--text-secondary)] mb-6">
+        <p className="body-readable text-[var(--text-secondary)] mb-7">
           Se perderán los datos ingresados y los archivos seleccionados.
         </p>
         <div className="flex flex-wrap items-center gap-3">

@@ -111,7 +111,7 @@ export function RequestsListScreen() {
   const tecnicosActivos = empleados.filter((e) => e.esTecnico);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-8">
       <PageHeader
         eyebrow={
           isAdmin
@@ -139,7 +139,7 @@ export function RequestsListScreen() {
       />
 
       {/* Filter Toolbar Card (HU-09) */}
-      <SurfaceCard className="space-y-4">
+      <SurfaceCard className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             className="flex flex-wrap items-center gap-2"
@@ -160,14 +160,14 @@ export function RequestsListScreen() {
             })}
           </div>
 
-          <span className="font-mono-code text-[13px] font-medium px-3 py-1.5 rounded-[8px] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+          <span className="font-mono-code text-[12px] font-[480] px-3.5 py-1.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
             Total: {filtradas.length} resultado(s)
           </span>
         </div>
 
         {/* Role-specific additional filters */}
         {(isTecnico || isAdmin || hayFiltros) && (
-          <div className="pt-3.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-3">
+          <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-3">
             {isTecnico && (
               <FilterChip
                 variant="success"
@@ -196,7 +196,7 @@ export function RequestsListScreen() {
                       page: 0,
                     }))
                   }
-                  className={`${inputBaseClass} !min-h-[40px] !py-2 text-[14px]`}
+                  className={`${inputBaseClass} !min-h-[40px] !py-2 !px-4 text-[14px]`}
                 >
                   <option value={0}>Todos los solicitantes</option>
                   {empleados.map((e) => (
@@ -216,7 +216,7 @@ export function RequestsListScreen() {
                       page: 0,
                     }))
                   }
-                  className={`${inputBaseClass} !min-h-[40px] !py-2 text-[14px]`}
+                  className={`${inputBaseClass} !min-h-[40px] !py-2 !px-4 text-[14px]`}
                 >
                   <option value={0}>Todos los técnicos</option>
                   {tecnicosActivos.map((e) => (
@@ -237,7 +237,7 @@ export function RequestsListScreen() {
                       page: 0,
                     }))
                   }
-                  className={`${inputBaseClass} !min-h-[40px] !py-2 text-[14px]`}
+                  className={`${inputBaseClass} !min-h-[40px] !py-2 !px-4 text-[14px]`}
                 />
 
                 <input
@@ -251,7 +251,7 @@ export function RequestsListScreen() {
                       page: 0,
                     }))
                   }
-                  className={`${inputBaseClass} !min-h-[40px] !py-2 text-[14px]`}
+                  className={`${inputBaseClass} !min-h-[40px] !py-2 !px-4 text-[14px]`}
                 />
               </div>
             )}
@@ -295,26 +295,26 @@ export function RequestsListScreen() {
           }
         />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* Desktop / Tablet Data Table */}
           <SurfaceCard padded={false} className="hidden md:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    <th className="py-3.5 pl-5 pr-4 font-semibold">Código</th>
-                    <th className="py-3.5 px-4 font-semibold">Recurso</th>
-                    <th className="py-3.5 px-4 font-semibold">Estado</th>
+                  <tr className="border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <th className="py-4 pl-6 pr-4 font-[480]">Código</th>
+                    <th className="py-4 px-4 font-[480]">Recurso</th>
+                    <th className="py-4 px-4 font-[480]">Estado</th>
                     {isAdmin && (
                       <>
-                        <th className="py-3.5 px-4 font-semibold">Solicitante</th>
-                        <th className="py-3.5 px-4 font-semibold">Técnico</th>
+                        <th className="py-4 px-4 font-[480]">Solicitante</th>
+                        <th className="py-4 px-4 font-[480]">Técnico</th>
                       </>
                     )}
                     {!isAdmin && (
-                      <th className="py-3.5 px-4 font-semibold">Trabajo realizado</th>
+                      <th className="py-4 px-4 font-[480]">Trabajo realizado</th>
                     )}
-                    <th className="py-3.5 pl-4 pr-5 text-right font-semibold">Fecha</th>
+                    <th className="py-4 pl-4 pr-6 text-right font-[480]">Fecha</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-[14px]">
@@ -337,7 +337,7 @@ export function RequestsListScreen() {
                         onClick={() => navigate(`/solicitudes/${sol.id}`)}
                         className="group hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer"
                       >
-                        <td className="py-4 pl-5 pr-4 whitespace-nowrap">
+                        <td className="py-4 pl-6 pr-4 whitespace-nowrap">
                           <a
                             href={`/solicitudes/${sol.id}`}
                             onClick={(e) => {
@@ -345,13 +345,13 @@ export function RequestsListScreen() {
                               e.stopPropagation();
                               navigate(`/solicitudes/${sol.id}`);
                             }}
-                            className="font-mono-code text-[13px] font-semibold px-2 py-1 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--text-primary)] group-hover:text-[var(--brand-primary-text)] transition-colors"
+                            className="font-mono-code text-[12px] font-[480] px-3 py-1 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)] group-hover:text-[var(--brand-primary-text)] transition-colors"
                           >
                             {sol.codigo}
                           </a>
                         </td>
                         <td className="py-4 px-4">
-                          <div className="font-medium text-[var(--text-primary)]">
+                          <div className="font-[480] text-[var(--text-primary)]">
                             {rec?.nombre ?? 'Recurso'}
                           </div>
                           <div className="text-[12px] font-mono-code text-[var(--text-muted)] mt-0.5">
@@ -385,7 +385,7 @@ export function RequestsListScreen() {
                               'Pendiente de registro técnico'}
                           </td>
                         )}
-                        <td className="py-4 pl-4 pr-5 text-right font-mono-code text-[12px] text-[var(--text-muted)] whitespace-nowrap">
+                        <td className="py-4 pl-4 pr-6 text-right font-mono-code text-[12px] text-[var(--text-muted)] whitespace-nowrap">
                           {formatearFecha(sol.creadaEn)}
                         </td>
                       </tr>
@@ -416,23 +416,23 @@ export function RequestsListScreen() {
                   key={sol.id}
                   type="button"
                   onClick={() => navigate(`/solicitudes/${sol.id}`)}
-                  className="w-full text-left surface-card p-4 space-y-3 hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                  className="w-full text-left surface-card p-5 space-y-3 hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-code text-[12px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--brand-primary-text)]">
+                    <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                       {sol.codigo}
                     </span>
                     <EstadoLabel estado={sol.estado} />
                   </div>
                   <div>
-                    <p className="text-[15px] font-semibold text-[var(--text-primary)]">
+                    <p className="text-[15px] font-[480] text-[var(--text-primary)]">
                       {rec?.nombre ?? 'Recurso'}
                     </p>
                     <p className="text-[12px] font-mono-code text-[var(--text-muted)]">
                       {rec?.codigo}
                     </p>
                   </div>
-                  <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-[12px] text-[var(--text-secondary)]">
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-[12px] text-[var(--text-secondary)]">
                     <span className="truncate">
                       {isAdmin
                         ? `${solEmp ? `${solEmp.nombres} ${solEmp.apellidos}` : '—'} · ${
@@ -454,7 +454,7 @@ export function RequestsListScreen() {
 
           {/* Pagination (20 per page, HU-08) */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)] text-[14px]">
+            <div className="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)] text-[14px]">
               <span className="font-mono-code text-[13px] text-[var(--text-muted)]">
                 Página {currentPage + 1} de {totalPages}
               </span>

@@ -5,7 +5,7 @@ import {
   Cpu,
   Plus,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Tags,
   Users,
   Wrench,
@@ -21,15 +21,6 @@ import {
   SurfaceCard,
 } from '../components/CommonUI';
 import { EstadoNombre } from '../types/domain';
-
-const STATE_ACCENT_BAR: Record<EstadoNombre, string> = {
-  Pendiente: 'bg-[var(--brand-accent)]',
-  Asignada: 'bg-[var(--status-info)]',
-  'En proceso': 'bg-[var(--ai-accent)]',
-  Finalizada: 'bg-[var(--status-success-text)]',
-  Cancelada: 'bg-[var(--border-strong)]',
-  Rechazada: 'bg-[var(--status-danger)]',
-};
 
 export function DashboardScreen() {
   const {
@@ -80,7 +71,6 @@ export function DashboardScreen() {
       desc: 'Altas, edición y marca de personal técnico.',
       path: '/admin/empleados',
       Icon: Users,
-      iconBg: 'bg-[var(--brand-primary-soft)] border-[var(--brand-primary-border)] text-[var(--brand-primary-text)]',
     },
     {
       code: 'M1',
@@ -88,7 +78,6 @@ export function DashboardScreen() {
       desc: 'Perfiles, activación y restablecimiento de claves.',
       path: '/admin/usuarios',
       Icon: ShieldCheck,
-      iconBg: 'bg-[var(--ai-accent-soft)] border-[var(--ai-accent-border)] text-[var(--ai-accent-text)]',
     },
     {
       code: 'M2',
@@ -96,7 +85,6 @@ export function DashboardScreen() {
       desc: 'Equipos, instalaciones, maquinaria y herramientas.',
       path: '/admin/recursos',
       Icon: Cpu,
-      iconBg: 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]',
     },
     {
       code: 'SU-06',
@@ -104,12 +92,11 @@ export function DashboardScreen() {
       desc: 'Catálogo de clasificación de daños.',
       path: '/admin/categorias',
       Icon: Tags,
-      iconBg: 'bg-[var(--status-warning-soft)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]',
     },
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Executive Role Header */}
       <PageHeader
         eyebrow={
@@ -142,12 +129,12 @@ export function DashboardScreen() {
         }
       />
 
-      {/* Operational KPI Counters by State */}
-      <section aria-labelledby="resumen-estados-titulo" className="space-y-4">
+      {/* Operational KPI Counters by State (Flat Graphite Cards) */}
+      <section aria-labelledby="resumen-estados-titulo" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="resumen-estados-titulo"
-            className="text-[19px] sm:text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]"
+            className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
           >
             {isAdmin
               ? 'Todas las solicitudes por estado'
@@ -160,7 +147,7 @@ export function DashboardScreen() {
           </GhostButton>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           {ESTADOS_ORDEN.map((estado) => {
             const count = contarPorEstado(estado);
             return (
@@ -168,21 +155,17 @@ export function DashboardScreen() {
                 key={estado}
                 type="button"
                 onClick={() => irAListadoFiltrado(estado)}
-                className="group relative overflow-hidden surface-card text-left p-4 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-150 ease-out cursor-pointer flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2"
+                className="group surface-card text-left p-5 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute top-0 left-0 right-0 h-[3px] opacity-85 group-hover:opacity-100 transition-opacity ${STATE_ACCENT_BAR[estado]}`}
-                />
-                <div className="pt-0.5">
+                <div>
                   <EstadoLabel estado={estado} />
                 </div>
                 <div className="flex items-end justify-between gap-2">
-                  <span className="font-display text-[32px] sm:text-[34px] font-bold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+                  <span className="font-display text-[32px] font-[480] leading-none tracking-[0.01em] tabular-nums text-[var(--text-primary)]">
                     {count}
                   </span>
                   <ArrowRight
-                    className="w-4 h-4 text-[var(--text-muted)] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform] duration-150"
+                    className="w-4 h-4 text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -194,11 +177,11 @@ export function DashboardScreen() {
 
       {/* Empleado Técnico: Asignadas a mí */}
       {isTecnico && (
-        <section aria-labelledby="asignadas-titulo" className="space-y-4">
+        <section aria-labelledby="asignadas-titulo" className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="asignadas-titulo"
-              className="text-[19px] sm:text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]"
+              className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
             >
               Asignadas a mí
             </h2>
@@ -230,18 +213,18 @@ export function DashboardScreen() {
                     key={sol.id}
                     type="button"
                     onClick={() => navigate(`/solicitudes/${sol.id}`)}
-                    className="group w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/70 transition-colors duration-150 cursor-pointer"
+                    className="group w-full text-left px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer"
                   >
-                    <div className="space-y-1.5 min-w-0">
+                    <div className="space-y-2 min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono-code text-[13px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--brand-primary-text)]">
+                        <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                           {sol.codigo}
                         </span>
                         <EstadoLabel estado={sol.estado} />
                       </div>
-                      <p className="text-[15px] text-[var(--text-primary)] font-medium truncate">
+                      <p className="text-[15px] text-[var(--text-primary)] font-[480] truncate">
                         {rec?.nombre ?? 'Recurso'}{' '}
-                        <span className="text-[var(--text-secondary)] font-normal">
+                        <span className="text-[var(--text-secondary)] font-[400]">
                           — {sol.descripcion.slice(0, 95)}
                           {sol.descripcion.length > 95 ? '…' : ''}
                         </span>
@@ -252,7 +235,7 @@ export function DashboardScreen() {
                         {formatearFecha(sol.actualizadaEn)}
                       </span>
                       <ChevronRight
-                        className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-[color,transform]"
+                        className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
                         aria-hidden="true"
                       />
                     </div>
@@ -266,56 +249,56 @@ export function DashboardScreen() {
 
       {/* Admin quick links to M1, M2, M4, SU-06 + AI Toggle */}
       {isAdmin && (
-        <section aria-labelledby="admin-accesos-titulo" className="space-y-4">
+        <section aria-labelledby="admin-accesos-titulo" className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2
               id="admin-accesos-titulo"
-              className="text-[19px] sm:text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]"
+              className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
             >
               Administración de plataforma
             </h2>
-            <label className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-[10px] border border-[var(--ai-accent-border)] bg-[var(--ai-accent-soft)] text-[13px] font-medium text-[var(--text-primary)] cursor-pointer select-none">
-              <Sparkles className="w-4 h-4 text-[var(--ai-accent-text)] shrink-0" aria-hidden="true" />
+            <label className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[40px] bg-[var(--bg-subtle)] text-[13px] font-[420] text-[var(--text-primary)] cursor-pointer select-none">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
               <input
                 type="checkbox"
                 checked={iaHabilitada}
                 onChange={(e) => setIaHabilitada(e.target.checked)}
-                className="w-4 h-4 accent-[var(--ai-accent)] cursor-pointer"
+                className="w-4 h-4 accent-[var(--brand-primary)] cursor-pointer"
               />
               <span>Servicio de IA (Fase 5) habilitado</span>
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {adminModules.map(({ code, title, desc, path, Icon, iconBg }) => (
+            {adminModules.map(({ code, title, desc, path, Icon }) => (
               <button
                 key={path}
                 type="button"
                 onClick={() => navigate(path)}
-                className="group surface-card text-left p-5 hover:border-[var(--border-strong)] hover:-translate-y-0.5 transition-[border-color,transform,box-shadow] duration-150 ease-out cursor-pointer flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2"
+                className="group surface-card text-left p-6 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span
                     aria-hidden="true"
-                    className={`w-10 h-10 rounded-[11px] border flex items-center justify-center shrink-0 ${iconBg}`}
+                    className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] group-hover:bg-[var(--bg-canvas)] flex items-center justify-center shrink-0 text-[var(--text-primary)] transition-colors"
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-[18px] h-[18px]" />
                   </span>
-                  <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  <span className="font-mono-code text-[11px] font-[480] uppercase tracking-[0.04em] text-[var(--text-muted)]">
                     {code}
                   </span>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-display text-[18px] font-bold tracking-[-0.015em] text-[var(--text-primary)] group-hover:text-[var(--brand-primary-text)] transition-colors">
+                    <p className="font-display text-[19px] font-[480] tracking-[0.015em] text-[var(--text-primary)]">
                       {title}
                     </p>
                     <ChevronRight
-                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--brand-primary-text)] group-hover:translate-x-0.5 transition-[color,transform]"
+                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="text-[13px] leading-[1.45] text-[var(--text-secondary)]">
+                  <p className="text-[14px] leading-[1.45] text-[var(--text-secondary)]">
                     {desc}
                   </p>
                 </div>
@@ -326,10 +309,10 @@ export function DashboardScreen() {
       )}
 
       {/* 5 Most Recent Requests */}
-      <section aria-labelledby="recientes-titulo" className="space-y-4">
+      <section aria-labelledby="recientes-titulo" className="space-y-5">
         <h2
           id="recientes-titulo"
-          className="text-[19px] sm:text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]"
+          className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
         >
           {isAdmin
             ? 'Solicitudes recientes'
@@ -371,11 +354,11 @@ export function DashboardScreen() {
                   key={sol.id}
                   type="button"
                   onClick={() => navigate(`/solicitudes/${sol.id}`)}
-                  className="group w-full text-left px-5 py-4 hover:bg-[var(--bg-subtle)]/70 transition-colors duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="group w-full text-left px-6 py-5 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="space-y-1.5 min-w-0">
+                  <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-                      <span className="font-mono-code font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--text-primary)] group-hover:text-[var(--brand-primary-text)] transition-colors">
+                      <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                         {sol.codigo}
                       </span>
                       <EstadoLabel estado={sol.estado} />
@@ -387,7 +370,7 @@ export function DashboardScreen() {
                       )}
                     </div>
                     <p className="text-[15px] text-[var(--text-secondary)] leading-[1.45] line-clamp-2 sm:line-clamp-1">
-                      <span className="text-[var(--text-primary)] font-semibold">
+                      <span className="text-[var(--text-primary)] font-[480]">
                         {rec?.nombre ?? 'Recurso'}
                       </span>
                       {' — '}
@@ -400,7 +383,7 @@ export function DashboardScreen() {
                       {formatearFecha(sol.creadaEn)}
                     </span>
                     <ChevronRight
-                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-[color,transform]"
+                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
                       aria-hidden="true"
                     />
                   </div>

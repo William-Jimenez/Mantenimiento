@@ -53,7 +53,7 @@ export function CategoriesScreen() {
   };
 
   return (
-    <section className="max-w-[840px] space-y-6">
+    <section className="max-w-[840px] space-y-8">
       <PageHeader
         eyebrow="Administración · Catálogo SU-06"
         title="Categorías"
@@ -92,7 +92,7 @@ export function CategoriesScreen() {
           {categorias.map((cat) => (
             <div
               key={cat.id}
-              className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/40 transition-colors"
+              className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/50 transition-colors"
             >
               {editingId === cat.id ? (
                 <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -125,28 +125,20 @@ export function CategoriesScreen() {
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="w-8 h-8 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] shrink-0"
+                      className="w-8 h-8 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0"
                     >
-                      <Tag className="w-4 h-4" />
+                      <Tag className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-[16px] font-semibold text-[var(--text-primary)]">
+                    <span className="text-[16px] font-[480] text-[var(--text-primary)]">
                       {cat.nombre}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] border text-[12px] font-semibold ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[40px] border text-[12px] font-[480] ${
                         cat.activa
                           ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                          : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          cat.activa
-                            ? 'bg-[var(--status-success-text)]'
-                            : 'bg-[var(--text-muted)]'
-                        }`}
-                      />
                       {cat.activa ? 'Activa' : 'Inactiva'}
                     </span>
                   </div>

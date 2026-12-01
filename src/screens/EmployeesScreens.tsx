@@ -95,7 +95,7 @@ export function EmployeesListScreen() {
 
         <div className="relative sm:max-w-[320px] w-full">
           <Search
-            className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -104,7 +104,7 @@ export function EmployeesListScreen() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, documento o correo…"
-            className={`${inputBaseClass} !min-h-[40px] !py-2 pl-10 text-[14px]`}
+            className={`${inputBaseClass} !min-h-[40px] !py-2 pl-11 text-[14px]`}
           />
         </div>
       </SurfaceCard>
@@ -126,14 +126,14 @@ export function EmployeesListScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    <th className="py-3.5 pl-5 pr-4 font-semibold">Nombre</th>
-                    <th className="py-3.5 px-4 font-semibold">Documento</th>
-                    <th className="py-3.5 px-4 font-semibold">Cargo</th>
-                    <th className="py-3.5 px-4 font-semibold">Función técnica</th>
-                    <th className="py-3.5 px-4 font-semibold">Usuario</th>
-                    <th className="py-3.5 px-4 font-semibold">Estado</th>
-                    <th className="py-3.5 pl-4 pr-5 text-right font-semibold">Acciones</th>
+                  <tr className="border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <th className="py-4 pl-6 pr-4 font-[480]">Nombre</th>
+                    <th className="py-4 px-4 font-[480]">Documento</th>
+                    <th className="py-4 px-4 font-[480]">Cargo</th>
+                    <th className="py-4 px-4 font-[480]">Función técnica</th>
+                    <th className="py-4 px-4 font-[480]">Usuario</th>
+                    <th className="py-4 px-4 font-[480]">Estado</th>
+                    <th className="py-4 pl-4 pr-6 text-right font-[480]">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-[14px]">
@@ -148,8 +148,8 @@ export function EmployeesListScreen() {
                         key={emp.id}
                         className="hover:bg-[var(--bg-subtle)]/50 transition-colors"
                       >
-                        <td className="py-4 pl-5 pr-4">
-                          <div className="font-semibold text-[var(--text-primary)]">
+                        <td className="py-4 pl-6 pr-4">
+                          <div className="font-[480] text-[var(--text-primary)]">
                             {emp.nombres} {emp.apellidos}
                           </div>
                           <div className="text-[12px] font-mono-code text-[var(--text-muted)] mt-0.5">
@@ -162,8 +162,8 @@ export function EmployeesListScreen() {
                         <td className="py-4 px-4 text-[var(--text-secondary)]">{emp.cargo}</td>
                         <td className="py-4 px-4">
                           {emp.esTecnico ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] text-[var(--brand-primary-text)] text-[12px] font-semibold whitespace-nowrap">
-                              <Wrench className="w-3 h-3" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)] text-[12px] font-[480] whitespace-nowrap">
+                              <Wrench className="w-3 h-3 text-[var(--text-secondary)]" aria-hidden="true" />
                               <span>
                                 Técnico activo
                                 {activasCount > 0 ? ` · ${activasCount} asignada(s)` : ''}
@@ -175,14 +175,14 @@ export function EmployeesListScreen() {
                         </td>
                         <td className="py-4 px-4 text-[13px]">
                           {usr ? (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium">
+                            <span className="px-3 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] font-[480] text-[12px]">
                               {usr.perfil}
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => navigate(`/admin/usuarios?empleadoId=${emp.id}`)}
-                              className="text-[var(--brand-primary-text)] font-semibold hover:underline cursor-pointer"
+                              className="text-[var(--text-primary)] font-[480] underline underline-offset-4 cursor-pointer"
                             >
                               Crear usuario
                             </button>
@@ -190,24 +190,16 @@ export function EmployeesListScreen() {
                         </td>
                         <td className="py-4 px-4 text-[13px]">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] border text-[12px] font-semibold ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[40px] border text-[12px] font-[480] ${
                               emp.activo
                                 ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                                : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                                : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                             }`}
                           >
-                            <span
-                              aria-hidden="true"
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                emp.activo
-                                  ? 'bg-[var(--status-success-text)]'
-                                  : 'bg-[var(--text-muted)]'
-                              }`}
-                            />
                             {emp.activo ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
-                        <td className="py-4 pl-4 pr-5 text-right whitespace-nowrap">
+                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <GhostButton
                               onClick={() =>
@@ -241,7 +233,7 @@ export function EmployeesListScreen() {
                 <SurfaceCard key={emp.id} className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[16px] font-bold text-[var(--text-primary)] truncate">
+                      <p className="text-[16px] font-[480] text-[var(--text-primary)] truncate">
                         {emp.nombres} {emp.apellidos}
                       </p>
                       <p className="text-[12px] font-mono-code text-[var(--text-muted)] truncate">
@@ -249,10 +241,10 @@ export function EmployeesListScreen() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold shrink-0 ${
+                      className={`px-3 py-0.5 rounded-[40px] border text-[11px] font-[480] shrink-0 ${
                         emp.activo
                           ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                          : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                       }`}
                     >
                       {emp.activo ? 'Activo' : 'Inactivo'}
@@ -269,19 +261,19 @@ export function EmployeesListScreen() {
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       {emp.esTecnico && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] text-[var(--brand-primary-text)] text-[12px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)] text-[12px] font-[480]">
                           Técnico activo{activasCount > 0 ? ` · ${activasCount} asignada(s)` : ''}
                         </span>
                       )}
                       {usr ? (
-                        <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[12px]">
+                        <span className="px-3 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-[12px]">
                           {usr.perfil}
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => navigate(`/admin/usuarios?empleadoId=${emp.id}`)}
-                          className="text-[var(--brand-primary-text)] text-[12px] font-semibold hover:underline cursor-pointer"
+                          className="text-[var(--text-primary)] text-[12px] font-[480] underline underline-offset-4 cursor-pointer"
                         >
                           Crear usuario
                         </button>

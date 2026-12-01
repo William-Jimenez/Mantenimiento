@@ -12,30 +12,22 @@ export function ErrorScreen({
   const isDenied = tipo === 'sin-permiso';
 
   return (
-    <section className="py-12 sm:py-20 flex justify-center">
-      <SurfaceCard className="max-w-[540px] w-full text-center space-y-5 p-8 sm:p-10">
+    <section className="py-16 sm:py-24 flex justify-center">
+      <SurfaceCard className="max-w-[540px] w-full text-center space-y-6 p-8 sm:p-10">
         <div className="flex justify-center">
           <span
             aria-hidden="true"
-            className={`w-14 h-14 rounded-[16px] border flex items-center justify-center ${
-              isDenied
-                ? 'bg-[var(--status-danger-soft)] border-[var(--status-danger-border)] text-[var(--status-danger-text)]'
-                : 'bg-[var(--status-warning-soft)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]'
-            }`}
+            className="w-12 h-12 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)]"
           >
-            {isDenied ? <ShieldAlert className="w-7 h-7" /> : <SearchX className="w-7 h-7" />}
+            {isDenied ? <ShieldAlert className="w-6 h-6" /> : <SearchX className="w-6 h-6" />}
           </span>
         </div>
 
-        <div className="space-y-2">
-          <p
-            className={`nav-label ${
-              isDenied ? 'text-[var(--status-danger-text)]' : 'text-[var(--status-warning-text)]'
-            }`}
-          >
+        <div className="space-y-2.5">
+          <p className="nav-label text-[var(--text-muted)]">
             {isDenied ? 'Acceso denegado' : 'No encontrado'}
           </p>
-          <h1 className="text-[28px] sm:text-[34px] leading-[1.12] tracking-[-0.025em] font-bold text-[var(--text-primary)]">
+          <h1 className="text-[28px] sm:text-[32px] leading-[1.15] tracking-[0.015em] font-[480] text-[var(--text-primary)]">
             {isDenied ? 'No tiene permiso para ver esta sección.' : 'No encontrado.'}
           </h1>
           <p className="body-readable text-[var(--text-secondary)]">

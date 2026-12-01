@@ -243,12 +243,12 @@ export function UsersScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    <th className="py-3.5 pl-5 pr-4 font-semibold">Usuario</th>
-                    <th className="py-3.5 px-4 font-semibold">Rol</th>
-                    <th className="py-3.5 px-4 font-semibold">Estado</th>
-                    <th className="py-3.5 px-4 font-semibold">Último acceso</th>
-                    <th className="py-3.5 pl-4 pr-5 text-right font-semibold">Acciones</th>
+                  <tr className="border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <th className="py-4 pl-6 pr-4 font-[480]">Usuario</th>
+                    <th className="py-4 px-4 font-[480]">Rol</th>
+                    <th className="py-4 px-4 font-[480]">Estado</th>
+                    <th className="py-4 px-4 font-[480]">Último acceso</th>
+                    <th className="py-4 pl-4 pr-6 text-right font-[480]">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-[14px]">
@@ -261,8 +261,8 @@ export function UsersScreen() {
                         key={usr.id}
                         className="hover:bg-[var(--bg-subtle)]/50 transition-colors"
                       >
-                        <td className="py-4 pl-5 pr-4">
-                          <div className="font-semibold text-[var(--text-primary)]">{nombre}</div>
+                        <td className="py-4 pl-6 pr-4">
+                          <div className="font-[480] text-[var(--text-primary)]">{nombre}</div>
                           <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
                             <span className="font-mono-code">{emp?.correo ?? '—'}</span>
                             {emp?.cargo ? ` · ${emp.cargo}` : ''}
@@ -275,7 +275,7 @@ export function UsersScreen() {
                             onChange={(e) =>
                               handleCambiarPerfil(usr.id, e.target.value as PerfilUsuario)
                             }
-                            className="bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--brand-primary-text)] rounded-[8px] px-3 py-1.5 text-[13px] font-medium outline-none cursor-pointer"
+                            className="bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] rounded-[32px] px-4 py-1.5 text-[13px] font-[420] outline-none cursor-pointer"
                           >
                             <option value="ADMINISTRADOR">Administrador</option>
                             <option value="EMPLEADO">Empleado (Técnico)</option>
@@ -285,25 +285,17 @@ export function UsersScreen() {
                         <td className="py-4 px-4 text-[13px] space-y-1">
                           <div>
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] border text-[12px] font-semibold ${
+                              className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[40px] border text-[12px] font-[480] ${
                                 usr.activo
                                   ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                                  : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                                  : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                               }`}
                             >
-                              <span
-                                aria-hidden="true"
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  usr.activo
-                                    ? 'bg-[var(--status-success-text)]'
-                                    : 'bg-[var(--text-muted)]'
-                                }`}
-                              />
                               {usr.activo ? 'Activo' : 'Desactivado'}
                             </span>
                           </div>
                           {usr.debeCambiarPassword && (
-                            <span className="inline-block text-[11px] font-medium text-[var(--status-warning-text)]">
+                            <span className="inline-block text-[11px] font-[480] text-[var(--status-warning-text)]">
                               Contraseña temporal pendiente
                             </span>
                           )}
@@ -311,7 +303,7 @@ export function UsersScreen() {
                         <td className="py-4 px-4 font-mono-code text-[12px] text-[var(--text-secondary)]">
                           {formatearFecha(usr.ultimoAcceso)}
                         </td>
-                        <td className="py-4 pl-4 pr-5 text-right whitespace-nowrap">
+                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <GhostButton onClick={() => handleOpenEditar(usr.id)}>
                               Editar
@@ -345,7 +337,7 @@ export function UsersScreen() {
                 <SurfaceCard key={usr.id} className="space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[16px] font-bold text-[var(--text-primary)] truncate">
+                      <p className="text-[16px] font-[480] text-[var(--text-primary)] truncate">
                         {nombre}
                       </p>
                       <p className="text-[12px] font-mono-code text-[var(--text-muted)] truncate">
@@ -353,10 +345,10 @@ export function UsersScreen() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold shrink-0 ${
+                      className={`px-3 py-0.5 rounded-[40px] border text-[11px] font-[480] shrink-0 ${
                         usr.activo
                           ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                          : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                       }`}
                     >
                       {usr.activo ? 'Activo' : 'Desactivado'}
@@ -674,12 +666,12 @@ export function UsersScreen() {
               </strong>
               . Se muestra una única vez y deberá cambiarla en su próximo inicio de sesión.
             </p>
-            <div className="flex items-center gap-3 border border-[var(--status-warning-border)] bg-[var(--status-warning-soft)] rounded-[12px] px-4 py-3.5">
+            <div className="flex items-center gap-3 bg-[var(--bg-canvas)] rounded-[12px] px-5 py-4">
               <KeyRound
-                className="w-5 h-5 text-[var(--status-warning-text)] shrink-0"
+                className="w-5 h-5 text-[var(--text-secondary)] shrink-0"
                 aria-hidden="true"
               />
-              <span className="font-mono-code text-[20px] font-bold tracking-[0.06em] text-[var(--status-warning-text)] select-all">
+              <span className="font-mono-code text-[20px] font-[480] tracking-[0.06em] text-[var(--text-primary)] select-all">
                 {passwordUnica.password}
               </span>
             </div>

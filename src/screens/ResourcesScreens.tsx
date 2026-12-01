@@ -13,6 +13,7 @@ import {
   PageHeader,
   PrimaryButton,
   SurfaceCard,
+  textareaBaseClass,
 } from '../components/CommonUI';
 import { ErrorScreen } from './ErrorScreen';
 
@@ -73,13 +74,13 @@ export function ResourcesListScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    <th className="py-3.5 pl-5 pr-4 font-semibold">Código</th>
-                    <th className="py-3.5 px-4 font-semibold">Nombre</th>
-                    <th className="py-3.5 px-4 font-semibold">Tipo</th>
-                    <th className="py-3.5 px-4 font-semibold">Ubicación</th>
-                    <th className="py-3.5 px-4 font-semibold">Estado</th>
-                    <th className="py-3.5 pl-4 pr-5 text-right font-semibold">Acciones</th>
+                  <tr className="border-b border-[var(--border-subtle)] text-[12px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <th className="py-4 pl-6 pr-4 font-[480]">Código</th>
+                    <th className="py-4 px-4 font-[480]">Nombre</th>
+                    <th className="py-4 px-4 font-[480]">Tipo</th>
+                    <th className="py-4 px-4 font-[480]">Ubicación</th>
+                    <th className="py-4 px-4 font-[480]">Estado</th>
+                    <th className="py-4 pl-4 pr-6 text-right font-[480]">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-[14px]">
@@ -90,12 +91,12 @@ export function ResourcesListScreen() {
                         key={rec.id}
                         className="hover:bg-[var(--bg-subtle)]/50 transition-colors"
                       >
-                        <td className="py-4 pl-5 pr-4 whitespace-nowrap">
-                          <span className="font-mono-code text-[12px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--status-warning-text)]">
+                        <td className="py-4 pl-6 pr-4 whitespace-nowrap">
+                          <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                             {rec.codigo}
                           </span>
                         </td>
-                        <td className="py-4 px-4 font-semibold text-[var(--text-primary)]">
+                        <td className="py-4 px-4 font-[480] text-[var(--text-primary)]">
                           {rec.nombre}
                         </td>
                         <td className="py-4 px-4 text-[var(--text-secondary)] text-[13px]">
@@ -106,24 +107,16 @@ export function ResourcesListScreen() {
                         </td>
                         <td className="py-4 px-4 text-[13px]">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] border text-[12px] font-semibold ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[40px] border text-[12px] font-[480] ${
                               rec.activo
                                 ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                                : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                                : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                             }`}
                           >
-                            <span
-                              aria-hidden="true"
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                rec.activo
-                                  ? 'bg-[var(--status-success-text)]'
-                                  : 'bg-[var(--text-muted)]'
-                              }`}
-                            />
                             {rec.activo ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
-                        <td className="py-4 pl-4 pr-5 text-right whitespace-nowrap">
+                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <GhostButton onClick={() => toggleRecursoActivo(rec.id)}>
                               {rec.activo ? 'Desactivar' : 'Activar'}
@@ -148,21 +141,21 @@ export function ResourcesListScreen() {
               return (
                 <SurfaceCard key={rec.id} className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-code text-[12px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--status-warning-text)]">
+                    <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                       {rec.codigo}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold ${
+                      className={`px-3 py-0.5 rounded-[40px] border text-[11px] font-[480] ${
                         rec.activo
                           ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                          : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-muted)]'
+                          : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                       }`}
                     >
                       {rec.activo ? 'Activo' : 'Inactivo'}
                     </span>
                   </div>
                   <div>
-                    <p className="text-[16px] font-bold text-[var(--text-primary)]">{rec.nombre}</p>
+                    <p className="text-[16px] font-[480] text-[var(--text-primary)]">{rec.nombre}</p>
                     <p className="text-[13px] text-[var(--text-secondary)] mt-1 flex items-center gap-1.5">
                       <span>{tipo?.nombre ?? '—'}</span>
                       <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
@@ -315,7 +308,7 @@ export function ResourceFormScreen({ recursoId }: { recursoId?: number }) {
               maxLength={500}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
-              className={inputBaseClass}
+              className={textareaBaseClass}
             />
           </div>
 

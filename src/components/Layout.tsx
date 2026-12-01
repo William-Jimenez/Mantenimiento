@@ -31,17 +31,17 @@ export function ToastFeedbackBanner() {
           ? 'border-[var(--status-danger-border)] text-[var(--status-danger-text)]'
           : isWarn
           ? 'border-[var(--status-warning-border)] text-[var(--status-warning-text)]'
-          : 'border-[var(--status-success-border)] text-[var(--status-success-text)]';
+          : 'border-[var(--border-default)] text-[var(--status-success-text)]';
         const Icon = isError ? AlertCircle : isWarn ? AlertTriangle : CheckCircle2;
 
         return (
           <div
             key={toast.id}
-            className={`animate-ds-enter pointer-events-auto w-full surface-elevated border px-4 py-3.5 flex items-center justify-between gap-3 ${accentStyle}`}
+            className={`animate-ds-enter pointer-events-auto w-full surface-elevated border px-5 py-3.5 flex items-center justify-between gap-3 ${accentStyle}`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-              <span className="text-[14px] font-medium text-[var(--text-primary)] leading-[1.4]">
+              <span className="text-[14px] font-[420] text-[var(--text-primary)] leading-[1.4]">
                 {toast.texto}
               </span>
             </div>
@@ -49,7 +49,7 @@ export function ToastFeedbackBanner() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Cerrar notificación"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-1.5 rounded-[8px] transition-colors cursor-pointer shrink-0"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-1.5 rounded-full transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -76,7 +76,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(() =>
-    typeof window !== 'undefined' ? Math.min(1280, window.innerWidth) : 1280
+    typeof window !== 'undefined' ? Math.min(1200, window.innerWidth) : 1200
   );
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       if (headerRef.current) {
         setContainerWidth(headerRef.current.clientWidth);
       } else if (typeof window !== 'undefined') {
-        setContainerWidth(Math.min(1280, window.innerWidth));
+        setContainerWidth(Math.min(1200, window.innerWidth));
       }
     };
 
@@ -207,35 +207,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     navigate(path);
   };
 
-  const roleBadgeClass =
-    currentUser?.perfil === 'ADMINISTRADOR'
-      ? 'bg-[var(--brand-primary-soft)] border-[var(--brand-primary-border)] text-[var(--brand-primary-text)]'
-      : currentUser?.perfil === 'EMPLEADO'
-      ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-      : 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-secondary)]';
-
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>
 
-      {/* Sticky Top Navigation Bar — Single-Line Layout without top 'Nueva solicitud' CTA */}
+      {/* Sticky Mercury Top Navigation Bar — Single-Line Pill Navigation */}
       {currentUser && currentEmpleado && !currentUser.debeCambiarPassword && (
         <header
           ref={headerRef}
           data-layout-mode={layoutAllocation.mode}
           className="sticky top-0 z-30 w-full bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]"
         >
-          <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3 lg:gap-5 flex-nowrap overflow-x-auto no-scrollbar">
+          <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3 lg:gap-5 flex-nowrap overflow-x-auto no-scrollbar">
             {/* Zone 1: Brand lockup */}
             <LogoLockup onClick={() => handleNavClick('/')} />
 
-            {/* Zone 2: Single-line navigation links */}
+            {/* Zone 2: Single-line navigation pill links */}
             <nav
               aria-label="Navegación principal"
-              className="hidden md:flex items-center flex-nowrap shrink-0 h-full"
-              style={{ gap: `${Math.max(6, layoutAllocation.navGapPx - 4)}px` }}
+              className="hidden md:flex items-center flex-nowrap shrink-0"
+              style={{ gap: `${Math.max(4, layoutAllocation.navGapPx - 6)}px` }}
             >
               {navLinks.map((item) => {
                 const active = isLinkActive(item);
@@ -245,19 +238,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => handleNavClick(item.path)}
-                    className={`relative h-[38px] px-2.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 ${
+                    className={`h-[38px] px-3.5 rounded-[40px] text-[14px] whitespace-nowrap shrink-0 cursor-pointer transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
                       active
-                        ? 'text-[var(--text-primary)] bg-[var(--brand-primary-soft)] font-semibold'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                        ? 'text-[var(--text-primary)] bg-[var(--bg-subtle)] font-[480]'
+                        : 'text-[var(--text-secondary)] font-[400] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/60'
                     }`}
                   >
                     {item.label}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-2.5 right-2.5 -bottom-[15px] h-[2px] rounded-full bg-[var(--brand-primary-text)]"
-                      />
-                    )}
                   </button>
                 );
               })}
@@ -267,20 +254,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2.5 lg:gap-3 shrink-0 flex-nowrap">
               <ThemeLanguageControls />
 
-              <div className="hidden md:flex items-center gap-2.5 pl-2.5 border-l border-[var(--border-subtle)] text-[13px] whitespace-nowrap shrink-0">
+              <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-[var(--border-subtle)] text-[13px] whitespace-nowrap shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[var(--text-primary)] font-medium whitespace-nowrap max-w-[140px] lg:max-w-[175px] truncate">
+                  <span className="text-[var(--text-primary)] font-[420] whitespace-nowrap max-w-[140px] lg:max-w-[175px] truncate">
                     {currentEmpleado.nombres} {currentEmpleado.apellidos}
                   </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold tracking-[0.02em] whitespace-nowrap ${roleBadgeClass}`}
-                  >
+                  <span className="px-2.5 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-[11px] font-[480] tracking-[0.01em] whitespace-nowrap">
                     {ETIQUETA_PERFIL[currentUser.perfil]}
                   </span>
                 </div>
                 <GhostButton
                   onClick={() => logout()}
-                  className="!text-[13px] !min-h-[36px] !px-2.5"
+                  className="!text-[13px] !min-h-[36px] !px-3"
                 >
                   <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Cerrar sesión</span>
@@ -292,7 +277,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="md:hidden w-[40px] h-[40px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="md:hidden w-[40px] h-[40px] rounded-[40px] border border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? (
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -305,19 +290,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Mobile Drawer (< 768px) */}
           {mobileMenuOpen && (
-            <div className="md:hidden border-t border-[var(--border-subtle)] px-4 py-4 space-y-4 bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] animate-ds-enter">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+            <div className="md:hidden border-t border-[var(--border-subtle)] px-4 py-5 space-y-4 bg-[var(--bg-surface)] animate-ds-enter">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                  <p className="text-[14px] font-[480] text-[var(--text-primary)] truncate">
                     {currentEmpleado.nombres} {currentEmpleado.apellidos}
                   </p>
-                  <span
-                    className={`mt-1 inline-block px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold ${roleBadgeClass}`}
-                  >
+                  <span className="mt-1 inline-block px-2.5 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-[11px] font-[480]">
                     {ETIQUETA_PERFIL[currentUser.perfil]}
                   </span>
                 </div>
-                <OutlineButton onClick={() => logout()} className="!min-h-[40px] !py-1.5 !px-3 !text-[13px]">
+                <OutlineButton onClick={() => logout()} className="!min-h-[40px] !py-1.5 !px-4 !text-[13px]">
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Cerrar sesión</span>
                 </OutlineButton>
@@ -331,10 +314,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                       type="button"
                       aria-current={active ? 'page' : undefined}
                       onClick={() => handleNavClick(item.path)}
-                      className={`w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-[10px] text-[14px] font-medium cursor-pointer transition-colors ${
+                      className={`w-full text-left px-4 py-2.5 min-h-[44px] rounded-[40px] text-[14px] cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary-text)] font-semibold'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-[480]'
+                          : 'text-[var(--text-secondary)] font-[400] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {item.label}
@@ -350,23 +333,24 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Toast Feedback Banner */}
       <ToastFeedbackBanner />
 
-      {/* Main Viewport */}
+      {/* Main Viewport (1200px Mercury Container) */}
       <main
         id="main-content"
-        className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+        className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12"
       >
         {children}
       </main>
 
-      {/* Quiet Operational Footer */}
+      {/* Quiet Mercury Disclaimer Footer */}
       {currentUser && !currentUser.debeCambiarPassword && (
-        <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 py-5">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
-            <span className="font-medium text-[var(--text-secondary)]">
+        <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-6">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
+            <span className="text-[var(--text-secondary)]">
               Plataforma de Solicitudes de Mantenimiento
             </span>
             <span className="tabular-nums">
-              Rol: <strong className="font-semibold text-[var(--text-primary)]">{ETIQUETA_PERFIL[currentUser.perfil]}</strong>
+              Perfil activo:{' '}
+              <span className="text-[var(--text-primary)]">{ETIQUETA_PERFIL[currentUser.perfil]}</span>
             </span>
           </div>
         </footer>
@@ -378,7 +362,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         title="Su sesión va a expirar"
         onClose={extendSession}
       >
-        <p className="body-readable text-[var(--text-secondary)] mb-6">
+        <p className="body-readable text-[var(--text-secondary)] mb-7">
           Por inactividad, la sesión se cerrará automáticamente al cumplir 30 minutos. ¿Desea continuar conectado?
         </p>
         <div className="flex flex-wrap items-center gap-3">

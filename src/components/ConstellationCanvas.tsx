@@ -6,46 +6,36 @@ export function LogoLockup({ onClick }: { onClick?: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2.5 whitespace-nowrap shrink-0 text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 rounded-[10px] py-1 pr-2"
+      className="flex items-center gap-2.5 whitespace-nowrap shrink-0 text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 rounded-[40px] py-1 pr-2"
     >
-      <span className="w-8 h-8 rounded-[9px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] flex items-center justify-center shrink-0 transition-[background-color,border-color,transform] duration-150 group-hover:scale-[1.03]">
+      <span className="w-7 h-7 flex items-center justify-center shrink-0 text-[var(--text-primary)] transition-opacity duration-150 group-hover:opacity-80">
         <svg
-          width="20"
-          height="20"
+          width="24"
+          height="24"
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
           className="shrink-0"
         >
-          <defs>
-            <linearGradient
-              id="precision-brand-grad"
-              x1="2"
-              y1="2"
-              x2="22"
-              y2="22"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#3b82f6" />
-              <stop offset="100%" stopColor="#10b981" />
-            </linearGradient>
-          </defs>
-          <polygon
-            points="12,2.5 21.5,19.5 2.5,19.5"
-            stroke="url(#precision-brand-grad)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            fill="none"
+          <circle
+            cx="12"
+            cy="12"
+            r="9.5"
+            stroke="currentColor"
+            strokeWidth="1.25"
           />
-          <polygon
-            points="12,8.5 16.8,17.2 7.2,17.2"
-            fill="url(#precision-brand-grad)"
-            fillOpacity="0.88"
+          <circle
+            cx="12"
+            cy="12"
+            r="5.25"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeOpacity="0.65"
           />
-          <circle cx="12" cy="14.5" r="1.5" fill="#f59e0b" />
+          <circle cx="12" cy="12" r="1.75" fill="currentColor" />
         </svg>
       </span>
-      <span className="font-display text-[15px] font-bold tracking-[-0.01em] text-[var(--text-primary)] group-hover:text-[var(--brand-primary-text)] transition-colors duration-150 whitespace-nowrap">
+      <span className="font-display text-[16px] font-[480] tracking-[0.015em] text-[var(--text-primary)] group-hover:opacity-80 transition-opacity duration-150 whitespace-nowrap">
         Mantenimiento
       </span>
     </button>

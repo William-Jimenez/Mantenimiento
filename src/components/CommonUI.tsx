@@ -12,7 +12,7 @@ import {
   Loader2,
   Minus,
   MinusCircle,
-  Sparkles,
+  SlidersHorizontal,
   UserCheck,
   Wrench,
   X,
@@ -20,8 +20,8 @@ import {
 } from 'lucide-react';
 
 /* ==========================================================================
-   BUTTON PRIMITIVES
-   Explicit transition properties, tactile press feedback, >= 44px hit areas
+   MERCURY BUTTON PRIMITIVES
+   Pill radii (32px / 40px), zero drop shadows, calibrated intermediate weights
    ========================================================================== */
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -42,7 +42,7 @@ export function PrimaryButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-active)] text-white rounded-[10px] px-5 py-2.5 min-h-[44px] text-[14px] font-semibold tracking-[0.01em] whitespace-nowrap shrink-0 shadow-[var(--shadow-btn-primary)] transition-[background-color,box-shadow,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-active)] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -65,7 +65,7 @@ export function OutlineButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-default)] hover:border-[var(--border-strong)] rounded-[10px] px-4 py-2.5 min-h-[44px] text-[14px] font-medium whitespace-nowrap shrink-0 transition-[background-color,border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-transparent hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--outline-btn-border)] rounded-[40px] px-5 py-2.5 min-h-[44px] text-[15px] font-[400] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,border-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -88,7 +88,7 @@ export function DangerButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-[var(--status-danger)] hover:bg-[var(--status-danger-hover)] text-white rounded-[10px] px-5 py-2.5 min-h-[44px] text-[14px] font-semibold whitespace-nowrap shrink-0 transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--status-danger-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[var(--status-danger)] hover:bg-[var(--status-danger-hover)] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--status-danger-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -106,7 +106,7 @@ export function GhostButton({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[8px] text-[14px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 ease-out cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[40px] text-[14px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 ease-out cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${className}`}
       {...props}
     >
       {children}
@@ -115,8 +115,8 @@ export function GhostButton({
 }
 
 /* ==========================================================================
-   SEMANTIC STATUS & PRIORITY INDICATORS
-   Never rely on color alone: distinct color + distinct icon + label
+   RESTRAINED STATUS & PRIORITY INDICATORS
+   Pill tags (40px radius), subtle desaturated tones + distinct icons
    ========================================================================== */
 
 export function EstadoLabel({ estado }: { estado: EstadoNombre }) {
@@ -131,15 +131,15 @@ export function EstadoLabel({ estado }: { estado: EstadoNombre }) {
       Icon: Clock,
     },
     Asignada: {
-      bg: 'bg-[var(--status-info-soft)]',
-      border: 'border-[var(--status-info-border)]',
-      text: 'text-[var(--status-info-text)]',
+      bg: 'bg-[var(--bg-subtle)]',
+      border: 'border-[var(--border-default)]',
+      text: 'text-[var(--text-primary)]',
       Icon: UserCheck,
     },
     'En proceso': {
-      bg: 'bg-[var(--ai-accent-soft)]',
-      border: 'border-[var(--ai-accent-border)]',
-      text: 'text-[var(--ai-accent-text)]',
+      bg: 'bg-[var(--brand-primary-soft)]',
+      border: 'border-[var(--brand-primary-border)]',
+      text: 'text-[var(--brand-primary-text)]',
       Icon: Wrench,
     },
     Finalizada: {
@@ -150,7 +150,7 @@ export function EstadoLabel({ estado }: { estado: EstadoNombre }) {
     },
     Cancelada: {
       bg: 'bg-[var(--bg-subtle)]',
-      border: 'border-[var(--border-default)]',
+      border: 'border-[var(--border-subtle)]',
       text: 'text-[var(--text-muted)]',
       Icon: MinusCircle,
     },
@@ -166,7 +166,7 @@ export function EstadoLabel({ estado }: { estado: EstadoNombre }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border text-[12px] font-semibold tracking-[0.02em] whitespace-nowrap ${bg} ${border} ${text}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[40px] border text-[12px] font-[480] tracking-[0.01em] whitespace-nowrap ${bg} ${border} ${text}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{estado}</span>
@@ -188,27 +188,27 @@ export function PrioridadLabel({ prioridad }: { prioridad?: PrioridadNombre | nu
     { text: string; bg: string; border: string; Icon: React.ComponentType<{ className?: string }> }
   > = {
     Crítica: {
-      text: 'text-[var(--status-danger-text)] font-semibold',
+      text: 'text-[var(--status-danger-text)]',
       bg: 'bg-[var(--status-danger-soft)]',
       border: 'border-[var(--status-danger-border)]',
       Icon: AlertOctagon,
     },
     Alta: {
-      text: 'text-[var(--status-warning-text)] font-semibold',
+      text: 'text-[var(--status-warning-text)]',
       bg: 'bg-[var(--status-warning-soft)]',
       border: 'border-[var(--status-warning-border)]',
       Icon: ArrowUp,
     },
     Media: {
-      text: 'text-[var(--status-info-text)] font-medium',
-      bg: 'bg-[var(--status-info-soft)]',
-      border: 'border-[var(--status-info-border)]',
+      text: 'text-[var(--text-primary)]',
+      bg: 'bg-[var(--bg-subtle)]',
+      border: 'border-[var(--border-default)]',
       Icon: Minus,
     },
     Baja: {
-      text: 'text-[var(--text-secondary)] font-medium',
+      text: 'text-[var(--text-secondary)]',
       bg: 'bg-[var(--bg-subtle)]',
-      border: 'border-[var(--border-default)]',
+      border: 'border-[var(--border-subtle)]',
       Icon: ArrowDown,
     },
   };
@@ -217,7 +217,7 @@ export function PrioridadLabel({ prioridad }: { prioridad?: PrioridadNombre | nu
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] border text-[12px] whitespace-nowrap ${bg} ${border} ${text}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-[40px] border text-[12px] font-[480] tracking-[0.01em] whitespace-nowrap ${bg} ${border} ${text}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{prioridad}</span>
@@ -226,7 +226,7 @@ export function PrioridadLabel({ prioridad }: { prioridad?: PrioridadNombre | nu
 }
 
 /* ==========================================================================
-   FILTER CHIPS & STRUCTURAL CONTAINERS
+   PILL FILTER CHIPS & FLAT GRAPHITE CONTAINERS
    ========================================================================== */
 
 export function FilterChip({
@@ -241,17 +241,17 @@ export function FilterChip({
 }) {
   const activeStyle =
     variant === 'success'
-      ? 'bg-[var(--status-success)] text-white border-[var(--status-success)] font-semibold shadow-xs'
-      : 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] font-semibold shadow-xs';
+      ? 'bg-[var(--status-success)] text-white border-[var(--status-success)] font-[480]'
+      : 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] font-[480]';
 
   return (
     <button
       type="button"
       aria-pressed={active}
-      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-[9px] border text-[13px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--brand-primary-text)] focus-visible:outline-offset-2 ${
+      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[38px] rounded-[40px] border text-[13px] font-[420] whitespace-nowrap transition-[background-color,border-color,color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
         active
           ? activeStyle
-          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-default)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+          : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-transparent hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
       } ${className}`}
       {...props}
     >
@@ -271,7 +271,7 @@ export function SurfaceCard({
 }) {
   return (
     <div
-      className={`surface-card ${padded ? 'p-5 sm:p-6' : ''} ${className}`}
+      className={`surface-card ${padded ? 'p-6 sm:p-8' : ''} ${className}`}
     >
       {children}
     </div>
@@ -306,14 +306,14 @@ export function AlertBanner({
       Icon: CheckCircle2,
     },
     info: {
-      wrap: 'bg-[var(--status-info-soft)] border-[var(--status-info-border)] text-[var(--status-info-text)]',
+      wrap: 'bg-[var(--bg-subtle)] border-[var(--border-default)] text-[var(--text-primary)]',
       role: 'status' as const,
       Icon: Info,
     },
     ai: {
       wrap: 'bg-[var(--ai-accent-soft)] border-[var(--ai-accent-border)] text-[var(--ai-accent-text)]',
       role: 'status' as const,
-      Icon: Sparkles,
+      Icon: SlidersHorizontal,
     },
   };
 
@@ -323,7 +323,7 @@ export function AlertBanner({
     <div
       role={role}
       data-testid={dataTestId}
-      className={`flex items-start gap-3 rounded-[12px] border px-4 py-3 text-[14px] leading-[1.5] ${wrap} ${className}`}
+      className={`flex items-start gap-3 rounded-[12px] border px-4 py-3.5 text-[14px] leading-[1.5] ${wrap} ${className}`}
     >
       <Icon className="w-[18px] h-[18px] shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
@@ -347,18 +347,14 @@ export function PageHeader({
   return (
     <div className="space-y-4">
       {backAction && <div>{backAction}</div>}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[var(--border-subtle)]">
-        <div className="space-y-2 max-w-[700px]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-subtle)]">
+        <div className="space-y-2.5 max-w-[700px]">
           {eyebrow && (
-            <p className="nav-label text-[var(--brand-primary-text)] flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="w-1.5 h-1.5 rounded-full bg-[var(--brand-accent)] inline-block"
-              />
-              <span>{eyebrow}</span>
+            <p className="nav-label text-[var(--text-muted)]">
+              {eyebrow}
             </p>
           )}
-          <h1 className="text-[28px] sm:text-[34px] lg:text-[38px] leading-[1.12] tracking-[-0.025em] font-bold text-[var(--text-primary)]">
+          <h1 className="text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.15] tracking-[0.012em] font-[480] text-[var(--text-primary)]">
             {title}
           </h1>
           {description && (
@@ -374,7 +370,8 @@ export function PageHeader({
 }
 
 /* ==========================================================================
-   FORM PRIMITIVES
+   MERCURY FORM PRIMITIVES
+   32px pill radius for single-line inputs, 12px radius for multi-line textareas
    ========================================================================== */
 
 export function FieldLabel({
@@ -389,11 +386,11 @@ export function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-[13px] font-semibold tracking-[0.01em] text-[var(--text-secondary)] mb-1.5"
+      className="block text-[13px] font-[480] tracking-[0.005em] text-[var(--text-secondary)] mb-2"
     >
       {children}
       {required && (
-        <span aria-hidden="true" className="text-[var(--status-danger-text)] ml-1">
+        <span aria-hidden="true" className="text-[var(--text-muted)] ml-1">
           *
         </span>
       )}
@@ -407,7 +404,7 @@ export function FieldError({ message, id }: { message?: string | null; id?: stri
     <p
       id={id}
       role="alert"
-      className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--status-danger-text)]"
+      className="mt-2 flex items-start gap-1.5 text-[13px] font-[420] text-[var(--status-danger-text)]"
     >
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
       <span>{message}</span>
@@ -416,10 +413,13 @@ export function FieldError({ message, id }: { message?: string | null; id?: stri
 }
 
 export const inputBaseClass =
-  'w-full bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--brand-primary-text)] focus:ring-3 focus:ring-[var(--ring-focus)] rounded-[10px] px-3.5 py-2.5 min-h-[44px] text-[15px] font-normal transition-[border-color,box-shadow,background-color] duration-150 outline-none';
+  'w-full bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] rounded-[32px] px-5 py-2.5 min-h-[44px] text-[15px] font-[400] transition-[border-color,background-color] duration-150 outline-none';
+
+export const textareaBaseClass =
+  'w-full bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[var(--text-primary)] rounded-[12px] px-4 py-3 text-[15px] font-[400] leading-[1.5] transition-[border-color,background-color] duration-150 outline-none';
 
 /* ==========================================================================
-   MODAL DIALOG (WCAG 2.2 Focus Restoration + Escape + Backdrop Blur)
+   MODAL DIALOG (WCAG 2.2 Focus Restoration + Escape + Flat Surface)
    ========================================================================== */
 
 export function ModalDialog({
@@ -478,12 +478,12 @@ export function ModalDialog({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`animate-ds-enter w-full ${maxWidth} surface-elevated p-6 sm:p-7 max-h-[90vh] overflow-y-auto outline-none`}
+        className={`animate-ds-enter w-full ${maxWidth} surface-elevated p-6 sm:p-8 max-h-[90vh] overflow-y-auto outline-none`}
       >
-        <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-subtle)]">
           <h2
             id={titleId}
-            className="text-[20px] sm:text-[22px] leading-[1.2] tracking-[-0.02em] font-bold text-[var(--text-primary)]"
+            className="text-[21px] sm:text-[24px] leading-[1.2] tracking-[0.015em] font-[480] text-[var(--text-primary)]"
           >
             {title}
           </h2>
@@ -491,7 +491,7 @@ export function ModalDialog({
             type="button"
             onClick={onClose}
             aria-label="Cerrar diálogo"
-            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[10px] transition-[background-color,color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-[background-color,color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -516,11 +516,11 @@ export function SkeletonRows({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-[58px] w-full px-5 flex items-center justify-between gap-5 animate-pulse"
+          className="h-[60px] w-full px-6 flex items-center justify-between gap-5 animate-pulse"
         >
-          <div className="h-3.5 w-1/5 bg-[var(--bg-subtle)] rounded" />
-          <div className="h-3.5 w-2/5 bg-[var(--bg-subtle)] rounded" />
-          <div className="h-3.5 w-1/6 bg-[var(--bg-subtle)] rounded" />
+          <div className="h-3 w-1/5 bg-[var(--bg-subtle)] rounded-full" />
+          <div className="h-3 w-2/5 bg-[var(--bg-subtle)] rounded-full" />
+          <div className="h-3 w-1/6 bg-[var(--bg-subtle)] rounded-full" />
         </div>
       ))}
     </div>
@@ -537,14 +537,14 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="surface-card px-6 py-12 sm:py-14 flex flex-col items-center text-center gap-3">
+    <div className="surface-card px-8 py-14 flex flex-col items-center text-center gap-3">
       <div
         aria-hidden="true"
-        className="w-12 h-12 rounded-[14px] bg-[var(--bg-subtle)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-muted)] mb-1"
+        className="w-11 h-11 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)] mb-1"
       >
         <Info className="w-5 h-5" />
       </div>
-      <p className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+      <p className="font-display text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]">
         {title}
       </p>
       {description && (
@@ -552,7 +552,7 @@ export function EmptyState({
           {description}
         </p>
       )}
-      {action && <div className="pt-3">{action}</div>}
+      {action && <div className="pt-4">{action}</div>}
     </div>
   );
 }

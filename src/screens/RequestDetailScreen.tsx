@@ -5,7 +5,7 @@ import {
   FileText,
   History,
   MapPin,
-  Sparkles,
+  SlidersHorizontal,
   Upload,
   Wrench,
 } from 'lucide-react';
@@ -38,6 +38,7 @@ import {
   PrimaryButton,
   PrioridadLabel,
   SurfaceCard,
+  textareaBaseClass,
 } from '../components/CommonUI';
 import { ErrorScreen } from './ErrorScreen';
 import { DecisionRevisionIa } from '../types/domain';
@@ -385,27 +386,27 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
         <SurfaceCard className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-mono-code text-[13px] font-semibold px-2.5 py-1 rounded-[7px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] text-[var(--brand-primary-text)]">
+              <span className="font-mono-code text-[12px] font-[480] px-3 py-1 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                 {solicitud.codigo}
               </span>
               <EstadoLabel estado={solicitud.estado} />
-              <span className="inline-flex items-center gap-1 text-[12px] font-mono-code text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-mono-code text-[var(--text-muted)]">
                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                 Creada {formatearFecha(solicitud.creadaEn)}
               </span>
             </div>
 
-            <h1 className="text-[26px] sm:text-[34px] leading-[1.12] tracking-[-0.025em] font-bold text-[var(--text-primary)]">
+            <h1 className="text-[28px] sm:text-[34px] leading-[1.15] tracking-[0.012em] font-[480] text-[var(--text-primary)]">
               {recurso?.nombre ?? 'Recurso'}
             </h1>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--text-secondary)]">
-              <span className="font-mono-code font-medium text-[var(--text-muted)]">
+              <span className="font-mono-code text-[var(--text-muted)]">
                 {recurso?.codigo}
               </span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+              <span aria-hidden="true" className="text-[var(--border-default)]">·</span>
               <span>{tipoRecurso?.nombre}</span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+              <span aria-hidden="true" className="text-[var(--border-default)]">·</span>
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
                 {recurso?.ubicacion}
@@ -484,7 +485,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
           <SurfaceCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="nav-label text-[var(--brand-primary-text)] flex items-center gap-1.5">
+                <h2 className="nav-label text-[var(--text-muted)] flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Trabajo técnico realizado</span>
                 </h2>
@@ -502,7 +503,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
             </div>
 
             {solicitud.trabajoRealizado ? (
-              <div className="border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 rounded-[12px] p-4">
+              <div className="bg-[var(--bg-canvas)] rounded-[12px] p-5">
                 <p className="body-readable text-[var(--text-primary)] whitespace-pre-line">
                   {solicitud.trabajoRealizado}
                 </p>
@@ -539,14 +540,14 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
           )}
 
           {/* Evidencias (HU-07, HU-10) */}
-          <SurfaceCard className="space-y-4">
+          <SurfaceCard className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+              <h2 className="font-display text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]">
                 Evidencias ({solicitudEvidencias.length})
               </h2>
 
               {puedeAdjuntar && (
-                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-soft)] text-[13px] font-semibold text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary)] hover:text-white transition-colors cursor-pointer">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-[40px] bg-[var(--bg-subtle)] text-[13px] font-[480] text-[var(--text-primary)] hover:bg-[var(--brand-primary)] hover:text-white transition-colors cursor-pointer">
                   <Upload className="w-4 h-4" aria-hidden="true" />
                   <span>Adjuntar archivos</span>
                   <input
@@ -566,8 +567,8 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
             <FieldError message={uploadError} />
 
             {solicitudEvidencias.length === 0 ? (
-              <div className="py-8 text-center rounded-[12px] border border-dashed border-[var(--border-default)] bg-[var(--bg-canvas)]/40 px-4">
-                <p className="text-[15px] font-semibold text-[var(--text-primary)]">
+              <div className="py-10 text-center rounded-[12px] border border-dashed border-[var(--border-default)] bg-[var(--bg-canvas)] px-4">
+                <p className="text-[15px] font-[480] text-[var(--text-primary)]">
                   No se adjuntaron evidencias
                 </p>
                 {puedeAdjuntar && (
@@ -581,7 +582,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                 {solicitudEvidencias.map((ev) => (
                   <div
                     key={ev.id}
-                    className="border border-[var(--border-default)] bg-[var(--bg-canvas)]/50 rounded-[14px] overflow-hidden flex flex-col justify-between"
+                    className="bg-[var(--bg-canvas)] rounded-[12px] overflow-hidden flex flex-col justify-between"
                   >
                     {ev.tipo === 'FOTOGRAFIA' ? (
                       <button
@@ -598,30 +599,30 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                           src={ev.dataUrl}
                           alt={ev.nombreOriginal}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                         />
                       </button>
                     ) : (
                       <a
                         href={ev.dataUrl}
                         download={ev.nombreOriginal}
-                        className="h-[115px] flex flex-col items-center justify-center gap-2 hover:bg-[var(--bg-subtle)]/60 transition-colors"
+                        className="h-[115px] flex flex-col items-center justify-center gap-2 hover:bg-[var(--bg-subtle)]/50 transition-colors"
                       >
-                        <span className="w-11 h-11 rounded-[12px] bg-[var(--status-warning-soft)] border border-[var(--status-warning-border)] flex items-center justify-center">
+                        <span className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center">
                           <FileText
-                            className="w-5 h-5 text-[var(--status-warning-text)]"
+                            className="w-4 h-4 text-[var(--text-primary)]"
                             aria-hidden="true"
                           />
                         </span>
-                        <span className="text-[13px] font-semibold text-[var(--brand-primary-text)] hover:underline">
+                        <span className="text-[13px] font-[480] text-[var(--text-primary)] hover:underline">
                           Descargar PDF
                         </span>
                       </a>
                     )}
 
-                    <div className="p-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5 bg-[var(--bg-surface)]">
+                    <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
                       <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-[var(--text-primary)] truncate">
+                        <p className="text-[13px] font-[480] text-[var(--text-primary)] truncate">
                           {ev.nombreOriginal}
                         </p>
                         <p className="text-[11px] font-mono-code text-[var(--text-muted)]">
@@ -632,7 +633,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                         href={ev.dataUrl}
                         download={ev.nombreOriginal}
                         aria-label={`Descargar ${ev.nombreOriginal}`}
-                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 rounded-[8px] transition-colors shrink-0"
+                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 rounded-full transition-colors shrink-0"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />
                       </a>
@@ -645,14 +646,14 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
 
           {/* Análisis de IA (Fase 5 - M6, solo Admin y Técnico) */}
           {!isCliente && (
-            <SurfaceCard className="space-y-4 border-[var(--ai-accent-border)]">
+            <SurfaceCard className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="nav-label text-[var(--ai-accent-text)] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <p className="nav-label text-[var(--text-muted)] flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>M6 · Apoyo de clasificación (Fase 5)</span>
                   </p>
-                  <h2 className="font-display text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)] mt-1">
+                  <h2 className="font-display text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)] mt-1">
                     Análisis de IA
                   </h2>
                 </div>
@@ -671,7 +672,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                     )}
                     {!ultimoAnalisis && (
                       <OutlineButton onClick={() => solicitarNuevoAnalisisIa(solicitud.id)}>
-                        <Sparkles className="w-4 h-4 text-[var(--ai-accent-text)]" aria-hidden="true" />
+                        <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
                         <span>Analizar con IA</span>
                       </OutlineButton>
                     )}
@@ -695,14 +696,14 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                 </p>
               ) : ultimoAnalisis.estadoAnalisis === 'EN_COLA' ? (
                 <AlertBanner variant="ai">
-                  <p className="font-semibold">Análisis de IA en proceso…</p>
+                  <p className="font-[480]">Análisis de IA en proceso…</p>
                   <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                     El sistema evalúa la descripción y evidencias en segundo plano sin bloquear su trabajo.
                   </p>
                 </AlertBanner>
               ) : ultimoAnalisis.estadoAnalisis === 'FALLIDO' ? (
                 <AlertBanner variant="error">
-                  <p className="font-semibold">
+                  <p className="font-[480]">
                     No se pudo completar el análisis (v{ultimoAnalisis.version})
                   </p>
                   <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
@@ -710,18 +711,18 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                   </p>
                 </AlertBanner>
               ) : (
-                <div className="rounded-[12px] border border-[var(--ai-accent-border)] bg-[var(--ai-accent-soft)]/50 p-4 sm:p-5 space-y-4">
+                <div className="rounded-[12px] bg-[var(--bg-canvas)] p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                    <span className="font-mono-code font-semibold uppercase tracking-[0.04em] text-[var(--ai-accent-text)]">
+                    <span className="font-mono-code font-[480] uppercase tracking-[0.04em] text-[var(--text-secondary)]">
                       Sugerencia de IA · v{ultimoAnalisis.version}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-[6px] border font-semibold ${
+                      className={`px-3 py-0.5 rounded-[40px] border font-[480] ${
                         ultimoAnalisis.decisionRevision === 'PENDIENTE'
                           ? 'bg-[var(--status-warning-soft)] border-[var(--status-warning-border)] text-[var(--status-warning-text)]'
                           : ultimoAnalisis.decisionRevision === 'ACEPTADO'
                           ? 'bg-[var(--status-success-soft)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
-                          : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--text-secondary)]'
+                          : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {ultimoAnalisis.decisionRevision === 'PENDIENTE'
@@ -731,16 +732,16 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <p className="text-[11px] font-[480] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                       Tipo de daño identificado
                     </p>
-                    <p className="text-[16px] font-semibold text-[var(--text-primary)]">
+                    <p className="text-[16px] font-[480] text-[var(--text-primary)]">
                       {ultimoAnalisis.tipoDano}
                     </p>
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    <p className="text-[11px] font-[480] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                       Descripción observada
                     </p>
                     <p className="body-readable text-[var(--text-secondary)]">
@@ -750,17 +751,17 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border-subtle)]">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                      <p className="text-[11px] font-[480] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                         Categoría sugerida
                       </p>
-                      <p className="text-[15px] font-semibold text-[var(--text-primary)] mt-1">
+                      <p className="text-[15px] font-[480] text-[var(--text-primary)] mt-1">
                         {categorias.find(
                           (c) => c.id === ultimoAnalisis.categoriaSugeridaId
                         )?.nombre ?? '—'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                      <p className="text-[11px] font-[480] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                         Prioridad sugerida
                       </p>
                       <div className="mt-1">
@@ -903,12 +904,12 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                       aria-hidden="true"
                       className={`absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full ring-4 ring-[var(--bg-surface)] ${
                         idx === 0
-                          ? 'bg-[var(--brand-primary-text)]'
+                          ? 'bg-[var(--brand-primary)]'
                           : 'bg-[var(--border-strong)]'
                       }`}
                     />
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
-                      <span className="font-semibold text-[var(--text-primary)]">
+                      <span className="font-[480] text-[var(--text-primary)]">
                         {h.estadoAnterior
                           ? `${h.estadoAnterior} → ${h.estadoNuevo}`
                           : `Creada en ${h.estadoNuevo}`}
@@ -923,7 +924,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                       </p>
                     )}
                     {h.motivo && (
-                      <p className="text-[13px] text-[var(--text-muted)] italic bg-[var(--bg-canvas)]/60 rounded-[8px] px-3 py-2 border border-[var(--border-subtle)] mt-1">
+                      <p className="text-[13px] text-[var(--text-muted)] italic bg-[var(--bg-canvas)] rounded-[8px] px-3.5 py-2.5 mt-1.5">
                         “{h.motivo}”
                       </p>
                     )}
@@ -965,7 +966,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                 setTrabajoError(null);
               }}
               placeholder="Describa la intervención técnica realizada sobre el recurso…"
-              className={inputBaseClass}
+              className={textareaBaseClass}
             />
             <FieldError message={trabajoError} />
           </div>
@@ -1106,7 +1107,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                       ? 'Detalle el trabajo realizado o repuestos sustituidos…'
                       : 'Indique el motivo de esta decisión…'
                   }
-                  className={inputBaseClass}
+                  className={textareaBaseClass}
                 />
                 <FieldError message={transicionError} />
               </div>
@@ -1138,11 +1139,11 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
       >
         {ultimoAnalisis && (
           <form onSubmit={handleConfirmRevisarIa} className="space-y-5">
-            <div className="rounded-[12px] border border-[var(--ai-accent-border)] bg-[var(--ai-accent-soft)] p-3.5 text-[14px] space-y-1">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--ai-accent-text)]">
+            <div className="rounded-[12px] bg-[var(--bg-canvas)] p-4 text-[14px] space-y-1">
+              <p className="text-[12px] font-[480] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                 Sugerencia de IA:
               </p>
-              <p className="text-[var(--text-primary)] font-medium">
+              <p className="text-[var(--text-primary)] font-[480]">
                 Categoría:{' '}
                 {categorias.find(
                   (c) => c.id === ultimoAnalisis.categoriaSugeridaId
@@ -1274,7 +1275,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
               <a
                 href={lightboxImg.src}
                 download={lightboxImg.nombre}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] text-[14px] font-semibold text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary)] hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[40px] bg-[var(--bg-subtle)] text-[14px] font-[480] text-[var(--text-primary)] hover:bg-[var(--brand-primary)] hover:text-white transition-colors"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Descargar imagen</span>

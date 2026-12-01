@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  CheckCircle2,
+  Check,
   Eye,
   EyeOff,
-  KeyRound,
   Mail,
   RefreshCw,
   ShieldCheck,
@@ -89,10 +88,10 @@ export function ChangePasswordScreen() {
       : strengthScore <= 1
       ? { label: 'Débil', color: 'text-[var(--status-danger-text)]', barColor: 'bg-[var(--status-danger)]' }
       : strengthScore === 2
-      ? { label: 'Regular', color: 'text-[var(--status-warning-text)]', barColor: 'bg-[var(--brand-accent)]' }
+      ? { label: 'Regular', color: 'text-[var(--status-warning-text)]', barColor: 'bg-[var(--status-warning-text)]' }
       : strengthScore === 3
       ? { label: 'Buena (Cumple política)', color: 'text-[var(--brand-primary-text)]', barColor: 'bg-[var(--brand-primary)]' }
-      : { label: 'Fuerte', color: 'text-[var(--status-success-text)]', barColor: 'bg-[var(--status-success)]' };
+      : { label: 'Fuerte', color: 'text-[var(--status-success-text)]', barColor: 'bg-[var(--status-success-text)]' };
 
   const handleSendCode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,11 +193,11 @@ export function ChangePasswordScreen() {
   return (
     <div
       data-testid="pantalla-cambio-contrasena"
-      className="technical-grid-bg min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between"
+      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between"
     >
       {/* Top Bar */}
       <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
+        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
           <LogoLockup onClick={handleVolver} />
           <div className="flex items-center gap-2.5">
             <ThemeLanguageControls />
@@ -215,13 +214,13 @@ export function ChangePasswordScreen() {
       </header>
 
       {/* Centered Security Card */}
-      <main className="w-full max-w-[600px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <SurfaceCard className="space-y-6">
+      <main className="w-full max-w-[600px] mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <SurfaceCard className="space-y-7">
           {/* 4-Step Recovery Progress Stepper */}
           {isRecoveryMode && (
             <nav
               aria-label="Progreso de restablecimiento de contraseña"
-              className="grid grid-cols-4 gap-2 pb-5 border-b border-[var(--border-subtle)]"
+              className="grid grid-cols-4 gap-3 pb-6 border-b border-[var(--border-subtle)]"
             >
               {stepsMeta.map((s, idx) => {
                 const isCompleted = idx < currentStepIdx || step === 'success';
@@ -229,24 +228,24 @@ export function ChangePasswordScreen() {
                 return (
                   <div
                     key={s.key}
-                    className={`flex flex-col gap-1.5 ${
+                    className={`flex flex-col gap-2 ${
                       isCurrent
                         ? 'text-[var(--text-primary)]'
                         : isCompleted
-                        ? 'text-[var(--status-success-text)]'
+                        ? 'text-[var(--text-secondary)]'
                         : 'text-[var(--text-muted)]'
                     }`}
                   >
                     <div
-                      className={`h-1 w-full rounded-full transition-colors ${
+                      className={`h-[2px] w-full rounded-full transition-colors ${
                         isCompleted
-                          ? 'bg-[var(--status-success-text)]'
+                          ? 'bg-[var(--text-primary)]'
                           : isCurrent
                           ? 'bg-[var(--brand-primary)]'
-                          : 'bg-[var(--border-default)]'
+                          : 'bg-[var(--border-subtle)]'
                       }`}
                     />
-                    <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.04em]">
+                    <div className="flex items-center gap-1 text-[11px] font-[480] uppercase tracking-[0.04em]">
                       <span className="font-mono-code">{s.num}</span>
                       <span className="truncate">{s.label}</span>
                     </div>
@@ -257,28 +256,20 @@ export function ChangePasswordScreen() {
           )}
 
           {/* Contextual Header */}
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="w-7 h-7 rounded-[8px] bg-[var(--brand-primary-soft)] border border-[var(--brand-primary-border)] flex items-center justify-center text-[var(--brand-primary-text)]"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-              </span>
-              <p className="nav-label text-[var(--brand-primary-text)]">
-                {!isRecoveryMode
-                  ? 'Cambio obligatorio · Primer acceso'
-                  : step === 'email'
-                  ? 'Paso 1 de 3 · Verificación de Correo Electrónico'
-                  : step === 'code'
-                  ? 'Paso 2 de 3 · Validación de Código de Seguridad'
-                  : step === 'password'
-                  ? 'Paso 3 de 3 · Establecimiento de Nueva Contraseña'
-                  : 'Proceso Completado · Cuenta Recuperada'}
-              </p>
-            </div>
+          <div className="space-y-3">
+            <p className="nav-label text-[var(--text-muted)]">
+              {!isRecoveryMode
+                ? 'Cambio obligatorio · Primer acceso'
+                : step === 'email'
+                ? 'Paso 1 de 3 · Verificación de Correo Electrónico'
+                : step === 'code'
+                ? 'Paso 2 de 3 · Validación de Código de Seguridad'
+                : step === 'password'
+                ? 'Paso 3 de 3 · Establecimiento de Nueva Contraseña'
+                : 'Proceso Completado · Cuenta Recuperada'}
+            </p>
 
-            <h1 className="text-[26px] sm:text-[32px] leading-[1.12] tracking-[-0.025em] font-bold text-[var(--text-primary)]">
+            <h1 className="text-[28px] sm:text-[32px] leading-[1.15] tracking-[0.015em] font-[480] text-[var(--text-primary)]">
               {!isRecoveryMode
                 ? 'Defina su nueva contraseña.'
                 : step === 'email'
@@ -339,9 +330,9 @@ export function ChangePasswordScreen() {
                 <div
                   role="status"
                   data-testid="alerta-correo-no-registrado"
-                  className="rounded-[12px] border border-[var(--status-warning-border)] bg-[var(--status-warning-soft)] p-4 space-y-2"
+                  className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4 space-y-2"
                 >
-                  <p className="text-[14px] text-[var(--text-primary)] font-semibold">
+                  <p className="text-[14px] text-[var(--text-primary)] font-[480]">
                     ¿Aún no tiene una cuenta activa en la plataforma?
                   </p>
                   <p className="text-[13px] text-[var(--text-secondary)] leading-[1.5]">
@@ -351,7 +342,7 @@ export function ChangePasswordScreen() {
                     <button
                       type="button"
                       onClick={() => navigate('/registro')}
-                      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-primary-text)] hover:underline underline-offset-4 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-[480] text-[var(--text-primary)] underline underline-offset-4 cursor-pointer"
                     >
                       <UserPlus className="w-4 h-4" aria-hidden="true" />
                       <span>Ir a crear cuenta</span>
@@ -381,19 +372,19 @@ export function ChangePasswordScreen() {
             >
               <div
                 role="status"
-                className="rounded-[12px] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-soft)] p-4 space-y-3"
+                className="rounded-[12px] bg-[var(--bg-canvas)] p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Mail
-                      className="w-[18px] h-[18px] text-[var(--brand-primary-text)] shrink-0"
+                      className="w-[17px] h-[17px] text-[var(--text-secondary)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+                    <span className="text-[14px] text-[var(--text-secondary)] truncate">
                       Código enviado a{' '}
-                      <strong className="font-semibold text-[var(--brand-primary-text)]">
+                      <span className="font-[480] text-[var(--text-primary)]">
                         {correo}
-                      </strong>
+                      </span>
                     </span>
                   </div>
                   <button
@@ -402,19 +393,19 @@ export function ChangePasswordScreen() {
                       setFieldError(null);
                       setStep('email');
                     }}
-                    className="text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer shrink-0"
+                    className="text-[12px] font-[480] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer shrink-0"
                   >
                     Cambiar correo
                   </button>
                 </div>
 
                 {codigoSimulado && (
-                  <div className="pt-2.5 border-t border-[var(--brand-primary-border)] flex flex-wrap items-center justify-between gap-2.5 text-[13px]">
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2.5 text-[13px]">
                     <span className="text-[var(--text-secondary)]">
                       Bandeja local de demostración · Código OTP:{' '}
                       <strong
                         data-testid="codigo-otp-generado"
-                        className="text-[var(--status-warning-text)] font-mono-code text-[15px] tracking-[2px]"
+                        className="text-[var(--text-primary)] font-mono-code text-[15px] tracking-[2px]"
                       >
                         {codigoSimulado}
                       </strong>
@@ -425,7 +416,7 @@ export function ChangePasswordScreen() {
                         setCodigo(codigoSimulado);
                         setFieldError(null);
                       }}
-                      className="px-2.5 py-1 rounded-[6px] bg-[var(--brand-primary)] text-white text-[12px] font-semibold hover:bg-[var(--brand-primary-hover)] transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-primary)] text-[12px] font-[480] hover:bg-[var(--brand-primary)] hover:text-white transition-colors cursor-pointer"
                     >
                       Usar código
                     </button>
@@ -454,7 +445,7 @@ export function ChangePasswordScreen() {
                     setFieldError(null);
                   }}
                   placeholder="Ej. 482910"
-                  className={`${inputBaseClass} font-mono-code tracking-[0.35em] text-[20px] font-semibold`}
+                  className={`${inputBaseClass} font-mono-code tracking-[0.35em] text-[20px] font-[480]`}
                 />
                 <FieldError message={fieldError?.mensaje} />
               </div>
@@ -466,10 +457,10 @@ export function ChangePasswordScreen() {
                   data-testid="btn-reenviar-codigo"
                   disabled={resendCooldown > 0}
                   onClick={handleResendCode}
-                  className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 font-[480] transition-colors ${
                     resendCooldown > 0
                       ? 'text-[var(--text-muted)] cursor-not-allowed opacity-60'
-                      : 'text-[var(--brand-primary-text)] hover:underline underline-offset-4 cursor-pointer'
+                      : 'text-[var(--text-primary)] hover:underline underline-offset-4 cursor-pointer'
                   }`}
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -512,12 +503,12 @@ export function ChangePasswordScreen() {
                 </FieldLabel>
 
                 {/* Password Strength Meter */}
-                <div className="mb-2.5 space-y-1.5">
+                <div className="mb-3 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px]">
                     <span className="text-[var(--text-muted)]">Fortaleza de la contraseña:</span>
                     <span
                       data-testid="password-strength-label"
-                      className={`font-semibold ${strengthInfo.color}`}
+                      className={`font-[480] ${strengthInfo.color}`}
                     >
                       {strengthInfo.label}
                     </span>
@@ -526,7 +517,7 @@ export function ChangePasswordScreen() {
                     {[1, 2, 3, 4].map((level) => (
                       <div
                         key={level}
-                        className={`h-1.5 rounded-full transition-colors duration-200 ${
+                        className={`h-1 rounded-full transition-colors duration-200 ${
                           nueva.length > 0 && strengthScore >= level
                             ? strengthInfo.barColor
                             : 'bg-[var(--bg-subtle)]'
@@ -548,15 +539,17 @@ export function ChangePasswordScreen() {
                     { ok: coincidenPasswords, text: 'Confirmación coincidente' },
                   ].map((rule) => (
                     <li key={rule.text} className="inline-flex items-center gap-1.5">
-                      <CheckCircle2
+                      <Check
                         className={`w-3.5 h-3.5 shrink-0 ${
                           rule.ok
                             ? 'text-[var(--status-success-text)]'
-                            : 'text-[var(--text-muted)]'
+                            : 'text-[var(--text-muted)] opacity-50'
                         }`}
                         aria-hidden="true"
                       />
-                      <span>{rule.text}</span>
+                      <span className={rule.ok ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}>
+                        {rule.text}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -572,13 +565,13 @@ export function ChangePasswordScreen() {
                       setFieldError(null);
                     }}
                     placeholder="Mínimo 10 caracteres, letra y número"
-                    className={`${inputBaseClass} pr-11`}
+                    className={`${inputBaseClass} pr-12`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowNueva((prev) => !prev)}
                     aria-label={showNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-[8px] cursor-pointer transition-colors"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer transition-colors"
                   >
                     {showNueva ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -607,7 +600,7 @@ export function ChangePasswordScreen() {
                       setFieldError(null);
                     }}
                     placeholder="Repita la nueva contraseña"
-                    className={`${inputBaseClass} pr-11`}
+                    className={`${inputBaseClass} pr-12`}
                   />
                   <button
                     type="button"
@@ -617,7 +610,7 @@ export function ChangePasswordScreen() {
                         ? 'Ocultar confirmación de contraseña'
                         : 'Mostrar confirmación de contraseña'
                     }
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-[8px] cursor-pointer transition-colors"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[36px] h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-full cursor-pointer transition-colors"
                   >
                     {showConfirmacion ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -646,22 +639,22 @@ export function ChangePasswordScreen() {
             <div
               role="status"
               data-testid="confirmacion-restablecimiento"
-              className="rounded-[14px] border border-[var(--status-success-border)] bg-[var(--status-success-soft)] p-5 sm:p-6 space-y-5"
+              className="rounded-[12px] bg-[var(--bg-canvas)] p-6 space-y-5"
             >
               <div className="flex items-start gap-3.5">
                 <span
                   aria-hidden="true"
-                  className="w-11 h-11 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--status-success-border)] flex items-center justify-center text-[var(--status-success-text)] shrink-0"
+                  className="w-10 h-10 rounded-full bg-[var(--status-success-soft)] flex items-center justify-center text-[var(--status-success-text)] shrink-0"
                 >
-                  <ShieldCheck className="w-6 h-6" />
+                  <ShieldCheck className="w-5 h-5" />
                 </span>
                 <div className="space-y-1">
-                  <h2 className="text-[20px] leading-[1.2] tracking-[-0.015em] font-bold text-[var(--text-primary)]">
+                  <h2 className="text-[20px] leading-[1.2] tracking-[0.015em] font-[480] text-[var(--text-primary)]">
                     Tu contraseña ha sido restablecida con éxito.
                   </h2>
                   <p className="text-[14px] text-[var(--text-secondary)]">
                     La nueva clave para{' '}
-                    <strong className="font-semibold text-[var(--text-primary)]">{correo}</strong>{' '}
+                    <strong className="font-[480] text-[var(--text-primary)]">{correo}</strong>{' '}
                     ya está activa.
                   </p>
                 </div>
@@ -681,9 +674,9 @@ export function ChangePasswordScreen() {
         </SurfaceCard>
       </main>
 
-      {/* Footer Note */}
-      <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1280px] w-full mx-auto text-[12px] text-[var(--text-muted)]">
+      {/* Quiet Footer Note */}
+      <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1200px] w-full mx-auto text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
           Política de seguridad: verificación en 2 pasos por correo electrónico (OTP 6 dígitos) y contraseña de mínimo 10 caracteres con letras y números.
         </div>
       </footer>
