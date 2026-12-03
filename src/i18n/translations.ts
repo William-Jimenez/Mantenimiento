@@ -73,13 +73,28 @@ export const UI_DICTIONARY_ES_TO_EN: Record<string, string> = {
   'Otra': 'Other',
 
   // Login y Registro (P-01)
+  'El servicio': 'The service',
+  'Coordinación': 'Coordination',
+  'Auditoría': 'Audit',
   'Conocer el servicio': 'Explore the service',
+  'Plataforma corporativa · Gestión de mantenimiento': 'Corporate platform · Maintenance management',
   'Plataforma corporativa · Acceso': 'Corporate platform · Sign in',
   'Plataforma corporativa · Registro de cliente': 'Corporate platform · Client registration',
   'Cada falla reportada, en un solo lugar.': 'Every reported failure, in one single place.',
   'Cree su cuenta para reportar y dar seguimiento.': 'Create your account to report and track requests.',
+  'Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.':
+    'Report damages in equipment, facilities, machinery or tools, attach evidence and track them until technical closure.',
   'Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre.':
     'Report damages in equipment, facilities, machinery or tools, attach evidence and track them until closure.',
+  '4 tipos': '4 types',
+  '3 roles': '3 roles',
+  'Equipos, planta, maquinaria y herramientas': 'Equipment, facilities, machinery and tools',
+  'Acceso separado para cliente, técnico y admin': 'Separate access for client, technician and admin',
+  'Historial de estados y auditoría por solicitud': 'Status history and audit log per request',
+  'Perfil activo:': 'Active profile:',
+  'Plataforma Corporativa de Solicitudes de Mantenimiento': 'Corporate Maintenance Request Platform',
+  'Control de acceso RBAC · Historial versionado · Auditoría operativa':
+    'RBAC access control · Versioned history · Operational audit',
   'Complete sus datos para habilitar su acceso como cliente y gestionar solicitudes de mantenimiento en tiempo real.':
     'Complete your details to enable client access and manage maintenance requests in real time.',
   'Iniciar sesión': 'Sign in',

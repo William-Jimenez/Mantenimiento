@@ -17,17 +17,7 @@ app.set('trust proxy', 1);
 const port = process.env.PORT || 3000;
 const host = process.env.HOST || '0.0.0.0';
 
-// Endpoint de salud para Render / balanceadores de carga / IIS
-app.get('/api/health', (_req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    service: 'plataforma-mantenimiento',
-    uptimeSeconds: Math.round(process.uptime()),
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// Montar la API REST en /api
+// Montar la API REST en /api (incluye GET /api/health y manejador JSON 404 para /api/*)
 const apiApp = createApiApp();
 app.use(apiApp);
 

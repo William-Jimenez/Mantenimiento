@@ -53,16 +53,23 @@ Este documento describe únicamente los módulos críticos, complejos o con deci
 * **Propósito:** Provee una API REST Express completa sobre un `BackendStore` en memoria (`createInitialBackendStore()`), compartiendo las mismas reglas de `src/services/domainRules.ts` y `SEED_*` de `src/data/seed.ts`.
 * **Montaje:**
   * Desarrollo: inyectada como middleware en `vite.config.ts` mediante `configureServer(server)`.
-  * Producción / IIS: montada en `src/server/productionServer.ts`.
-  * Pruebas: instanciada directamente en `tests/rbac.test.ts` mediante `createApiApp()`.
-* **Autenticación:**
+  * Producción / Render / IIS: montada en `src/server/productionServer.ts`.
+  * Pruebas: instanciada directamente en `tests/rbac.test.ts`, `tests/integration.test.ts` y `tests/mvp-functional-usability.test.ts` mediante `createApiApp()`.
+* **Salud, límites y manejo de errores:**
+  * Expone `GET /api/health` (`200 OK`) en cualquier entorno (`dev`, pruebas, Render e IIS).
+  * Configura `express.json({ limit: '15mb' })` para admitir evidencias Base64 de hasta 5 MB (fotografías) y 10 MB (PDF).
+  * Devuelve respuestas JSON estructuradas para rutas inexistentes `/api/*` (`404 NO_ENCONTRADO`), cuerpos JSON malformados (`400 JSON_INVALIDO`) y payloads excedidos (`413 PAYLOAD_EXCEDIDO`).
+* **Autenticación y privacidad por rol:**
   * Emite y valida tokens `base64url` (`encodeSessionToken` / `decodeSessionToken`) con `{ usuarioId, perfil }` en `Authorization: Bearer <token>`, o alternativamente acepta la cabecera `x-user-id` (útil en pruebas).
-  * Para el rol `CLIENTE`, `sanitizarSolicitudParaRol()` elimina `solicitanteId`, `registradaPorUsuarioId` y datos internos de empleados antes de devolver la respuesta.
+  * Para el rol `CLIENTE`, `sanitizarSolicitudParaRol()` elimina `solicitanteId`, `registradaPorUsuarioId` y datos internos de empleados, y `GET /api/solicitudes/:id/historial` reemplaza los nombres internos por `'Equipo de mantenimiento'`.
 
 ### 2.2 Servidor de Producción (`src/server/productionServer.ts`)
-* **Propósito:** Sirve los estáticos compilados de `dist/`, monta `createApiApp()` en `/api/*` y redirige el resto de rutas GET hacia `dist/index.html` (fallback SPA).
-* **Decisión crítica para IIS (`iisnode`):**
-  * Utiliza `process.cwd()` en lugar de `import.meta.url` / `__dirname` para localizar `dist/`, de modo que el mismo código fuente pueda empaquetarse con `esbuild` tanto a CommonJS (`server.cjs`, requerido por `iisnode`) como a ESM (`server.mjs`).
+* **Propósito:** Sirve los estáticos compilados de `dist/` (con caché inmutable de 1 año en `/assets` y `no-cache` en `index.html`), monta `createApiApp()` en `/api/*` y redirige el resto de rutas GET hacia `dist/index.html` (fallback SPA).
+* **Despliegue en Render (`render.yaml`, `.node-version`, `.npmrc`):**
+  * Habilita `app.set('trust proxy', 1)` para operar detrás del proxy TLS de Render, escucha en `0.0.0.0:${PORT || 3000}`, responde `GET /api/health` para *health checks* y maneja cierre elegante ante `SIGTERM`/`SIGINT`.
+  * En el plan gratuito de Render el `BackendStore` corre en memoria (los datos creados en el servidor se reinician al redeploy o suspensión de la instancia, mientras el navegador mantiene copia en `localStorage`); para persistencia relacional se dispone del backend Spring Boot + PostgreSQL 16 (`backend/`).
+* **Compatibilidad con IIS (`iisnode`):**
+  * Utiliza `process.cwd()` en lugar de `import.meta.url` / `__dirname` para localizar `dist/`, de modo que el mismo código fuente pueda empaquetarse con `esbuild` tanto a CommonJS (`server.cjs`, requerido por `iisnode`) como a ESM (`server.mjs`, usado por Render y `npm start`).
   * Si `process.env.IISNODE_VERSION` está definido, escucha en `process.env.PORT` (que en `iisnode` es una *Named Pipe*, no un número de puerto).
 
 ---
@@ -88,14 +95,15 @@ Este documento describe únicamente los módulos críticos, complejos o con deci
 
 ## 4. Pruebas y Automatización (`tests/`, `scripts/`)
 
-### 4.1 Suites de Pruebas (`tests/rbac.test.ts`, `tests/integration.test.ts`)
-* Ejecutadas con el test runner nativo de Node (`tsx --test tests/rbac.test.ts tests/integration.test.ts`, sin Jest ni Vitest).
+### 4.1 Suites de Pruebas (`tests/rbac.test.ts`, `tests/integration.test.ts`, `tests/mvp-functional-usability.test.ts`)
+* Ejecutadas con el test runner nativo de Node (`tsx --test tests/rbac.test.ts tests/integration.test.ts tests/mvp-functional-usability.test.ts`, sin Jest ni Vitest; **25 casos en 4 suites**).
 * `tests/rbac.test.ts` (15 casos): valida guardas de rutas UI (`tienePermisoRuta`), bloqueo HTTP `403` en `apiApp.ts`, sanitización de respuestas para `CLIENTE`, registro y duplicados (`409`), política de contraseñas (`400`), recuperación en dos pasos, diccionario i18n, estructura del backend Spring Boot y criterios `HU-01` a `HU-20`.
 * `tests/integration.test.ts` (3 casos): valida integración extremo a extremo de `MaintenanceApiClient` (`fetch()`) contra `apiApp.ts` y `geminiAiService.ts` (ciclo completo registro → creación → IA → revisión → asignación → trabajo técnico → cierre, CRUD de recursos con `403`/`409`, y resiliencia ante errores de red).
+* `tests/mvp-functional-usability.test.ts` (7 casos): valida `GET /api/health`, JSON `404`/`400`, carga de evidencias JPEG > 150 KB con validación binaria SHA-256, sanitización del historial para `CLIENTE`, bloqueo de transiciones en estados finales, configuración Render (`render.yaml`, `.node-version`, `.npmrc`, `package.json`), ratios WCAG 2.2 AA (`>= 4.5:1`), i18n ES/EN y contratos de usabilidad UI.
 
 ### 4.2 Runner QA Jules (`scripts/jules-qa-runner.ts`)
 * Lee la rama activa directamente desde `.git/HEAD` (con fallback a `GIT_BRANCH` / `BRANCH_NAME`).
-* Ejecuta `npx tsx --test tests/rbac.test.ts`, parsea el resumen de salida (`ℹ tests`, `ℹ pass`, `ℹ fail`, `ℹ duration_ms`) y emite el veredicto (`✅ APROBADO` o `❌ FALLÓ`).
+* Ejecuta las tres suites (`tests/rbac.test.ts`, `tests/integration.test.ts` y `tests/mvp-functional-usability.test.ts`), parsea el resumen de salida (`ℹ tests`, `ℹ pass`, `ℹ fail`, `ℹ duration_ms`) y emite el veredicto (`✅ APROBADO` o `❌ FALLÓ`).
 * Si `JULES_API_KEY` está configurada en `.env` (y no es el placeholder `MY_JULES_API_KEY`), envía el reporte a `@google/jules-sdk`; si no, finaliza localmente con el código de salida de las pruebas.
 
 ### 4.3 Scripts de Despliegue IIS (`scripts/deploy-iis.ps1`, `scripts/install-url-rewrite.ps1`)

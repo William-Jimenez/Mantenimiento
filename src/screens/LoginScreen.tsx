@@ -55,6 +55,7 @@ export function LoginScreen() {
   const [regSubmitting, setRegSubmitting] = useState(false);
 
   const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const passwordInputRef = useRef<HTMLInputElement | null>(null);
   const regFirstInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -129,6 +130,11 @@ export function LoginScreen() {
 
     if (!correo.trim() || !password) {
       setErrorMsg('Ingrese su correo y contraseña.');
+      if (!correo.trim()) {
+        emailInputRef.current?.focus();
+      } else {
+        passwordInputRef.current?.focus();
+      }
       return;
     }
 
@@ -139,6 +145,7 @@ export function LoginScreen() {
       if (!res.ok) {
         setPassword('');
         setErrorMsg(res.mensaje);
+        window.setTimeout(() => passwordInputRef.current?.focus(), 20);
       }
     }, 180);
   };
@@ -271,15 +278,15 @@ export function LoginScreen() {
           </nav>
 
           {/* Visible Auth Entry & Preferences */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ThemeLanguageControls />
             <PrimaryButton
               type="button"
               data-testid="btn-abrir-login-header"
               onClick={() => openAuthModal('login')}
-              className="!min-h-[40px] !py-2 !px-5 !text-[14px]"
+              className="!min-h-[40px] !py-2 !px-3.5 sm:!px-5 !text-[13px] sm:!text-[14px]"
             >
-              <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <LogIn className="hidden sm:block w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Iniciar sesión</span>
             </PrimaryButton>
           </div>
@@ -462,10 +469,12 @@ export function LoginScreen() {
                   </FieldLabel>
                   <div className="relative">
                     <input
+                      ref={passwordInputRef}
                       id="login-password"
                       name="password"
                       type={showLoginPassword ? 'text' : 'password'}
                       autoComplete="current-password"
+                      aria-invalid={Boolean(errorMsg)}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••"

@@ -66,9 +66,11 @@ function main() {
   const lintCmd = process.platform === 'win32' ? 'npx.cmd tsc --noEmit' : 'npx tsc --noEmit';
   if (!run(lintCmd, 'Chequeo de tipos TypeScript (tsc --noEmit)')) passed = false;
 
-  // 3. Pruebas de integración
-  const testCmd = process.platform === 'win32' ? 'npx.cmd tsx --test tests/rbac.test.ts tests/integration.test.ts' : 'npx tsx --test tests/rbac.test.ts tests/integration.test.ts';
-  if (!run(testCmd, 'Suite de pruebas RBAC e integracion')) passed = false;
+  // 3. Pruebas funcionales, de usabilidad, RBAC e integración
+  const testCmd = process.platform === 'win32'
+    ? 'npx.cmd tsx --test tests/rbac.test.ts tests/integration.test.ts tests/mvp-functional-usability.test.ts'
+    : 'npx tsx --test tests/rbac.test.ts tests/integration.test.ts tests/mvp-functional-usability.test.ts';
+  if (!run(testCmd, 'Suite de pruebas RBAC, integracion, funcionales y usabilidad')) passed = false;
 
   console.log('\n=====================================================');
   if (passed) {

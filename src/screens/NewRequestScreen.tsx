@@ -184,6 +184,14 @@ export function NewRequestScreen() {
 
     if (Object.keys(nuevosErrores).length > 0) {
       setErroresCampo(nuevosErrores);
+      const firstTargetId = nuevosErrores.solicitanteId
+        ? 'solicitante-buscar'
+        : nuevosErrores.recursoId
+        ? 'recurso-buscar'
+        : 'solicitud-desc';
+      const el = document.getElementById(firstTargetId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
       return;
     }
 
@@ -547,6 +555,12 @@ export function NewRequestScreen() {
               </ul>
             )}
           </SurfaceCard>
+
+          {(erroresCampo.solicitanteId || erroresCampo.recursoId || erroresCampo.descripcion) && (
+            <AlertBanner variant="error">
+              Revise los campos obligatorios marcados antes de enviar la solicitud.
+            </AlertBanner>
+          )}
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <PrimaryButton type="submit" loading={submitting}>

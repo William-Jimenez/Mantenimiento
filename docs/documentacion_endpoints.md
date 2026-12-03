@@ -257,10 +257,11 @@ Ambos controladores requieren rol **`ADMINISTRADOR`** (`@PreAuthorize("hasRole('
 
 ## 6. Diferencias con el Servidor Express en Memoria (`src/server/apiApp.ts`)
 
-El servidor Express usado en desarrollo (puerto `3000`) y en `tests/rbac.test.ts` implementa las mismas reglas RBAC pero utiliza convenciones de rutas propias:
+El servidor Express usado en desarrollo (puerto `3000`), despliegue en **Render** (`render.yaml` / `server.mjs`), **IIS** (`server.cjs`) y en las suites de `tests/` implementa las mismas reglas RBAC con límite JSON de `15 MB` para evidencias Base64, respuestas JSON estructuradas para `404`/`400`/`413` y las siguientes convenciones de rutas:
 
 | Capacidad | Spring Boot (`backend/`) | Express in-memory (`src/server/apiApp.ts`) |
 | :--- | :--- | :--- |
+| Salud / Healthcheck | `GET /api/health` | `GET /api/health` (`{ ok: true, status: "ok", uptimeSeconds, timestamp }`) |
 | Perfil actual | `GET /api/auth/me` | `GET /api/me` |
 | Recuperación de clave | `POST /api/auth/password-reset/request` y `/confirm` | `POST /api/auth/recovery/send-code`, `/verify-code` y `/api/auth/reset-password` |
 | Gestión de usuarios | `/api/usuarios/**` | `/api/admin/usuarios/**` |
@@ -269,3 +270,4 @@ El servidor Express usado en desarrollo (puerto `3000`) y en `tests/rbac.test.ts
 | Asignar técnico | `PATCH /api/solicitudes/{id}/asignar` | `POST /api/admin/solicitudes/:id/asignar` |
 | Bandeja y trabajo técnico | `GET /api/solicitudes`, `PATCH /api/solicitudes/{id}/estado` | `GET /api/tecnico/solicitudes`, `POST /api/tecnico/solicitudes/:id/trabajo`, `PATCH /api/tecnico/solicitudes/:id/estado` |
 | Análisis IA (admin) | `POST /api/solicitudes/{id}/analisis-ia` | `POST /api/admin/solicitudes/:id/analisis-ia` |
+| Historial por solicitud | `GET /api/solicitudes/{id}/historial` | `GET /api/solicitudes/:id/historial` (sanitizado para `CLIENTE`) |

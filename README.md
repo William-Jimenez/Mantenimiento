@@ -38,17 +38,27 @@ El repositorio contiene **tres piezas diferenciadas** que conviene entender ante
 │   ├── server/               # apiApp.ts (Express) y productionServer.ts (IIS/Node)
 │   ├── services/             # Reglas de negocio (domainRules.ts) y PBKDF2 (passwordSecurity.ts)
 │   └── types/                # Contratos TypeScript del dominio (domain.ts)
-├── tests/                    # Suite automatizada RBAC y reglas de dominio (rbac.test.ts)
+├── tests/                    # Suites RBAC, integración, funcionales y usabilidad (25 casos)
+├── .node-version             # Versión Node para Render (22.14.0)
+├── .npmrc                    # Configuración npm (legacy-peer-deps=true)
+├── render.yaml               # Blueprint de despliegue en Render (plan free)
 ├── AGENTS.md                 # Reglas mandatorias para agentes autónomos
 └── CLAUDE.md                 # Directrices de proyecto, comandos y estándares ECC
 ```
+
+### Funcionalidades del MVP
+* **Acceso, registro y recuperación:** portada espacial con escena 3D orbital (`SpaceMaintenanceHero3D`), ventana modal de inicio de sesión/autorregistro, recuperación en 2 pasos (OTP de 6 dígitos) y cambio obligatorio de clave temporal.
+* **Control de acceso por roles (RBAC):** `ADMINISTRADOR` (gestión global, asignación, IA y catálogos), `EMPLEADO` técnico (bandeja de asignaciones y registro de trabajo) y `CLIENTE` (radicación y seguimiento de solicitudes propias con privacidad de datos internos).
+* **Ciclo de vida de solicitudes:** creación con validaciones de negocio, adjunción de evidencias (JPEG/PNG hasta 5 MB, PDF hasta 10 MB con firma binaria y SHA-256), asignación de técnicos, transiciones de estado controladas e historial cronológico auditado.
+* **Clasificación asistida por IA:** integración con `@google/genai` (`gemini-2.5-flash`) cuando `GEMINI_API_KEY` está configurada, con degradación automática a clasificación determinista local y revisión administrativa (`ACEPTADO` / `MODIFICADO` / `DESCARTADO`).
+* **Administración y experiencia de usuario:** CRUD de empleados, usuarios, recursos y categorías, cambio de tema Oscuro/Claro (WCAG 2.2 AA) e idioma ES/EN.
 
 ---
 
 ## 3. Puesta en Marcha en Local
 
 ### Requisitos Previos
-* **Frontend y pruebas Node:** Node.js v18+ (validado con v26.13.1) y `npm` (en Windows PowerShell usar `npm.cmd` si la política de ejecución bloquea scripts `.ps1`).
+* **Frontend y pruebas Node:** Node.js `>=22.12.0` (recomendado `22.14.0` como en `.node-version`, validado en Windows con v26.13.1) y `npm` (en Windows PowerShell usar `npm.cmd` si la política de ejecución bloquea scripts `.ps1`).
 * **Backend Java (opcional):** Docker Desktop, o bien JDK 21 + Maven + PostgreSQL 16.
 
 ### Variables de Entorno
@@ -59,15 +69,17 @@ Copy-Item .env.example .env
 ```
 
 Variables definidas en `.env.example`:
-* `APP_URL`: URL base de la aplicación (`http://localhost:3000`).
+* `PORT`: Puerto HTTP del servidor Node/Express (por defecto `3000`; Render lo inyecta automáticamente).
+* `GEMINI_API_KEY`: Opcional; habilita inferencia multimodal real con `@google/genai` (`gemini-2.5-flash`) en `src/services/geminiAiService.ts`. Sin clave configurada, el servidor degrada automáticamente al clasificador determinista local.
+* `VITE_API_BASE_URL`: Opcional; déjala vacía para consumir el mismo origen (`/api/*`) en Vite dev, Render o IIS.
+* `APP_URL`: URL pública donde se aloja la aplicación (ej. `http://localhost:3000` o `https://plataforma-mantenimiento.onrender.com`).
 * `JULES_API_KEY`: Opcional; habilita el reporte remoto a `@google/jules-sdk` al ejecutar `npm.cmd run test:jules`.
 * `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `BACKEND_PORT`, `JWT_SECRET`, `JWT_EXPIRATION_MS`: Configuración para `docker-compose.yml` y el backend Spring Boot.
-* `GEMINI_API_KEY`: Opcional; habilita inferencia multimodal real con `@google/genai` (`gemini-2.5-flash`) en `src/services/geminiAiService.ts`. Sin clave configurada, el servidor degrada automáticamente al clasificador determinista local.
 
 ### Instalación, Ejecución y Pruebas
 
 ```powershell
-# 1. Instalar dependencias (requiere --legacy-peer-deps por compatibilidad vite 8 / esbuild)
+# 1. Instalar dependencias (.npmrc activa legacy-peer-deps=true automáticamente)
 npm.cmd install --legacy-peer-deps
 
 # 2. Levantar servidor de desarrollo (Frontend + middleware /api en puerto 3000)
@@ -76,23 +88,27 @@ npm.cmd run dev
 # 3. Verificación de tipos TypeScript
 npm.cmd run lint
 
-# 4. Ejecutar suite de pruebas RBAC e integración end-to-end (18 pruebas)
+# 4. Ejecutar suites RBAC, integración, funcionales y usabilidad (25 pruebas)
 npm.cmd test
 
 # 5. Ejecutar validación QA con Jules (obligatoria en rama qa)
 npm.cmd run test:jules
 
-# 6. Ejecutar verificación integral de ECC (tipos, tests y consistencia documental)
+# 6. Ejecutar verificación integral de ECC (documentación, tipos y 25 pruebas)
 npm.cmd run ecc:verify
 
 # 7. Compilar frontend (dist/) y servidor de producción (server.cjs / server.mjs)
 npm.cmd run build:render
+
+# 8. Levantar servidor de producción (simulación exacta de Render)
+npm.cmd run start:render
 ```
 
 Para desplegar y abrir el proyecto en **Render** (usando el Blueprint [render.yaml](render.yaml)):
 1. En [Render](https://dashboard.render.com), selecciona **New + > Blueprint** y conecta este repositorio (`main`).
 2. Render detectará automáticamente `render.yaml`, `.node-version` (`22.14.0`) y `.npmrc` (`legacy-peer-deps=true`), ejecutará `npm install --include=dev --legacy-peer-deps && npm run build:render` y levantará `npm run start:render` con *health check* en `/api/health`.
 3. Opcionalmente configura `GEMINI_API_KEY` si deseas habilitar el análisis con Google Gemini (sin ella, la aplicación funciona completamente con respaldo local).
+4. *Nota de persistencia en Render:* el servicio Node en plan `free` utiliza el `BackendStore` en memoria (se reinicia con los datos semilla al redeploy o suspensión), complementado por `localStorage` en el navegador. Para persistencia SQL permanente se incluye el backend Spring Boot + PostgreSQL 16 en `backend/`.
 
 Para levantar el backend Java con PostgreSQL en contenedores:
 
@@ -121,9 +137,8 @@ Al revisar el proyecto completo se detectaron los siguientes puntos que conviene
 2. **Diferencia de contratos entre `apiApp.ts` y Spring Boot (`backend/`):** Ambos implementan el dominio pero con rutas y payloads distintos (por ejemplo, `apiApp.ts` expone `/api/admin/usuarios` y `/api/auth/recovery/send-code`, mientras Spring Boot expone `/api/usuarios` y `/api/auth/password-reset/request`).
 3. **Análisis IA en backend Java (`backend/`):** El servicio Node (`src/services/geminiAiService.ts`) ya integra `@google/genai` (`gemini-2.5-flash`) con fallback local, mientras que `SolicitudService.java` en Spring Boot mantiene inferencia determinista por palabras clave.
 4. **Motor de base de datos en `docs/SRS.md`:** La sección 3.1.3 de `docs/SRS.md` menciona `MySQL versión 8.4 LTS`, pero toda la implementación (`docker-compose.yml`, `backend/pom.xml`, `backend/sql/schema-postgresql.sql` y `application.yml`) utiliza **PostgreSQL 16** (y H2 en el perfil `test`).
-5. **Archivos sin uso aparente:**
+5. **Archivos heredados sin uso en runtime:**
    * `public/assets/aistudio/` (`DESIGN_108d1fc9.md`, `PLAN_3f23d407.md`, `PRD_646e0193.md`, `TRD_14ce0cc8.md`, `User-Flow_6171f652.md`, `theme_95eb8a8d.css`) no está referenciado en `src/` ni en `index.html`.
-   * El script `"clean"` en `package.json` intenta borrar `server.js`, mientras `"build:server"` genera `server.cjs` y `server.mjs`.
 
 ---
 

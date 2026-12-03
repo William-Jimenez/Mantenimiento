@@ -139,11 +139,23 @@ export function sanitizarSolicitudParaRol(solicitud: Solicitud, perfil: PerfilUs
 export function createApiApp(customStore?: BackendStore) {
   const store = customStore ?? createInitialBackendStore();
   const app = express();
-  app.use(express.json());
+  // Límite de 15 MB para soportar fotografías (5 MB) y PDFs (10 MB) en Base64 Data URL
+  app.use(express.json({ limit: '15mb' }));
   const recoveryCodes = new Map<
     string,
     { codigo: string; expiraEn: number; intentosFallidos: number; verificado: boolean }
   >();
+
+  // Endpoint público de salud (utilizado por Render, balanceadores, IIS y monitoreo local)
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.status(200).json({
+      ok: true,
+      status: 'ok',
+      service: 'plataforma-mantenimiento',
+      uptimeSeconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   const requireAuth = (req: Request, res: Response, next: NextFunction) => {
     let usuarioId: number | null = null;
@@ -1946,6 +1958,18 @@ export function createApiApp(customStore?: BackendStore) {
       .filter((h) => h.solicitudId === solicitudId)
       .sort((a, b) => new Date(a.cambiadoEn).getTime() - new Date(b.cambiadoEn).getTime())
       .map((h) => {
+        if (usuario.perfil === 'CLIENTE') {
+          return {
+            id: h.id,
+            solicitudId: h.solicitudId,
+            estadoAnterior: h.estadoAnterior,
+            estadoNuevo: h.estadoNuevo,
+            cambiadoEn: h.cambiadoEn,
+            motivo: h.motivo,
+            usuarioNombre: 'Equipo de mantenimiento',
+            usuarioPerfil: null,
+          };
+        }
         const usrActuante = store.usuarios.find((u) => u.id === h.usuarioId);
         const empActuante = usrActuante
           ? store.empleados.find((e) => e.id === usrActuante.empleadoId)
@@ -1962,8 +1986,34 @@ export function createApiApp(customStore?: BackendStore) {
     res.json({ ok: true, data: bitacora });
   });
 
-  // Manejador global de errores del servidor sin exponer trazas ni detalles internos
-  app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  // Respuesta JSON 404 para rutas /api/* inexistentes
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({
+      ok: false,
+      codigo: 'NO_ENCONTRADO',
+      error: 'Endpoint de API no encontrado.',
+    });
+  });
+
+  // Manejador global de errores del servidor (distingue JSON malformado 400 y payload excedido 413)
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const errObj = err as { status?: number; type?: string } | null;
+    if (errObj?.type === 'entity.too.large' || errObj?.status === 413) {
+      res.status(413).json({
+        ok: false,
+        codigo: 'PAYLOAD_EXCEDIDO',
+        error: 'El tamaño de la solicitud excede el límite máximo permitido (15 MB).',
+      });
+      return;
+    }
+    if (errObj?.type === 'entity.parse.failed' || (err instanceof SyntaxError && errObj?.status === 400)) {
+      res.status(400).json({
+        ok: false,
+        codigo: 'JSON_INVALIDO',
+        error: 'El cuerpo de la petición no contiene un JSON válido.',
+      });
+      return;
+    }
     res.status(500).json({
       ok: false,
       codigo: 'ERROR_INTERNO',

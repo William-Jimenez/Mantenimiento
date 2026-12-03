@@ -7,7 +7,7 @@
 2. **Rama `qa` (Aseguramiento de Calidad):**
    - Se integran los cambios validados en `dev`: `git checkout qa ; git merge dev`.
    - **Obligatorio:** Ejecutar el runner de calidad: `npm.cmd run test:jules`.
-   - Validar que el reporte final concluya en `[OK] VEREDICTO FINAL: APROBADO`.
+   - Validar que el reporte final concluya en `Veredicto: ✅ APROBADO`.
 3. **Rama `main` (Producción / Despliegue):**
    - Únicamente tras la aprobación en `qa`: `git checkout main ; git merge qa`.
    - Sincronizar inmediatamente todas las ramas con GitHub:

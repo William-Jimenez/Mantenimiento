@@ -1,0 +1,298 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { createApiApp, createInitialBackendStore } from '../src/server/apiApp';
+import { MaintenanceApiClient } from '../src/services/apiClient';
+import { translateText } from '../src/i18n/translations';
+
+function hexToRelativeLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const rgb = [0, 2, 4].map((idx) => parseInt(clean.slice(idx, idx + 2), 16) / 255);
+  const [r, g, b] = rgb.map((c) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(fgHex: string, bgHex: string): number {
+  const l1 = hexToRelativeLuminance(fgHex);
+  const l2 = hexToRelativeLuminance(bgHex);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () => {
+  const store = createInitialBackendStore();
+  let server: http.Server;
+  let baseUrl = '';
+
+  before(async () => {
+    const app = createApiApp(store);
+    server = http.createServer(app);
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const addr = server.address();
+    if (addr && typeof addr === 'object') {
+      baseUrl = `http://127.0.0.1:${addr.port}`;
+    }
+  });
+
+  after(async () => {
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
+  });
+
+  it('expone GET /api/health (200) y responde JSON estructurado para rutas 404 y JSON malformado (400)', async () => {
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    const healthJson = (await healthRes.json()) as Record<string, unknown>;
+    assert.equal(healthJson.ok, true);
+    assert.equal(healthJson.status, 'ok');
+    assert.equal(healthJson.service, 'plataforma-mantenimiento');
+    assert.equal(typeof healthJson.uptimeSeconds, 'number');
+
+    const notFoundRes = await fetch(`${baseUrl}/api/ruta-que-no-existe`);
+    assert.equal(notFoundRes.status, 404);
+    assert.match(notFoundRes.headers.get('content-type') ?? '', /application\/json/);
+    const notFoundJson = (await notFoundRes.json()) as Record<string, unknown>;
+    assert.equal(notFoundJson.ok, false);
+    assert.equal(notFoundJson.codigo, 'NO_ENCONTRADO');
+
+    const badJsonRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"correo": "roto"',
+    });
+    assert.equal(badJsonRes.status, 400);
+    const badJson = (await badJsonRes.json()) as Record<string, unknown>;
+    assert.equal(badJson.ok, false);
+    assert.equal(badJson.codigo, 'JSON_INVALIDO');
+  });
+
+  it('permite adjuntar evidencias JPEG mayores a 150 KB (superando el límite por defecto de 100 KB), valida firma binaria y descarga protegida', async () => {
+    const clientCliente = new MaintenanceApiClient(baseUrl);
+    const loginRes = await clientCliente.login('cliente@empresa.com', 'Cliente2026');
+    assert.equal(loginRes.ok, true);
+    const token = clientCliente.getAuthToken();
+    assert.ok(token);
+
+    const created = await clientCliente.createSolicitud({
+      recursoId: 1,
+      descripcion: 'Fuga intermitente de refrigerante en unidad principal de climatización del piso 2.',
+    });
+    assert.equal(created.ok, true);
+    const solicitudId = created.data!.id;
+
+    // Construir JPEG válido > 160 KB (magic bytes FF D8 FF E0)
+    const jpegBytes = Buffer.alloc(165 * 1024, 0x2a);
+    jpegBytes[0] = 0xff;
+    jpegBytes[1] = 0xd8;
+    jpegBytes[2] = 0xff;
+    jpegBytes[3] = 0xe0;
+    const largeDataUrl = `data:image/jpeg;base64,${jpegBytes.toString('base64')}`;
+
+    const uploadRes = await fetch(`${baseUrl}/api/solicitudes/${solicitudId}/evidencias`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        nombreOriginal: 'evidencia-fuga.jpg',
+        dataUrl: largeDataUrl,
+        tamanoBytes: jpegBytes.length,
+      }),
+    });
+    assert.equal(uploadRes.status, 201);
+    const uploadJson = (await uploadRes.json()) as {
+      ok: boolean;
+      data?: { id: number; hashSha256: string };
+      evidencia?: { id: number; hashSha256: string };
+    };
+    assert.equal(uploadJson.ok, true);
+    const evCreada = uploadJson.data ?? uploadJson.evidencia;
+    assert.ok(evCreada?.id);
+    assert.equal(evCreada?.hashSha256.length, 64);
+
+    // Descarga autorizada por el propietario
+    const dlRes = await fetch(
+      `${baseUrl}/api/solicitudes/${solicitudId}/evidencias/${evCreada!.id}/descargar`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    assert.equal(dlRes.status, 200);
+
+    // Rechazo de archivo con firma binaria falsa (texto plano disfrazado de .jpg)
+    const fakeDataUrl = `data:image/jpeg;base64,${Buffer.from('no-es-una-imagen-real').toString('base64')}`;
+    const fakeRes = await fetch(`${baseUrl}/api/solicitudes/${solicitudId}/evidencias`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        nombreOriginal: 'falso.jpg',
+        dataUrl: fakeDataUrl,
+        tamanoBytes: 128,
+      }),
+    });
+    assert.equal(fakeRes.status, 400);
+    const fakeJson = (await fakeRes.json()) as { codigo?: string };
+    assert.equal(fakeJson.codigo, 'FIRMA_BINARIA_INVALIDA');
+  });
+
+  it('sanitiza los nombres internos de empleados en el historial para el rol CLIENTE y bloquea transiciones desde estados finales', async () => {
+    const clientCliente = new MaintenanceApiClient(baseUrl);
+    const clientAdmin = new MaintenanceApiClient(baseUrl);
+
+    await clientCliente.login('cliente@empresa.com', 'Cliente2026');
+    await clientAdmin.login('admin@empresa.com', 'admin12345');
+
+    const created = await clientCliente.createSolicitud({
+      recursoId: 1,
+      descripcion: 'Solicitud creada para comprobar sanitización del historial y cierre definitivo por cancelación.',
+    });
+    assert.equal(created.ok, true);
+    const solId = created.data!.id;
+
+    // Cliente cancela su solicitud con motivo válido (>= 10 caracteres)
+    const cancelRes = await clientCliente.updateSolicitudEstado(solId, {
+      nuevoEstado: 'Cancelada',
+      motivo: 'El equipo se reemplazó por una unidad de respaldo antes de la visita.',
+    });
+    assert.equal(cancelRes.ok, true);
+    assert.equal(cancelRes.data?.estado, 'Cancelada');
+
+    // Estado final no admite nuevas transiciones
+    const reopenRes = await clientAdmin.updateSolicitudEstado(solId, {
+      nuevoEstado: 'En proceso',
+      motivo: 'Intento de reapertura inválido sobre estado final.',
+    });
+    assert.equal(reopenRes.ok, false);
+    assert.equal(reopenRes.status, 403);
+    assert.equal(reopenRes.codigo, 'TRANSICION_INVALIDA');
+
+    // Historial para CLIENTE no debe exponer nombres internos ni usuarioId
+    const histClienteRes = await fetch(`${baseUrl}/api/solicitudes/${solId}/historial`, {
+      headers: { Authorization: `Bearer ${clientCliente.getAuthToken()}` },
+    });
+    assert.equal(histClienteRes.status, 200);
+    const histCliente = (await histClienteRes.json()) as {
+      ok: boolean;
+      data: Array<{ usuarioNombre: string; usuarioId?: number }>;
+    };
+    assert.equal(histCliente.ok, true);
+    assert.ok(histCliente.data.length >= 2);
+    for (const item of histCliente.data) {
+      assert.equal(item.usuarioNombre, 'Equipo de mantenimiento');
+      assert.equal(item.usuarioId, undefined);
+    }
+
+    // Historial para ADMINISTRADOR sí incluye trazabilidad completa del actuante
+    const histAdminRes = await fetch(`${baseUrl}/api/solicitudes/${solId}/historial`, {
+      headers: { Authorization: `Bearer ${clientAdmin.getAuthToken()}` },
+    });
+    assert.equal(histAdminRes.status, 200);
+    const histAdmin = (await histAdminRes.json()) as {
+      ok: boolean;
+      data: Array<{ usuarioNombre: string }>;
+    };
+    assert.ok(histAdmin.data.some((h) => h.usuarioNombre !== 'Equipo de mantenimiento'));
+  });
+
+  it('valida la configuración de despliegue en Render (render.yaml, .node-version, .npmrc y package.json)', () => {
+    const root = process.cwd();
+    const renderYaml = fs.readFileSync(path.join(root, 'render.yaml'), 'utf-8');
+    const nodeVersion = fs.readFileSync(path.join(root, '.node-version'), 'utf-8').trim();
+    const npmrc = fs.readFileSync(path.join(root, '.npmrc'), 'utf-8');
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
+      engines?: { node?: string };
+      scripts?: Record<string, string>;
+    };
+
+    assert.match(renderYaml, /runtime:\s*node/);
+    assert.match(renderYaml, /branch:\s*main/);
+    assert.match(renderYaml, /healthCheckPath:\s*\/api\/health/);
+    assert.match(renderYaml, /npm run build:render/);
+    assert.match(renderYaml, /npm run start:render/);
+    assert.equal(nodeVersion, '22.14.0');
+    assert.match(npmrc, /legacy-peer-deps=true/);
+    assert.ok(pkg.engines?.node?.includes('22'));
+    assert.ok(pkg.scripts?.['build:render']);
+    assert.ok(pkg.scripts?.['start:render']);
+  });
+});
+
+describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalización', () => {
+  it('garantiza ratios de contraste WCAG 2.2 AA (>= 4.5:1) en todos los pares tipográficos de los temas Mercury Oscuro y Claro', () => {
+    const pairs: Array<[string, string, string]> = [
+      ['Oscuro: Ivory sobre Onyx', '#ededf3', '#171721'],
+      ['Oscuro: Ivory sobre Graphite', '#ededf3', '#1e1e2a'],
+      ['Oscuro: Ash sobre Graphite', '#c3c3cc', '#1e1e2a'],
+      ['Oscuro: Muted sobre Graphite', '#9898a6', '#1e1e2a'],
+      ['Oscuro: White sobre Cobalt CTA', '#ffffff', '#5266eb'],
+      ['Oscuro: CobaltText sobre Graphite', '#9aa7f7', '#1e1e2a'],
+      ['Oscuro: Error sobre Graphite', '#e89b9b', '#1e1e2a'],
+      ['Oscuro: Success sobre Graphite', '#9bcbb4', '#1e1e2a'],
+      ['Oscuro: Warning sobre Graphite', '#dac38f', '#1e1e2a'],
+      ['Claro: Onyx sobre White', '#171721', '#ffffff'],
+      ['Claro: Secondary sobre White', '#4c4c5c', '#ffffff'],
+      ['Claro: Muted sobre White', '#686878', '#ffffff'],
+      ['Claro: CobaltText sobre White', '#3a4ed6', '#ffffff'],
+    ];
+
+    for (const [label, fg, bg] of pairs) {
+      const ratio = contrastRatio(fg, bg);
+      assert.ok(
+        ratio >= 4.5,
+        `Contraste insuficiente para ${label}: ${ratio.toFixed(2)}:1 (mínimo 4.5:1)`
+      );
+    }
+  });
+
+  it('traduce bidireccionalmente (ES <-> EN) los textos de navegación, portada espacial y pie de página', () => {
+    const samples: Array<[string, string]> = [
+      ['El servicio', 'The service'],
+      ['Cómo funciona', 'How it works'],
+      ['Coordinación', 'Coordination'],
+      ['Auditoría', 'Audit'],
+      ['Iniciar sesión', 'Sign in'],
+      ['Crear cuenta', 'Create account'],
+      ['Perfil activo:', 'Active profile:'],
+      ['Plataforma corporativa · Gestión de mantenimiento', 'Corporate platform · Maintenance management'],
+    ];
+
+    for (const [es, en] of samples) {
+      assert.equal(translateText(es, 'en'), en);
+      assert.equal(translateText(en, 'es'), es);
+    }
+  });
+
+  it('verifica contratos de usabilidad y accesibilidad en LoginScreen, NewRequestScreen, CommonUI y Layout', () => {
+    const root = process.cwd();
+    const loginSrc = fs.readFileSync(path.join(root, 'src/screens/LoginScreen.tsx'), 'utf-8');
+    const newReqSrc = fs.readFileSync(path.join(root, 'src/screens/NewRequestScreen.tsx'), 'utf-8');
+    const commonSrc = fs.readFileSync(path.join(root, 'src/components/CommonUI.tsx'), 'utf-8');
+    const layoutSrc = fs.readFileSync(path.join(root, 'src/components/Layout.tsx'), 'utf-8');
+
+    // Login modal accesible, recuperación de foco y cuenta demo de administrador
+    assert.match(loginSrc, /data-testid="btn-abrir-login-header"/);
+    assert.match(loginSrc, /data-testid="btn-abrir-login-hero"/);
+    assert.match(loginSrc, /passwordInputRef/);
+    assert.match(loginSrc, /email:\s*'admin@empresa\.com',\s*pass:\s*'admin12345'/);
+    assert.match(loginSrc, /<ModalDialog/);
+
+    // Formulario de nueva solicitud con enfoque automático y banner de error accesible
+    assert.match(newReqSrc, /scrollIntoView/);
+    assert.match(newReqSrc, /Revise los campos obligatorios marcados/);
+
+    // ModalDialog y Layout cumplen WCAG 2.2 (dialog role, aria-modal, Escape, skip-link)
+    assert.match(commonSrc, /role="dialog"/);
+    assert.match(commonSrc, /aria-modal="true"/);
+    assert.match(commonSrc, /e\.key === 'Escape'/);
+    assert.match(layoutSrc, /className="skip-link"/);
+    assert.match(layoutSrc, /id="main-content"/);
+  });
+});

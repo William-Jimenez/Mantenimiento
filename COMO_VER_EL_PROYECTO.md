@@ -19,7 +19,7 @@ Este documento detalla paso a paso el proceso para instalar, configurar y levant
 
 Para ejecutar este proyecto en Windows es necesario contar con:
 
-1. **Node.js** (versión recomendada: v18 LTS, v20 LTS o superior; validado con v26.13.1).
+1. **Node.js** (requerido `>=22.12.0` por Vite 8; versión fijada en `.node-version`: `22.14.0`; validado en Windows con v26.13.1).
 2. **npm** (gestor de paquetes de Node, validado con v11.20.0).
 
 ### Cómo instalar Node.js en Windows
