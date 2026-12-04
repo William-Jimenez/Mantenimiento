@@ -386,17 +386,8 @@ export function LoginScreen() {
               Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
             </p>
 
-            {/* Primary Actions */}
+            {/* Primary Action */}
             <div className="pt-3 flex flex-wrap items-center justify-center gap-3.5">
-              <PrimaryButton
-                type="button"
-                data-testid="btn-abrir-login-hero"
-                onClick={() => openAuthModal('login')}
-                className="!px-7 !py-3 !text-[16px]"
-              >
-                <span>Iniciar sesión</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </PrimaryButton>
               <OutlineButton
                 type="button"
                 onClick={() => scrollToSection('servicio-narrativa')}

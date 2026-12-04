@@ -372,7 +372,7 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
 
     // Login modal accesible, recuperación de foco y cuenta demo de administrador
     assert.match(loginSrc, /data-testid="btn-abrir-login-header"/);
-    assert.match(loginSrc, /data-testid="btn-abrir-login-hero"/);
+    assert.doesNotMatch(loginSrc, /data-testid="btn-abrir-login-hero"/);
     assert.match(loginSrc, /passwordInputRef/);
     assert.match(loginSrc, /email:\s*'admin@empresa\.com',\s*pass:\s*'admin12345'/);
     assert.match(loginSrc, /<ModalDialog/);
@@ -431,7 +431,7 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(layoutSrc, /<CookiePreferencesLink\s*\/>/);
     assert.match(layoutSrc, /<LegalFooterLinks\s*\/>/);
     assert.match(narrativeSrc, /<CookiePreferencesLink\s*\/>/);
-    assert.match(narrativeSrc, /<LegalFooterLinks\s*\/>/);
+    assert.match(narrativeSrc, /<LegalFooterLinks\b/);
 
     // Documentos legales completos (Política de Privacidad, Política de Cookies, Aviso Legal)
     const legalSrc = fs.readFileSync(

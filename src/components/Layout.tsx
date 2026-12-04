@@ -258,11 +258,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
               <div className="hidden md:flex items-center gap-2 pl-2.5 border-l border-[var(--border-subtle)] text-[13px] whitespace-nowrap shrink-0">
                 <div className="hidden xl:flex items-center gap-2">
-                  <span className="text-[var(--text-primary)] font-[420] whitespace-nowrap max-w-[140px] truncate">
+                  <span className="text-[var(--text-primary)] font-[420] whitespace-nowrap max-w-[180px] truncate">
                     {currentEmpleado.nombres} {currentEmpleado.apellidos}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-[11px] font-[480] tracking-[0.01em] whitespace-nowrap">
-                    {ETIQUETA_PERFIL[currentUser.perfil]}
                   </span>
                 </div>
                 <OutlineButton

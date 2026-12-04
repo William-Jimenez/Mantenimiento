@@ -360,12 +360,15 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
       </div>
 
       {/* Quiet Mercury Disclaimer Strip */}
-      <footer className="border-t border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-6 bg-[var(--bg-canvas)]">
-        <div className="max-w-[1200px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
-          <span>OrbitaOps · Plataforma Corporativa de Solicitudes de Mantenimiento</span>
-          <div className="flex flex-wrap items-center gap-4">
-            <LegalFooterLinks />
+      <footer className="border-t border-[var(--border-subtle)] px-4 sm:px-6 lg:px-8 py-7 bg-[var(--bg-canvas)]">
+        <div className="max-w-[1200px] w-full mx-auto flex flex-col items-center justify-center text-center gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <LegalFooterLinks className="justify-center" />
             <CookiePreferencesLink />
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11.5px]">
+            <span>OrbitaOps · Plataforma Corporativa de Solicitudes de Mantenimiento</span>
+            <span aria-hidden="true">·</span>
             <span>Control de acceso RBAC · Historial versionado · Auditoría operativa</span>
           </div>
         </div>
