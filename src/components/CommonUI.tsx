@@ -441,6 +441,7 @@ export function ModalDialog({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const backdropPointerDownRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -478,8 +479,14 @@ export function ModalDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      onPointerDown={(e) => {
+        backdropPointerDownRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (backdropPointerDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropPointerDownRef.current = false;
       }}
     >
       <div

@@ -152,6 +152,7 @@ export function SettingsModal() {
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const backdropPointerDownRef = useRef(false);
 
   const isEs = language === 'es';
   const isDark = theme === 'dark';
@@ -265,8 +266,14 @@ export function SettingsModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
+      onPointerDown={(e) => {
+        backdropPointerDownRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (backdropPointerDownRef.current && e.target === e.currentTarget) {
+          setOpen(false);
+        }
+        backdropPointerDownRef.current = false;
       }}
     >
       <div
