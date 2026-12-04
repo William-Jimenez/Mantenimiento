@@ -385,6 +385,8 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(commonSrc, /role="dialog"/);
     assert.match(commonSrc, /aria-modal="true"/);
     assert.match(commonSrc, /e\.key === 'Escape'/);
+    assert.match(commonSrc, /onCloseRef/);
+    assert.doesNotMatch(commonSrc, /\},\s*\[open,\s*onClose\]\);/);
     assert.match(layoutSrc, /className="skip-link"/);
     assert.match(layoutSrc, /id="main-content"/);
     assert.match(layoutSrc, /data-testid="btn-cerrar-sesion"/);

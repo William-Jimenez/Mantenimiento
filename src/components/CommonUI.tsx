@@ -438,6 +438,8 @@ export function ModalDialog({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -447,11 +449,13 @@ export function ModalDialog({
     document.body.style.overflow = 'hidden';
 
     const focusTimer = window.setTimeout(() => {
-      dialogRef.current?.focus({ preventScroll: true });
+      if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
+        dialogRef.current.focus({ preventScroll: true });
+      }
     }, 10);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
 
@@ -461,7 +465,7 @@ export function ModalDialog({
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
