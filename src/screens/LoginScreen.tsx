@@ -498,6 +498,7 @@ export function LoginScreen() {
         title={authMode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
         onClose={closeAuthModal}
         maxWidth={authMode === 'login' ? 'max-w-[440px]' : 'max-w-[520px]'}
+        hideTitle
       >
         <div className="space-y-5">
           {/* Pill Mode Switcher with Smooth Gliding Indicator */}
