@@ -453,7 +453,9 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     );
     const contextSrc = fs.readFileSync(path.join(root, 'src/context/AppContext.tsx'), 'utf-8');
 
-    assert.match(controlsSrc, /<SettingsButton\s*\/>/);
+    assert.match(controlsSrc, /<SettingsButton\b/);
+    assert.doesNotMatch(controlsSrc, /theme-toggle-btn/);
+    assert.doesNotMatch(controlsSrc, /lang-toggle-btn/);
     assert.match(appSrc, /<SettingsModal\s*\/>/);
     assert.match(settingsSrc, /data-testid="settings-open-btn"/);
     assert.match(settingsSrc, /data-testid="settings-theme-switch"/);
