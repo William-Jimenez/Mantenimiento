@@ -95,7 +95,7 @@ interface Particle {
   fillMat?: THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
 }
 
-const PALETTE = ['#8052ff', '#ffb829', '#15846e', '#ffffff'];
+const PALETTE = ['#5266eb', '#c3c3cc', '#70707d', '#ededf3'];
 
 /** Radius in CSS pixels for the localized cursor zoom effect */
 const LOCAL_ZOOM_RADIUS_PX = 110;
@@ -656,11 +656,11 @@ export function ConstellationCanvas({
         dirLight1.position.set(180, 220, 300);
         scene.add(dirLight1);
 
-        const dirLight2 = new THREE.DirectionalLight(0x8052ff, 0.9);
+        const dirLight2 = new THREE.DirectionalLight(0x5266eb, 0.9);
         dirLight2.position.set(-200, -160, 220);
         scene.add(dirLight2);
 
-        cursorLight = new THREE.PointLight(0xffb829, 2.2, 260, 1.6);
+        cursorLight = new THREE.PointLight(0xededf3, 2.2, 260, 1.6);
         cursorLight.position.set(0, 0, 120);
         scene.add(cursorLight);
 
@@ -1018,7 +1018,7 @@ export function ConstellationCanvas({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(closest-side at 50% 50%, rgba(128, 82, 255, 0.08) 0%, rgba(21, 132, 110, 0.03) 45%, transparent 85%)',
+              'radial-gradient(closest-side at 50% 50%, rgba(82, 102, 235, 0.08) 0%, rgba(195, 195, 204, 0.03) 45%, transparent 85%)',
           }}
         />
       )}

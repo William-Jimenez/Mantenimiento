@@ -294,7 +294,7 @@ export function LoginScreen() {
       </header>
 
       {/* Full-Bleed Outer Space & Black Hole Hero with Orbiting 3D Maintenance Assets */}
-      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] bg-[#0a0b12] text-[#ededf3]">
+      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] bg-[#171721] text-[#ededf3]">
         {/* Deep Space Black Hole Photographic Layer (blurred background) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <img
@@ -307,14 +307,14 @@ export function LoginScreen() {
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 50% 45%, rgba(10, 11, 18, 0.46) 0%, rgba(10, 11, 18, 0.78) 100%)',
+                'radial-gradient(circle at 50% 45%, rgba(23, 23, 33, 0.46) 0%, rgba(23, 23, 33, 0.78) 100%)',
             }}
           />
           <div
             className="absolute inset-x-0 bottom-0 h-[180px]"
             style={{
               background:
-                'linear-gradient(180deg, rgba(10, 11, 18, 0) 0%, var(--bg-canvas) 100%)',
+                'linear-gradient(180deg, rgba(23, 23, 33, 0) 0%, var(--bg-canvas) 100%)',
             }}
           />
         </div>

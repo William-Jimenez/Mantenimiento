@@ -14,8 +14,8 @@ import {
 
 function createSvgIllustrationDataUrl(title: string, subtitle: string, accent: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
-    <rect width="800" height="520" fill="#07070a"/>
-    <g stroke="${accent}" stroke-opacity="0.35" stroke-width="1">
+    <rect width="800" height="520" fill="#171721"/>
+    <g stroke="${accent}" stroke-opacity="0.4" stroke-width="1">
       <line x1="60" y1="80" x2="740" y2="80"/>
       <line x1="60" y1="440" x2="740" y2="440"/>
       <line x1="60" y1="80" x2="60" y2="440"/>
@@ -23,8 +23,8 @@ function createSvgIllustrationDataUrl(title: string, subtitle: string, accent: s
       <circle cx="400" cy="250" r="110" fill="none" stroke-dasharray="6 6"/>
       <polygon points="400,160 480,310 320,310" fill="none" stroke-width="1.5"/>
     </g>
-    <text x="400" y="370" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20">${title}</text>
-    <text x="400" y="400" text-anchor="middle" fill="#9a9a9a" font-family="sans-serif" font-size="14">${subtitle}</text>
+    <text x="400" y="370" text-anchor="middle" fill="#ededf3" font-family="sans-serif" font-size="20">${title}</text>
+    <text x="400" y="400" text-anchor="middle" fill="#9898a6" font-family="sans-serif" font-size="14">${subtitle}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -437,7 +437,7 @@ export const SEED_EVIDENCIAS: Evidencia[] = [
     dataUrl: createSvgIllustrationDataUrl(
       'Evidencia fotográfica · Sala Juntas 3',
       'Condensación y goteo bajo unidad interior',
-      '#8052ff'
+      '#5266eb'
     ),
   },
   {
@@ -470,7 +470,7 @@ export const SEED_EVIDENCIAS: Evidencia[] = [
     dataUrl: createSvgIllustrationDataUrl(
       'Evidencia fotográfica · Servidor Dell R750',
       'Indicador frontal de falla en módulo de ventilación 2',
-      '#ffb829'
+      '#c3c3cc'
     ),
   },
 ];
