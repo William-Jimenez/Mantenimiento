@@ -3,6 +3,7 @@ import * as THREE from 'three';
 
 interface SpaceMaintenanceHero3DProps {
   className?: string;
+  theme?: 'dark' | 'light';
 }
 
 const PALETTE = {
@@ -538,7 +539,11 @@ function render2DFallback(
   }
 }
 
-export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3DProps) {
+export function SpaceMaintenanceHero3D({
+  className = '',
+  theme = 'dark',
+}: SpaceMaintenanceHero3DProps) {
+  const isLight = theme === 'light';
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -607,46 +612,46 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     camera.position.set(0, 0.35, 11.2);
 
     // Subtle cosmic studio lighting synchronized with the black hole's photon ring
-    const ambient = new THREE.AmbientLight(0xdbe0f5, 0.65);
+    const ambient = new THREE.AmbientLight(isLight ? 0xffffff : 0xdbe0f5, isLight ? 1.35 : 0.65);
     scene.add(ambient);
 
-    // Key light radiating from the black hole's accretion halo (off-center right on desktop)
-    const coreLight = new THREE.PointLight(0xf6f3ec, 7.5, 24, 1.35);
+    // Key light radiating from the black/white hole's accretion halo (off-center right on desktop)
+    const coreLight = new THREE.PointLight(0xf6f3ec, isLight ? 5.5 : 7.5, 24, 1.35);
     coreLight.position.set(1.65, 0.15, -1.2);
     scene.add(coreLight);
 
     // Cool Cobalt gravitational rim light
-    const cobaltLight = new THREE.DirectionalLight(PALETTE.cobalt, 2.5);
+    const cobaltLight = new THREE.DirectionalLight(PALETTE.cobalt, isLight ? 1.8 : 2.5);
     cobaltLight.position.set(-7, 4, 6);
     scene.add(cobaltLight);
 
     // Subtle ivory fill from top-right
-    const ivoryLight = new THREE.DirectionalLight(PALETTE.steelEdge, 1.8);
+    const ivoryLight = new THREE.DirectionalLight(PALETTE.steelEdge, isLight ? 2.2 : 1.8);
     ivoryLight.position.set(8, 5, 7);
     scene.add(ivoryLight);
 
     // Shared refined anodized metallic materials (no garish plastic colors)
     const titaniumMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.titanium,
-      metalness: 0.78,
-      roughness: 0.32,
+      color: isLight ? 0x6f778e : PALETTE.titanium,
+      metalness: isLight ? 0.52 : 0.78,
+      roughness: isLight ? 0.36 : 0.32,
     });
     const graphiteMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.graphite,
-      metalness: 0.62,
-      roughness: 0.4,
+      color: isLight ? 0x4b5268 : PALETTE.graphite,
+      metalness: isLight ? 0.45 : 0.62,
+      roughness: isLight ? 0.42 : 0.4,
     });
     const cobaltAccentMat = new THREE.MeshStandardMaterial({
       color: PALETTE.cobalt,
       emissive: PALETTE.cobalt,
-      emissiveIntensity: 0.75,
+      emissiveIntensity: isLight ? 0.35 : 0.75,
       metalness: 0.35,
       roughness: 0.28,
     });
     const edgeMat = new THREE.LineBasicMaterial({
-      color: PALETTE.steelEdge,
+      color: isLight ? 0x3b4259 : PALETTE.steelEdge,
       transparent: true,
-      opacity: 0.42,
+      opacity: isLight ? 0.34 : 0.42,
     });
     disposables.push(titaniumMat, graphiteMat, cobaltAccentMat, edgeMat);
 
@@ -654,9 +659,9 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     const starCount = 1400;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
-    const cStarIvory = new THREE.Color(PALETTE.steelEdge);
-    const cStarAsh = new THREE.Color(PALETTE.ash);
-    const cStarCobalt = new THREE.Color(0x9aa7f7);
+    const cStarIvory = new THREE.Color(isLight ? 0x5c647d : PALETTE.steelEdge);
+    const cStarAsh = new THREE.Color(isLight ? 0x9aa2b8 : PALETTE.ash);
+    const cStarCobalt = new THREE.Color(isLight ? 0x5266eb : 0x9aa7f7);
 
     for (let i = 0; i < starCount; i++) {
       const s1 = Math.sin(i * 19.31 + 0.7) * 43758.5453;
@@ -681,10 +686,10 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
     const starMat = new THREE.PointsMaterial({
-      size: 0.055,
+      size: isLight ? 0.06 : 0.055,
       vertexColors: true,
       transparent: true,
-      opacity: 0.88,
+      opacity: isLight ? 0.62 : 0.88,
       depthWrite: false,
     });
     disposables.push(starGeo, starMat);
@@ -746,9 +751,9 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     const ringGeo1 = new THREE.RingGeometry(4.95, 4.97, 96);
     ringGeo1.rotateX(Math.PI / 2);
     const ringMat1 = new THREE.MeshBasicMaterial({
-      color: PALETTE.steelEdge,
+      color: isLight ? 0x626b85 : PALETTE.steelEdge,
       transparent: true,
-      opacity: 0.09,
+      opacity: isLight ? 0.16 : 0.09,
       side: THREE.DoubleSide,
     });
     disposables.push(ringGeo1, ringMat1);
@@ -759,7 +764,7 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     const ringMat2 = new THREE.MeshBasicMaterial({
       color: PALETTE.cobalt,
       transparent: true,
-      opacity: 0.14,
+      opacity: isLight ? 0.22 : 0.14,
       side: THREE.DoubleSide,
     });
     disposables.push(ringGeo2, ringMat2);
@@ -1176,7 +1181,7 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
       disposables.forEach((d) => d.dispose());
       renderer?.dispose();
     };
-  }, []);
+  }, [isLight]);
 
   return (
     <div
