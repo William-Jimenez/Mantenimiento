@@ -587,16 +587,42 @@ export function LoginScreen() {
             <AlertBanner variant="warning">{loginNotice}</AlertBanner>
           )}
 
-          <AnimatePresence mode="wait" initial={false}>
-            {authMode === 'login' ? (
+          <div className="relative overflow-hidden" style={{ perspective: '900px' }}>
+            {/* Gravitational accretion vortex ring pulse on tab switch */}
+            {!prefersReducedMotion && (
               <motion.div
-                key="auth-login"
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 16 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-5"
-              >
+                key={`vortex-ring-${authMode}`}
+                aria-hidden="true"
+                initial={{ opacity: 0.72, scale: 0.35, rotate: authMode === 'register' ? 0 : 180 }}
+                animate={{ opacity: 0, scale: 1.35, rotate: authMode === 'register' ? 240 : -60 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute inset-0 m-auto w-[260px] h-[260px] rounded-full"
+                style={{
+                  border: '1.5px dashed var(--brand-primary-border)',
+                  boxShadow:
+                    '0 0 36px 4px var(--brand-primary-soft), inset 0 0 28px 2px var(--brand-primary-soft)',
+                }}
+              />
+            )}
+
+            <AnimatePresence mode="wait" initial={false}>
+              {authMode === 'login' ? (
+                <motion.div
+                  key="auth-login"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.68, rotate: -24, filter: 'blur(8px)' }
+                  }
+                  animate={{ opacity: 1, scale: 1, rotate: 0, filter: 'blur(0px)' }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.68, rotate: 24, filter: 'blur(8px)' }
+                  }
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-5 origin-center will-change-transform"
+                >
               {errorMsg && <AlertBanner variant="error">{errorMsg}</AlertBanner>}
 
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -762,11 +788,19 @@ export function LoginScreen() {
             ) : (
               <motion.div
                 key="auth-register"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-4"
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.68, rotate: 24, filter: 'blur(8px)' }
+                }
+                animate={{ opacity: 1, scale: 1, rotate: 0, filter: 'blur(0px)' }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.68, rotate: -24, filter: 'blur(8px)' }
+                }
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-4 origin-center will-change-transform"
               >
                 {regFormError && <AlertBanner variant="error">{regFormError}</AlertBanner>}
 
@@ -1068,6 +1102,7 @@ export function LoginScreen() {
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
         </div>
       </ModalDialog>
     </div>
