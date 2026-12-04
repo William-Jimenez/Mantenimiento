@@ -55,10 +55,12 @@ export function SettingsButton({ className = '' }: { className?: string }) {
       onClick={() => openSettingsModal()}
       aria-label={isEs ? 'Abrir centro de ajustes' : 'Open settings center'}
       title={label}
-      className={`inline-flex items-center gap-1.5 px-3 h-[40px] rounded-[40px] border border-[var(--border-subtle)] bg-transparent hover:bg-[var(--bg-subtle)] text-[12px] font-[480] text-[var(--text-primary)] transition-[background-color,border-color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 shrink-0 ${className}`}
+      className={`group inline-flex items-center justify-center w-[40px] h-[40px] rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 hover:bg-[var(--bg-subtle)] hover:border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-[background-color,border-color,color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 shrink-0 ${className}`}
     >
-      <Settings className="w-[15px] h-[15px] text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-      <span className="hidden sm:inline">{label}</span>
+      <Settings
+        className="w-[17px] h-[17px] shrink-0 transition-transform duration-200 group-hover:rotate-45"
+        aria-hidden="true"
+      />
     </button>
   );
 }

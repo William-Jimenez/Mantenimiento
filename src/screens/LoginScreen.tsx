@@ -297,9 +297,8 @@ export function LoginScreen() {
             ))}
           </nav>
 
-          {/* Visible Auth Entry & Preferences */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <ThemeLanguageControls />
+          {/* Visible Auth Entry & Settings Icon on the right */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <PrimaryButton
               type="button"
               data-testid="btn-abrir-login-header"
@@ -309,6 +308,7 @@ export function LoginScreen() {
               <LogIn className="hidden sm:block w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Iniciar sesión</span>
             </PrimaryButton>
+            <ThemeLanguageControls />
           </div>
         </div>
       </header>
