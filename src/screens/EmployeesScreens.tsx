@@ -93,7 +93,7 @@ export function EmployeesListScreen() {
           </FilterChip>
         </div>
 
-        <div className="relative sm:max-w-[320px] w-full">
+        <div className="relative sm:flex-1 sm:max-w-[440px] w-full">
           <Search
             className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -104,7 +104,7 @@ export function EmployeesListScreen() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, documento o correo…"
-            className={`${inputBaseClass} !min-h-[40px] !py-2 pl-11 text-[14px]`}
+            className={`${inputBaseClass} !min-h-[42px] !py-2 !pl-11 !pr-4 text-[14px]`}
           />
         </div>
       </SurfaceCard>
