@@ -15,18 +15,35 @@ export interface StorePersistenceController {
 
 const SNAPSHOT_ROW_ID = 'primary';
 
+function mergeWithSeed<T extends { id: number }>(
+  persisted: T[] | undefined,
+  seed: T[],
+  uniqueKey?: (item: T) => string
+): T[] {
+  if (!Array.isArray(persisted)) return seed;
+  const seenIds = new Set(persisted.map((i) => i.id));
+  const seenKeys = uniqueKey ? new Set(persisted.map((i) => uniqueKey(i).toLowerCase())) : null;
+  const additions: T[] = [];
+  for (const item of seed) {
+    if (seenIds.has(item.id)) continue;
+    if (seenKeys && seenKeys.has(uniqueKey!(item).toLowerCase())) continue;
+    additions.push(item);
+  }
+  return additions.length > 0 ? [...persisted, ...additions] : persisted;
+}
+
 function copyStoreFields(target: BackendStore, source: Partial<BackendStore>): void {
-  if (Array.isArray(source.empleados)) target.empleados = source.empleados;
-  if (Array.isArray(source.usuarios)) target.usuarios = source.usuarios;
+  target.empleados = mergeWithSeed(source.empleados, target.empleados, (e) => e.correo);
+  target.usuarios = mergeWithSeed(source.usuarios, target.usuarios, (u) => String(u.empleadoId));
   if (Array.isArray(source.tiposRecurso)) target.tiposRecurso = source.tiposRecurso;
-  if (Array.isArray(source.recursos)) target.recursos = source.recursos;
+  target.recursos = mergeWithSeed(source.recursos, target.recursos, (r) => r.codigo);
   if (Array.isArray(source.categorias)) target.categorias = source.categorias;
   if (Array.isArray(source.prioridades)) target.prioridades = source.prioridades;
-  if (Array.isArray(source.solicitudes)) target.solicitudes = source.solicitudes;
+  target.solicitudes = mergeWithSeed(source.solicitudes, target.solicitudes, (s) => s.codigo);
   if (Array.isArray(source.evidencias)) target.evidencias = source.evidencias;
-  if (Array.isArray(source.asignaciones)) target.asignaciones = source.asignaciones;
-  if (Array.isArray(source.analisisIa)) target.analisisIa = source.analisisIa;
-  if (Array.isArray(source.historial)) target.historial = source.historial;
+  target.asignaciones = mergeWithSeed(source.asignaciones, target.asignaciones);
+  target.analisisIa = mergeWithSeed(source.analisisIa, target.analisisIa);
+  target.historial = mergeWithSeed(source.historial, target.historial);
 }
 
 function serializeStore(store: BackendStore): BackendStore {

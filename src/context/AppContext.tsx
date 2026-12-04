@@ -87,6 +87,22 @@ interface PersistedState {
   iaHabilitada: boolean;
 }
 
+function mergeMissingSeedById<T extends { id: number }>(
+  existing: T[],
+  seed: T[],
+  uniqueKey?: (item: T) => string
+): T[] {
+  const seenIds = new Set(existing.map((i) => i.id));
+  const seenKeys = uniqueKey ? new Set(existing.map((i) => uniqueKey(i).toLowerCase())) : null;
+  const additions: T[] = [];
+  for (const item of seed) {
+    if (seenIds.has(item.id)) continue;
+    if (seenKeys && seenKeys.has(uniqueKey!(item).toLowerCase())) continue;
+    additions.push(item);
+  }
+  return additions.length > 0 ? [...existing, ...additions] : existing;
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -107,6 +123,13 @@ function loadInitialState(): PersistedState {
               : u
           );
         }
+        parsed.empleados = mergeMissingSeedById(parsed.empleados, SEED_EMPLEADOS, (e) => e.correo);
+        parsed.usuarios = mergeMissingSeedById(parsed.usuarios ?? [], SEED_USUARIOS, (u) => String(u.empleadoId));
+        parsed.recursos = mergeMissingSeedById(parsed.recursos ?? [], SEED_RECURSOS, (r) => r.codigo);
+        parsed.solicitudes = mergeMissingSeedById(parsed.solicitudes, SEED_SOLICITUDES, (s) => s.codigo);
+        parsed.asignaciones = mergeMissingSeedById(parsed.asignaciones ?? [], SEED_ASIGNACIONES);
+        parsed.analisisIa = mergeMissingSeedById(parsed.analisisIa ?? [], SEED_ANALISIS_IA);
+        parsed.historial = mergeMissingSeedById(parsed.historial ?? [], SEED_HISTORIAL);
         return parsed;
       }
     }
