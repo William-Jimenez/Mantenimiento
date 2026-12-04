@@ -24,6 +24,7 @@ import {
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { ServiceScrollNarrative } from '../components/ServiceScrollNarrative';
 import { CampoRegistro, validarDatosRegistro } from '../services/domainRules';
+import { containsXssOrInjectionPattern, sanitizePlainText } from '../services/inputSanitizer';
 
 const SpaceMaintenanceHero3D = lazy(() => import('../components/SpaceMaintenanceHero3D'));
 
@@ -41,6 +42,7 @@ export function LoginScreen() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [websiteHoneypot, setWebsiteHoneypot] = useState('');
 
   // Estado de registro de usuario
   const [regNombres, setRegNombres] = useState('');
@@ -128,9 +130,22 @@ export function LoginScreen() {
     clearLoginNotice();
     setErrorMsg(null);
 
-    if (!correo.trim() || !password) {
+    if (websiteHoneypot.trim().length > 0) {
+      setErrorMsg('No se pudo procesar la solicitud.');
+      return;
+    }
+
+    if (containsXssOrInjectionPattern(correo)) {
+      setErrorMsg('El correo contiene caracteres no permitidos.');
+      emailInputRef.current?.focus();
+      return;
+    }
+
+    const correoSanitizado = sanitizePlainText(correo, { maxLength: 160 }).toLowerCase();
+
+    if (!correoSanitizado || !password) {
       setErrorMsg('Ingrese su correo y contraseña.');
-      if (!correo.trim()) {
+      if (!correoSanitizado) {
         emailInputRef.current?.focus();
       } else {
         passwordInputRef.current?.focus();
@@ -140,7 +155,7 @@ export function LoginScreen() {
 
     setSubmitting(true);
     window.setTimeout(() => {
-      const res = login(correo, password);
+      const res = login(correoSanitizado, password);
       setSubmitting(false);
       if (!res.ok) {
         setPassword('');
@@ -178,6 +193,11 @@ export function LoginScreen() {
     clearLoginNotice();
     setRegFormError(null);
 
+    if (websiteHoneypot.trim().length > 0) {
+      setRegFormError('No se pudo procesar el registro.');
+      return;
+    }
+
     const allTouched: Record<CampoRegistro, boolean> = {
       nombres: true,
       apellidos: true,
@@ -205,10 +225,10 @@ export function LoginScreen() {
     setRegSubmitting(true);
 
     const res = registrarCuenta({
-      nombres: regNombres,
-      apellidos: regApellidos,
-      documento: regDocumento,
-      correo: regCorreo,
+      nombres: sanitizePlainText(regNombres, { maxLength: 80 }),
+      apellidos: sanitizePlainText(regApellidos, { maxLength: 80 }),
+      documento: sanitizePlainText(regDocumento, { maxLength: 30 }),
+      correo: sanitizePlainText(regCorreo, { maxLength: 160 }).toLowerCase(),
       password: regPassword,
     });
 
@@ -444,6 +464,29 @@ export function LoginScreen() {
               {errorMsg && <AlertBanner variant="error">{errorMsg}</AlertBanner>}
 
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-9999px',
+                    width: '1px',
+                    height: '1px',
+                    overflow: 'hidden',
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <label htmlFor="login-website">Sitio web</label>
+                  <input
+                    id="login-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={websiteHoneypot}
+                    onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                  />
+                </div>
                 <div>
                   <FieldLabel htmlFor="login-correo" required>
                     Correo electrónico
@@ -597,6 +640,29 @@ export function LoginScreen() {
               {regFormError && <AlertBanner variant="error">{regFormError}</AlertBanner>}
 
               <form onSubmit={handleRegisterSubmit} className="space-y-4" noValidate>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '-9999px',
+                    width: '1px',
+                    height: '1px',
+                    overflow: 'hidden',
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <label htmlFor="reg-website">Sitio web</label>
+                  <input
+                    id="reg-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={websiteHoneypot}
+                    onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <FieldLabel htmlFor="reg-nombres" required>

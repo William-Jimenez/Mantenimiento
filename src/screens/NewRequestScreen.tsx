@@ -23,6 +23,7 @@ import {
   puedeCrearSolicitud,
   validarArchivoEvidencia,
 } from '../services/domainRules';
+import { containsXssOrInjectionPattern, sanitizePlainText } from '../services/inputSanitizer';
 import { ErrorScreen } from './ErrorScreen';
 
 interface PendingFile {
@@ -68,6 +69,7 @@ export function NewRequestScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [websiteHoneypot, setWebsiteHoneypot] = useState('');
 
   const empleadosActivos = useMemo(
     () => empleados.filter((e) => e.activo),
@@ -167,6 +169,10 @@ export function NewRequestScreen() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
+    if (websiteHoneypot.trim().length > 0) {
+      setErroresCampo({ descripcion: 'La solicitud fue rechazada por validación anti-spam.' });
+      return;
+    }
 
     const nuevosErrores: Record<string, string> = {};
     if (isAdmin && !solicitanteId) {
@@ -175,10 +181,14 @@ export function NewRequestScreen() {
     if (!recursoId) {
       nuevosErrores.recursoId = 'Seleccione un recurso.';
     }
-    const descClean = descripcion.trim();
-    if (descClean.length < 20) {
+    if (containsXssOrInjectionPattern(descripcion)) {
+      nuevosErrores.descripcion =
+        'No se permiten etiquetas HTML, scripts ni código ejecutable en la descripción.';
+    }
+    const descClean = sanitizePlainText(descripcion, { maxLength: 2000, preserveNewlines: true });
+    if (!nuevosErrores.descripcion && descClean.length < 20) {
       nuevosErrores.descripcion = 'Debe tener al menos 20 caracteres.';
-    } else if (descClean.length > 2000) {
+    } else if (!nuevosErrores.descripcion && descClean.length > 2000) {
       nuevosErrores.descripcion = 'No puede superar los 2 000 caracteres.';
     }
 
@@ -273,6 +283,29 @@ export function NewRequestScreen() {
         />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: '-9999px',
+              width: '1px',
+              height: '1px',
+              overflow: 'hidden',
+              opacity: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <label htmlFor="new-req-website">Sitio web</label>
+            <input
+              id="new-req-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={websiteHoneypot}
+              onChange={(e) => setWebsiteHoneypot(e.target.value)}
+            />
+          </div>
           {/* Step 1 (Admin only, RC-03): Solicitante */}
           {isAdmin && (
             <SurfaceCard className="space-y-4">

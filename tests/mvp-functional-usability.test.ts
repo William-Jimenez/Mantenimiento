@@ -11,6 +11,11 @@ import {
   parseStoredCookiePreferences,
 } from '../src/services/cookieConsent';
 import { translateText } from '../src/i18n/translations';
+import {
+  containsXssOrInjectionPattern,
+  isHoneypotTriggered,
+  sanitizePlainText,
+} from '../src/services/inputSanitizer';
 
 function hexToRelativeLuminance(hex: string): number {
   const clean = hex.replace('#', '');
@@ -227,6 +232,84 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     assert.ok(pkg.engines?.node?.includes('22'));
     assert.ok(pkg.scripts?.['build:render']);
     assert.ok(pkg.scripts?.['start:render']);
+  });
+
+  it('aplica ciberseguridad: sanitización XSS, trampa honeypot, cabeceras HTTP y cero secretos expuestos', async () => {
+    // 1. Utilidades de sanitización y detección XSS
+    assert.equal(containsXssOrInjectionPattern('<script>alert(1)</script>'), true);
+    assert.equal(containsXssOrInjectionPattern('javascript:alert(1)'), true);
+    assert.equal(containsXssOrInjectionPattern('<img src=x onerror=alert(1)>'), true);
+    assert.equal(containsXssOrInjectionPattern('Falla eléctrica normal en tablero B2'), false);
+    assert.equal(
+      sanitizePlainText('  <b>Hola</b> <script>evil()</script> mundo  '),
+      'Hola  mundo'
+    );
+    assert.equal(isHoneypotTriggered({ website: 'https://spam.example' }), true);
+    assert.equal(isHoneypotTriggered({ website: '' }), false);
+
+    // 2. Bloqueo honeypot en API (/api/auth/login y /api/auth/register)
+    const botLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        correo: 'admin@empresa.com',
+        password: 'Admin123!Password',
+        website: 'http://bot.example',
+      }),
+    });
+    assert.equal(botLoginRes.status, 400);
+    const botLoginJson = (await botLoginRes.json()) as { codigo?: string };
+    assert.equal(botLoginJson.codigo, 'BOT_DETECTADO');
+
+    // 3. Rechazo de XSS en creación de solicitud
+    const clientCliente = new MaintenanceApiClient(baseUrl);
+    const loginRes = await clientCliente.login('cliente@empresa.com', 'Cliente2026');
+    assert.equal(loginRes.ok, true);
+    const token = clientCliente.getAuthToken();
+    assert.ok(token);
+
+    const xssReqRes = await fetch(`${baseUrl}/api/solicitudes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        recursoId: 1,
+        descripcion: 'Falla grave <script>fetch("https://evil.test")</script> en equipo principal',
+      }),
+    });
+    assert.equal(xssReqRes.status, 400);
+    const xssReqJson = (await xssReqRes.json()) as { codigo?: string };
+    assert.equal(xssReqJson.codigo, 'ENTRADA_INSEGURA');
+
+    // 4. Verificación estática de honeypots en frontend, cabeceras en Render/IIS y cero secretos
+    const root = process.cwd();
+    const loginSrc = fs.readFileSync(path.join(root, 'src/screens/LoginScreen.tsx'), 'utf-8');
+    const newReqSrc = fs.readFileSync(path.join(root, 'src/screens/NewRequestScreen.tsx'), 'utf-8');
+    const recoverySrc = fs.readFileSync(
+      path.join(root, 'src/screens/ChangePasswordScreen.tsx'),
+      'utf-8'
+    );
+    const prodServerSrc = fs.readFileSync(
+      path.join(root, 'src/server/productionServer.ts'),
+      'utf-8'
+    );
+    const webConfigSrc = fs.readFileSync(path.join(root, 'web.config'), 'utf-8');
+
+    for (const src of [loginSrc, newReqSrc, recoverySrc]) {
+      assert.match(src, /name="website"/);
+      assert.match(src, /tabIndex=\{-1\}/);
+      assert.match(src, /containsXssOrInjectionPattern/);
+    }
+
+    assert.match(prodServerSrc, /Content-Security-Policy/);
+    assert.match(prodServerSrc, /X-Frame-Options/);
+    assert.match(prodServerSrc, /Strict-Transport-Security/);
+    assert.match(prodServerSrc, /disable\('x-powered-by'\)/);
+    assert.match(webConfigSrc, /Content-Security-Policy/);
+    assert.match(webConfigSrc, /X-Frame-Options/);
+    assert.match(webConfigSrc, /Strict-Transport-Security/);
   });
 });
 

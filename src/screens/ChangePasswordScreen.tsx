@@ -23,6 +23,7 @@ import {
 import { LogoLockup } from '../components/ConstellationCanvas';
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { CookiePreferencesLink } from '../components/CookieConsentBanner';
+import { containsXssOrInjectionPattern, sanitizePlainText } from '../services/inputSanitizer';
 
 type RecoveryStep = 'email' | 'code' | 'password' | 'success';
 
@@ -61,6 +62,7 @@ export function ChangePasswordScreen() {
   const [showNueva, setShowNueva] = useState(false);
   const [showConfirmacion, setShowConfirmacion] = useState(false);
   const [fieldError, setFieldError] = useState<{ campo?: string; mensaje: string } | null>(null);
+  const [websiteHoneypot, setWebsiteHoneypot] = useState('');
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -99,7 +101,17 @@ export function ChangePasswordScreen() {
     setFieldError(null);
     setResendNotice(null);
 
-    const res = solicitarCodigoRecuperacion(correo);
+    if (websiteHoneypot.trim().length > 0) {
+      setFieldError({ campo: 'correo', mensaje: 'No se pudo procesar la solicitud.' });
+      return;
+    }
+    if (containsXssOrInjectionPattern(correo)) {
+      setFieldError({ campo: 'correo', mensaje: 'El correo contiene caracteres no permitidos.' });
+      return;
+    }
+
+    const correoSanitizado = sanitizePlainText(correo, { maxLength: 160 }).toLowerCase();
+    const res = solicitarCodigoRecuperacion(correoSanitizado);
     if (!res.ok) {
       setFieldError({
         campo: res.campo ?? 'correo',
@@ -305,6 +317,29 @@ export function ChangePasswordScreen() {
               className="space-y-5"
               noValidate
             >
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '-9999px',
+                  width: '1px',
+                  height: '1px',
+                  overflow: 'hidden',
+                  opacity: 0,
+                  pointerEvents: 'none',
+                }}
+              >
+                <label htmlFor="recovery-website">Sitio web</label>
+                <input
+                  id="recovery-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={websiteHoneypot}
+                  onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                />
+              </div>
               <div>
                 <FieldLabel htmlFor="recovery-correo" required>
                   Correo Electrónico

@@ -1,4 +1,5 @@
 import { validarPoliticaPassword } from './domainRules';
+import { containsXssOrInjectionPattern, sanitizePlainText } from './inputSanitizer';
 
 const PBKDF2_PREFIX = '$pbkdf2-sha256$';
 const PBKDF2_ITERATIONS = 10000;
@@ -256,10 +257,28 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * devolviendo errores claros por campo y un mensaje general comprensible.
  */
 export function validarDatosRegistro(input: RegistroInput): ResultadoValidacionRegistro {
-  const nombres = typeof input.nombres === 'string' ? input.nombres.trim() : '';
-  const apellidos = typeof input.apellidos === 'string' ? input.apellidos.trim() : '';
-  const documento = typeof input.documento === 'string' ? input.documento.trim() : '';
-  const correo = typeof input.correo === 'string' ? input.correo.trim().toLowerCase() : '';
+  const rawNombres = typeof input.nombres === 'string' ? input.nombres : '';
+  const rawApellidos = typeof input.apellidos === 'string' ? input.apellidos : '';
+  const rawDocumento = typeof input.documento === 'string' ? input.documento : '';
+  const rawCorreo = typeof input.correo === 'string' ? input.correo : '';
+
+  if (
+    containsXssOrInjectionPattern(rawNombres) ||
+    containsXssOrInjectionPattern(rawApellidos) ||
+    containsXssOrInjectionPattern(rawDocumento) ||
+    containsXssOrInjectionPattern(rawCorreo)
+  ) {
+    return {
+      ok: false,
+      error: 'Se detectaron caracteres o patrones no permitidos en los datos ingresados.',
+      erroresPorCampo: {},
+    };
+  }
+
+  const nombres = sanitizePlainText(rawNombres, { maxLength: 80 });
+  const apellidos = sanitizePlainText(rawApellidos, { maxLength: 80 });
+  const documento = sanitizePlainText(rawDocumento, { maxLength: 30 });
+  const correo = sanitizePlainText(rawCorreo, { maxLength: 120 }).toLowerCase();
   const password = typeof input.password === 'string' ? input.password : '';
 
   const erroresPorCampo: Partial<Record<CampoRegistro, string>> = {};

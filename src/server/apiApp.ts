@@ -37,6 +37,11 @@ import {
 } from '../services/domainRules';
 import { analizarSolicitudConGemini } from '../services/geminiAiService';
 import {
+  containsXssOrInjectionPattern,
+  isHoneypotTriggered,
+  sanitizePlainText,
+} from '../services/inputSanitizer';
+import {
   AnalisisIa,
   Asignacion,
   Categoria,
@@ -139,6 +144,7 @@ export function sanitizarSolicitudParaRol(solicitud: Solicitud, perfil: PerfilUs
 export function createApiApp(customStore?: BackendStore) {
   const store = customStore ?? createInitialBackendStore();
   const app = express();
+  app.disable('x-powered-by');
   // Límite de 15 MB para soportar fotografías (5 MB) y PDFs (10 MB) en Base64 Data URL
   app.use(express.json({ limit: '15mb' }));
   const recoveryCodes = new Map<
@@ -229,6 +235,14 @@ export function createApiApp(customStore?: BackendStore) {
   // ============================================================================
   app.post('/api/auth/register', (req: Request, res: Response) => {
     try {
+      if (isHoneypotTriggered(req.body)) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'BOT_DETECTADO',
+          error: 'La solicitud fue rechazada por validación anti-spam.',
+        });
+        return;
+      }
       const validacion = validarDatosRegistro(req.body ?? {});
       if (!validacion.ok || !validacion.datos) {
         res.status(400).json({
@@ -330,6 +344,14 @@ export function createApiApp(customStore?: BackendStore) {
 
   app.post('/api/auth/login', (req: Request, res: Response) => {
     try {
+      if (isHoneypotTriggered(req.body)) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'BOT_DETECTADO',
+          error: 'La solicitud fue rechazada por validación anti-spam.',
+        });
+        return;
+      }
       const rawCorreo = String(req.body?.correo ?? '').trim().toLowerCase();
       const correo = rawCorreo === 'empleado@empresa.com' ? 'cliente@empresa.com' : rawCorreo;
       const password = String(req.body?.password ?? '');
@@ -377,6 +399,14 @@ export function createApiApp(customStore?: BackendStore) {
   });
 
   app.post('/api/auth/recovery/send-code', (req: Request, res: Response) => {
+    if (isHoneypotTriggered(req.body)) {
+      res.status(400).json({
+        ok: false,
+        codigo: 'BOT_DETECTADO',
+        error: 'La solicitud fue rechazada por validación anti-spam.',
+      });
+      return;
+    }
     const rawCorreo = String(req.body?.correo ?? '').trim().toLowerCase();
     const correo = rawCorreo === 'empleado@empresa.com' ? 'cliente@empresa.com' : rawCorreo;
 
@@ -1075,11 +1105,31 @@ export function createApiApp(customStore?: BackendStore) {
     requireAuth,
     requireRole('ADMINISTRADOR'),
     (req: Request, res: Response) => {
-      const codigo = String(req.body?.codigo ?? '').trim().toUpperCase();
-      const nombre = String(req.body?.nombre ?? '').trim();
+      const rawCodigo = String(req.body?.codigo ?? '');
+      const rawNombre = String(req.body?.nombre ?? '');
+      const rawUbicacion = String(req.body?.ubicacion ?? '');
+      const rawDescripcion = String(req.body?.descripcion ?? '');
+      if (
+        [rawCodigo, rawNombre, rawUbicacion, rawDescripcion].some((val) =>
+          containsXssOrInjectionPattern(val)
+        )
+      ) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'ENTRADA_INSEGURA',
+          error: 'Se detectaron caracteres o etiquetas no permitidas en los datos del recurso.',
+        });
+        return;
+      }
+
+      const codigo = sanitizePlainText(rawCodigo, { maxLength: 60 }).toUpperCase();
+      const nombre = sanitizePlainText(rawNombre, { maxLength: 140 });
       const tipoRecursoId = Number(req.body?.tipoRecursoId);
-      const ubicacion = String(req.body?.ubicacion ?? '').trim();
-      const descripcion = String(req.body?.descripcion ?? '').trim();
+      const ubicacion = sanitizePlainText(rawUbicacion, { maxLength: 160 });
+      const descripcion = sanitizePlainText(rawDescripcion, {
+        maxLength: 500,
+        preserveNewlines: true,
+      });
 
       if (!codigo || !nombre || !ubicacion || !tipoRecursoId) {
         res.status(400).json({
@@ -1141,8 +1191,21 @@ export function createApiApp(customStore?: BackendStore) {
         return;
       }
 
+      if (
+        [req.body?.codigo, req.body?.nombre, req.body?.ubicacion, req.body?.descripcion].some(
+          (val) => typeof val === 'string' && containsXssOrInjectionPattern(val)
+        )
+      ) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'ENTRADA_INSEGURA',
+          error: 'Se detectaron caracteres o etiquetas no permitidas en los datos del recurso.',
+        });
+        return;
+      }
+
       if (req.body?.codigo) {
-        const cleanCod = String(req.body.codigo).trim().toUpperCase();
+        const cleanCod = sanitizePlainText(req.body.codigo, { maxLength: 60 }).toUpperCase();
         if (store.recursos.some((r) => r.id !== rec.id && r.codigo.toUpperCase() === cleanCod)) {
           res.status(409).json({
             ok: false,
@@ -1154,9 +1217,16 @@ export function createApiApp(customStore?: BackendStore) {
         }
         rec.codigo = cleanCod;
       }
-      if (req.body?.nombre) rec.nombre = String(req.body.nombre).trim();
-      if (req.body?.ubicacion) rec.ubicacion = String(req.body.ubicacion).trim();
-      if (req.body?.descripcion !== undefined) rec.descripcion = String(req.body.descripcion).trim();
+      if (req.body?.nombre) rec.nombre = sanitizePlainText(req.body.nombre, { maxLength: 140 });
+      if (req.body?.ubicacion) {
+        rec.ubicacion = sanitizePlainText(req.body.ubicacion, { maxLength: 160 });
+      }
+      if (req.body?.descripcion !== undefined) {
+        rec.descripcion = sanitizePlainText(req.body.descripcion, {
+          maxLength: 500,
+          preserveNewlines: true,
+        });
+      }
       if (req.body?.tipoRecursoId) {
         const tipo = store.tiposRecurso.find((t) => t.id === Number(req.body.tipoRecursoId));
         if (!tipo) {
@@ -1326,7 +1396,16 @@ export function createApiApp(customStore?: BackendStore) {
         return;
       }
 
-      const trabajo = String(req.body?.trabajoRealizado ?? '').trim();
+      const rawTrabajo = String(req.body?.trabajoRealizado ?? '');
+      if (containsXssOrInjectionPattern(rawTrabajo)) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'ENTRADA_INSEGURA',
+          error: 'El detalle del trabajo contiene caracteres o etiquetas no permitidas.',
+        });
+        return;
+      }
+      const trabajo = sanitizePlainText(rawTrabajo, { maxLength: 2000, preserveNewlines: true });
       if (trabajo.length < 10) {
         res.status(400).json({
           ok: false,
@@ -1350,7 +1429,16 @@ export function createApiApp(customStore?: BackendStore) {
     const { usuario, empleado } = req.auth!;
     const solicitudId = Number(req.params.id);
     const destino = (req.body?.destino ?? req.body?.nuevoEstado) as EstadoNombre;
-    const motivo = String(req.body?.motivo ?? '').trim();
+    const rawMotivo = String(req.body?.motivo ?? '');
+    if (containsXssOrInjectionPattern(rawMotivo)) {
+      res.status(400).json({
+        ok: false,
+        codigo: 'ENTRADA_INSEGURA',
+        error: 'El motivo contiene caracteres o etiquetas no permitidas.',
+      });
+      return;
+    }
+    const motivo = sanitizePlainText(rawMotivo, { maxLength: 500, preserveNewlines: true });
 
     const sol = store.solicitudes.find((s) => s.id === solicitudId);
     if (!sol) {
@@ -1501,8 +1589,29 @@ export function createApiApp(customStore?: BackendStore) {
         return;
       }
 
+      if (isHoneypotTriggered(req.body)) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'BOT_DETECTADO',
+          error: 'La solicitud fue rechazada por validación anti-spam.',
+        });
+        return;
+      }
+
       const recursoId = Number(req.body?.recursoId);
-      const descripcion = String(req.body?.descripcion ?? '').trim();
+      const rawDescripcion = String(req.body?.descripcion ?? '');
+      if (containsXssOrInjectionPattern(rawDescripcion)) {
+        res.status(400).json({
+          ok: false,
+          codigo: 'ENTRADA_INSEGURA',
+          error: 'La descripción contiene caracteres o etiquetas no permitidas.',
+        });
+        return;
+      }
+      const descripcion = sanitizePlainText(rawDescripcion, {
+        maxLength: 2000,
+        preserveNewlines: true,
+      });
       const rec = store.recursos.find((r) => r.id === recursoId && r.activo);
       if (!rec) {
         res.status(400).json({
@@ -1632,7 +1741,16 @@ export function createApiApp(customStore?: BackendStore) {
       return;
     }
 
-    const nombreOriginal = String(req.body?.nombreOriginal ?? '').trim();
+    const rawNombreOriginal = String(req.body?.nombreOriginal ?? '');
+    if (containsXssOrInjectionPattern(rawNombreOriginal)) {
+      res.status(400).json({
+        ok: false,
+        codigo: 'ENTRADA_INSEGURA',
+        error: 'El nombre del archivo contiene caracteres o etiquetas no permitidas.',
+      });
+      return;
+    }
+    const nombreOriginal = sanitizePlainText(rawNombreOriginal, { maxLength: 180 });
     const dataUrl = String(req.body?.dataUrl ?? '').trim();
     const tamanoBytes = Number(req.body?.tamanoBytes ?? 0);
 
