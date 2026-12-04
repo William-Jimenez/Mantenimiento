@@ -451,6 +451,11 @@ html.theme-light {
   top: 16px;
 }
 
+/* Compact UI density preference */
+html[data-density="compact"] .surface-card {
+  border-radius: 10px;
+}
+
 /* Reduced Motion Compliance (WCAG 2.2) */
 @media (prefers-reduced-motion: reduce) {
   html {

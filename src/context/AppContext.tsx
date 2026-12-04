@@ -1,5 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  applyVisualPreferences,
+  getSavedUiPreferences,
+  saveUiPreferences,
+  UiPreferences,
+} from '../services/settingsPreferences';
+import {
   AnalisisIa,
   Asignacion,
   Categoria,
@@ -165,6 +171,8 @@ interface AppContextValue {
   increaseFontSize: () => void;
   decreaseFontSize: () => void;
   resetFontSize: () => void;
+  uiPreferences: UiPreferences;
+  updateUiPreferences: (patch: Partial<UiPreferences>) => void;
 
   // Data collections
   empleados: Empleado[];
@@ -357,6 +365,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return 16;
   });
 
+  const [uiPreferences, setUiPreferencesState] = useState<UiPreferences>(() =>
+    getSavedUiPreferences()
+  );
+
+  const updateUiPreferences = useCallback((patch: Partial<UiPreferences>) => {
+    setUiPreferencesState((prev) => {
+      const next = { ...prev, ...patch };
+      saveUiPreferences(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    applyVisualPreferences(uiPreferences, theme);
+  }, [uiPreferences, theme]);
+
   const [language, setLanguageState] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
@@ -516,13 +540,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const pushToast = useCallback((tipo: ToastMessage['tipo'], texto: string, durationMs = 3000) => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, tipo, texto }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, Math.min(durationMs, 3000));
-  }, []);
+  const pushToast = useCallback(
+    (tipo: ToastMessage['tipo'], texto: string, durationMs = 3000) => {
+      if (tipo === 'exito' && !uiPreferences.showSuccessToasts) return;
+      if (tipo === 'aviso' && !uiPreferences.showInfoToasts) return;
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev, { id, tipo, texto }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, Math.min(durationMs, 3000));
+    },
+    [uiPreferences.showInfoToasts, uiPreferences.showSuccessToasts]
+  );
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -2654,6 +2683,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     increaseFontSize,
     decreaseFontSize,
     resetFontSize,
+    uiPreferences,
+    updateUiPreferences,
     empleados: empleadosVisibles,
     usuarios: usuariosVisibles,
     tiposRecurso: state.tiposRecurso,

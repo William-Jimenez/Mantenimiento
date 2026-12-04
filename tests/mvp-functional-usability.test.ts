@@ -12,6 +12,11 @@ import {
 } from '../src/services/cookieConsent';
 import { translateText } from '../src/i18n/translations';
 import {
+  ACCENT_PRESETS,
+  DEFAULT_UI_PREFERENCES,
+  formatBytesCompact,
+} from '../src/services/settingsPreferences';
+import {
   containsXssOrInjectionPattern,
   isHoneypotTriggered,
   sanitizePlainText,
@@ -458,14 +463,23 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.doesNotMatch(controlsSrc, /lang-toggle-btn/);
     assert.match(appSrc, /<SettingsModal\s*\/>/);
     assert.match(settingsSrc, /data-testid="settings-open-btn"/);
-    assert.match(settingsSrc, /data-testid="settings-theme-switch"/);
+    assert.match(settingsSrc, /settings-theme-switch/);
     assert.match(settingsSrc, /data-testid="settings-lang-es"/);
     assert.match(settingsSrc, /data-testid="settings-lang-en"/);
     assert.match(settingsSrc, /data-testid="settings-font-decrease"/);
     assert.match(settingsSrc, /data-testid="settings-font-increase"/);
     assert.match(settingsSrc, /data-testid="settings-save-cookies-btn"/);
-    assert.match(settingsSrc, /<ModalDialog/);
+    assert.match(settingsSrc, /role="dialog"/);
+    assert.match(settingsSrc, /aria-modal="true"/);
+    assert.match(settingsSrc, /e\.key === 'Escape'/);
+    for (const sec of ['general', 'apariencia', 'cuenta', 'notificaciones', 'privacidad', 'datos', 'acerca']) {
+      assert.match(settingsSrc, new RegExp(`settings-section-${sec}`));
+    }
+    assert.ok(ACCENT_PRESETS.cobalt && ACCENT_PRESETS.emerald && ACCENT_PRESETS.amber && ACCENT_PRESETS.violet);
+    assert.equal(DEFAULT_UI_PREFERENCES.density, 'comfortable');
+    assert.equal(formatBytesCompact(2048), '2.0 KB');
     assert.match(contextSrc, /prefers-color-scheme: light/);
     assert.match(contextSrc, /plataforma_mantenimiento_font_size/);
+    assert.match(contextSrc, /updateUiPreferences/);
   });
 });
