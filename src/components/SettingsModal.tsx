@@ -1,11 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   Bell,
   Check,
   Cookie,
-  Database,
-  Download,
   Globe,
   Info,
   KeyRound,
@@ -13,7 +10,6 @@ import {
   Monitor,
   Moon,
   Palette,
-  RotateCcw,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -37,9 +33,6 @@ import { ETIQUETA_PERFIL } from '../services/domainRules';
 import {
   ACCENT_PRESETS,
   AccentPresetId,
-  DEFAULT_UI_PREFERENCES,
-  formatBytesCompact,
-  getLocalStorageReport,
   ThemePreference,
 } from '../services/settingsPreferences';
 
@@ -76,7 +69,6 @@ type SettingsSectionId =
   | 'cuenta'
   | 'notificaciones'
   | 'privacidad'
-  | 'datos'
   | 'acerca';
 
 interface ToggleSwitchProps {
@@ -122,7 +114,6 @@ export function SettingsModal() {
     language,
     setLanguage,
     fontSize,
-    setFontSize,
     increaseFontSize,
     decreaseFontSize,
     resetFontSize,
@@ -133,18 +124,14 @@ export function SettingsModal() {
     isAdmin,
     iaHabilitada,
     setIaHabilitada,
-    solicitudes,
-    recursos,
     extendSession,
     logout,
     navigate,
     pushToast,
-    resetDemoData,
   } = useApp();
 
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('general');
-  const [confirmResetDemo, setConfirmResetDemo] = useState(false);
 
   const [savedCookies, setSavedCookies] = useState<CookiePreferences | null>(() =>
     getSavedCookiePreferences()
@@ -159,7 +146,6 @@ export function SettingsModal() {
     () => getSavedCookiePreferences()?.marketing ?? false
   );
   const [cookiesSavedNotice, setCookiesSavedNotice] = useState(false);
-  const [storageVersionTick, setStorageVersionTick] = useState(0);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -175,8 +161,6 @@ export function SettingsModal() {
       setFunctionalEnabled(current?.functional ?? false);
       setMarketingEnabled(current?.marketing ?? false);
       setCookiesSavedNotice(false);
-      setConfirmResetDemo(false);
-      setStorageVersionTick((t) => t + 1);
       setOpen(true);
     };
 
@@ -220,11 +204,6 @@ export function SettingsModal() {
     };
   }, [open]);
 
-  const storageReport = useMemo(() => {
-    void storageVersionTick;
-    return getLocalStorageReport();
-  }, [storageVersionTick, open, theme, language, fontSize, uiPreferences]);
-
   const cookiesDirty =
     analyticsEnabled !== (savedCookies?.analytics ?? false) ||
     functionalEnabled !== (savedCookies?.functional ?? false) ||
@@ -252,62 +231,7 @@ export function SettingsModal() {
     syncThirdPartyScripts(prefs);
     setSavedCookies(prefs);
     setCookiesSavedNotice(true);
-    setStorageVersionTick((t) => t + 1);
     window.setTimeout(() => setCookiesSavedNotice(false), 2600);
-  };
-
-  const handleExportBackup = () => {
-    try {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        application: 'OrbitaOps · Plataforma de Solicitudes de Mantenimiento',
-        uiPreferences,
-        theme,
-        language,
-        fontSize,
-        cookiePreferences: getSavedCookiePreferences(),
-        localStorageBreakdown: storageReport.items,
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mantenimiento-ajustes-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      pushToast(
-        'exito',
-        isEs ? 'Respaldo de configuración exportado en JSON.' : 'Settings backup exported as JSON.'
-      );
-    } catch {
-      pushToast(
-        'error',
-        isEs ? 'No se pudo generar el archivo de respaldo.' : 'Could not export backup file.'
-      );
-    }
-  };
-
-  const handleResetVisualPreferences = () => {
-    updateUiPreferences({ ...DEFAULT_UI_PREFERENCES });
-    setTheme('dark');
-    setLanguage('es');
-    setFontSize(16);
-    setStorageVersionTick((t) => t + 1);
-    pushToast('exito', isEs ? 'Preferencias visuales restablecidas.' : 'Visual preferences reset.');
-  };
-
-  const handleConfirmResetDemo = () => {
-    resetDemoData();
-    setConfirmResetDemo(false);
-    setOpen(false);
-    pushToast(
-      'aviso',
-      isEs ? 'Datos locales restablecidos al estado inicial.' : 'Local demo data reset.'
-    );
   };
 
   if (!open) return null;
@@ -322,7 +246,6 @@ export function SettingsModal() {
     { id: 'cuenta', label: isEs ? 'Cuenta y sesión' : 'Account & session', icon: UserCheck },
     { id: 'notificaciones', label: isEs ? 'Notificaciones' : 'Notifications', icon: Bell },
     { id: 'privacidad', label: isEs ? 'Privacidad y seguridad' : 'Privacy & security', icon: ShieldCheck },
-    { id: 'datos', label: isEs ? 'Datos y almacenamiento' : 'Data & storage', icon: Database },
     { id: 'acerca', label: isEs ? 'Acerca de' : 'About', icon: Info },
   ];
 
@@ -440,13 +363,7 @@ export function SettingsModal() {
               })}
             </nav>
 
-            <div className="px-2.5 pt-3 border-t border-[var(--border-subtle)] text-[11.5px] text-[var(--text-muted)] space-y-1">
-              <div className="flex items-center justify-between">
-                <span>{isEs ? 'Almacenamiento local' : 'Local storage'}</span>
-                <span className="tabular-nums text-[var(--text-secondary)]">
-                  {formatBytesCompact(storageReport.totalBytes)}
-                </span>
-              </div>
+            <div className="px-3 pt-3.5 border-t border-[var(--border-subtle)] text-[11.5px] text-[var(--text-muted)]">
               <div className="flex items-center justify-between">
                 <span>{isEs ? 'Estado' : 'Status'}</span>
                 <span className="text-[var(--status-success-text)]">
@@ -457,15 +374,15 @@ export function SettingsModal() {
           </aside>
 
           {/* Main Content Pane */}
-          <main className="flex-1 min-w-0 overflow-y-auto p-5 sm:p-6 bg-[var(--bg-surface)] space-y-5">
+          <main className="flex-1 min-w-0 overflow-y-auto p-6 sm:p-8 bg-[var(--bg-surface)] space-y-7">
             {/* A. GENERAL */}
             {activeSection === 'general' && (
-              <div className="space-y-5" data-testid="settings-section-general">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
+              <div className="space-y-6" data-testid="settings-section-general">
+                <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1.5">
                   <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                     {isEs ? 'Configuración general' : 'General settings'}
                   </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'Idioma de la interfaz, formatos regionales y comportamiento operativo.'
                       : 'Interface language, regional formats and operational behavior.'}
@@ -473,13 +390,13 @@ export function SettingsModal() {
                 </div>
 
                 {/* Idioma */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[13.5px] font-[500] text-[var(--text-primary)]">
                       <Globe className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
                       <span>{isEs ? 'Idioma de la interfaz' : 'Interface language'}</span>
                     </div>
-                    <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">
+                    <p className="text-[12.5px] leading-[1.5] text-[var(--text-secondary)]">
                       {isEs
                         ? 'Aplica de inmediato a menús, vistas y mensajes.'
                         : 'Applies immediately to menus, views and labels.'}
@@ -520,9 +437,9 @@ export function SettingsModal() {
                 </div>
 
                 {/* Formatos de Fecha y Hora */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div className="space-y-1.5">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Formato de fecha y hora' : 'Date & time format'}
                       </p>
@@ -566,8 +483,8 @@ export function SettingsModal() {
                 </div>
 
                 {/* Comportamiento IA (Real, solo para Administrador) */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 flex items-center justify-between gap-4">
-                  <div className="min-w-0">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 flex items-center justify-between gap-5">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 text-[13.5px] font-[500] text-[var(--text-primary)]">
                       <Sparkles className="w-4 h-4 text-[var(--brand-primary-text)] shrink-0" aria-hidden="true" />
                       <span>{isEs ? 'Clasificación asistida por IA' : 'AI-assisted triage'}</span>
@@ -606,12 +523,12 @@ export function SettingsModal() {
 
             {/* B. APARIENCIA */}
             {activeSection === 'apariencia' && (
-              <div className="space-y-5" data-testid="settings-section-apariencia">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
+              <div className="space-y-6" data-testid="settings-section-apariencia">
+                <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1.5">
                   <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                     {isEs ? 'Apariencia y accesibilidad visual' : 'Appearance & visual accessibility'}
                   </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'Personaliza el tema, color de acento, densidad y tamaño de lectura.'
                       : 'Customize theme, accent color, density and reading size.'}
@@ -619,9 +536,9 @@ export function SettingsModal() {
                 </div>
 
                 {/* Tema: Sistema / Claro / Oscuro */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-1">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Modo de tema' : 'Theme mode'}
                       </p>
@@ -667,8 +584,8 @@ export function SettingsModal() {
                 </div>
 
                 {/* Color de acento */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
-                  <div>
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
+                  <div className="space-y-1">
                     <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                       {isEs ? 'Color de acento' : 'Accent color'}
                     </p>
@@ -707,8 +624,8 @@ export function SettingsModal() {
                 </div>
 
                 {/* Densidad y Tamaño de letra */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 space-y-3">
                     <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                       {isEs ? 'Densidad' : 'Density'}
                     </p>
@@ -736,7 +653,7 @@ export function SettingsModal() {
                     </div>
                   </div>
 
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2.5">
+                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Tamaño de letra' : 'Font size'}
@@ -777,12 +694,12 @@ export function SettingsModal() {
                 </div>
 
                 {/* Previsualización en vivo */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-3">
                   <p className="text-[11.5px] uppercase tracking-[0.06em] font-[500] text-[var(--text-muted)]">
                     {isEs ? 'Vista previa en vivo' : 'Live preview'}
                   </p>
-                  <div className="surface-card p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                    <div>
+                  <div className="surface-card p-4 border border-[var(--border-subtle)] flex items-center justify-between gap-4">
+                    <div className="space-y-1">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         SOL-2026-004 · {isEs ? 'Compresor Industrial A2' : 'Industrial Compressor A2'}
                       </p>
@@ -800,12 +717,12 @@ export function SettingsModal() {
 
             {/* C. CUENTA Y SESIÓN */}
             {activeSection === 'cuenta' && (
-              <div className="space-y-5" data-testid="settings-section-cuenta">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
+              <div className="space-y-6" data-testid="settings-section-cuenta">
+                <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1.5">
                   <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                     {isEs ? 'Cuenta y sesión activa' : 'Account & active session'}
                   </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'Información real de tu perfil autenticado y control de seguridad de sesión.'
                       : 'Real profile details and active session controls.'}
@@ -814,7 +731,7 @@ export function SettingsModal() {
 
                 {currentUser && currentEmpleado ? (
                   <>
-                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
+                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <p className="text-[15px] font-[520] text-[var(--text-primary)]">
@@ -849,7 +766,7 @@ export function SettingsModal() {
                       </div>
                     </div>
 
-                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
+                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Seguridad de la sesión' : 'Session security'}
                       </p>
@@ -933,12 +850,12 @@ export function SettingsModal() {
 
             {/* D. NOTIFICACIONES */}
             {activeSection === 'notificaciones' && (
-              <div className="space-y-5" data-testid="settings-section-notificaciones">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
+              <div className="space-y-6" data-testid="settings-section-notificaciones">
+                <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1.5">
                   <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                     {isEs ? 'Notificaciones en pantalla' : 'In-app notifications'}
                   </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'La aplicación utiliza avisos emergentes dentro de la interfaz (sin push ni SMS externos).'
                       : 'The application uses in-app toast banners (no external push or SMS channels).'}
@@ -946,8 +863,8 @@ export function SettingsModal() {
                 </div>
 
                 <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] divide-y divide-[var(--border-subtle)]">
-                  <div className="p-4 flex items-center justify-between gap-4">
-                    <div>
+                  <div className="p-5 flex items-center justify-between gap-5">
+                    <div className="space-y-1">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Confirmaciones de acciones exitosas' : 'Success confirmations'}
                       </p>
@@ -964,8 +881,8 @@ export function SettingsModal() {
                     />
                   </div>
 
-                  <div className="p-4 flex items-center justify-between gap-4">
-                    <div>
+                  <div className="p-5 flex items-center justify-between gap-5">
+                    <div className="space-y-1">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Avisos informativos del sistema' : 'System info notices'}
                       </p>
@@ -982,8 +899,8 @@ export function SettingsModal() {
                     />
                   </div>
 
-                  <div className="p-4 flex items-center justify-between gap-4">
-                    <div>
+                  <div className="p-5 flex items-center justify-between gap-5">
+                    <div className="space-y-1">
                       <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                         {isEs ? 'Alertas de error y expiración de sesión' : 'Critical error & session alerts'}
                       </p>
@@ -1020,13 +937,13 @@ export function SettingsModal() {
 
             {/* E. PRIVACIDAD Y SEGURIDAD */}
             {activeSection === 'privacidad' && (
-              <div className="space-y-5" data-testid="settings-section-privacidad">
-                <div className="border-b border-[var(--border-subtle)] pb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div>
+              <div className="space-y-6" data-testid="settings-section-privacidad">
+                <div className="border-b border-[var(--border-subtle)] pb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1.5">
                     <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                       {isEs ? 'Privacidad, cookies y seguridad' : 'Privacy, cookies & security'}
                     </h3>
-                    <p className="text-[12.5px] text-[var(--text-secondary)]">
+                    <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                       {isEs
                         ? 'Control de consentimiento (Ley 1581 / RGPD) y medidas de protección activas.'
                         : 'Consent control and active security protections.'}
@@ -1039,14 +956,14 @@ export function SettingsModal() {
                   )}
                 </div>
 
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
                   <div className="flex items-center gap-2 text-[13.5px] font-[500] text-[var(--text-primary)]">
                     <Cookie className="w-4 h-4 text-[var(--text-muted)]" aria-hidden="true" />
                     <span>{isEs ? 'Preferencias de cookies' : 'Cookie preferences'}</span>
                   </div>
 
-                  <div className="space-y-2">
-                    <label className="flex items-center justify-between gap-3 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[12.5px]">
+                  <div className="space-y-2.5">
+                    <label className="flex items-center justify-between gap-4 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-[12.5px]">
                       <span className="text-[var(--text-primary)] font-[480]">
                         {isEs ? 'Esenciales (obligatorias)' : 'Essential (required)'}
                       </span>
@@ -1120,11 +1037,11 @@ export function SettingsModal() {
                 </div>
 
                 {/* Medidas de seguridad reales + Documentos legales */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4">
                   <p className="text-[13.5px] font-[500] text-[var(--text-primary)]">
                     {isEs ? 'Controles activos y documentación legal' : 'Active controls & legal docs'}
                   </p>
-                  <p className="text-[12px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'Protección XSS y honeypot en formularios, contraseñas PBKDF2-HMAC-SHA256 y cabeceras HTTP (CSP, HSTS, X-Frame-Options).'
                       : 'XSS & honeypot form protection, PBKDF2-HMAC-SHA256 passwords and HTTP security headers.'}
@@ -1156,143 +1073,21 @@ export function SettingsModal() {
               </div>
             )}
 
-            {/* F. DATOS Y ALMACENAMIENTO */}
-            {activeSection === 'datos' && (
-              <div className="space-y-5" data-testid="settings-section-datos">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
-                  <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
-                    {isEs ? 'Datos y almacenamiento local' : 'Data & local storage'}
-                  </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
-                    {isEs
-                      ? 'Uso real del navegador, exportación de configuración y restablecimiento seguro.'
-                      : 'Real browser storage usage, settings export and safe reset.'}
-                  </p>
-                </div>
-
-                {/* Resumen de registros y desglose real */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13.5px] font-[500] text-[var(--text-primary)]">
-                      {isEs ? 'Espacio utilizado en localStorage' : 'localStorage usage'}
-                    </span>
-                    <span className="text-[13px] font-mono text-[var(--brand-primary-text)]">
-                      {formatBytesCompact(storageReport.totalBytes)}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[12px]">
-                    <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
-                      <span className="text-[var(--text-muted)] block">
-                        {isEs ? 'Solicitudes visibles' : 'Visible requests'}
-                      </span>
-                      <span className="text-[14px] font-[520] text-[var(--text-primary)] tabular-nums">
-                        {solicitudes.length}
-                      </span>
-                    </div>
-                    <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
-                      <span className="text-[var(--text-muted)] block">
-                        {isEs ? 'Recursos en catálogo' : 'Catalog resources'}
-                      </span>
-                      <span className="text-[14px] font-[520] text-[var(--text-primary)] tabular-nums">
-                        {recursos.length}
-                      </span>
-                    </div>
-                  </div>
-
-                  {storageReport.items.length > 0 && (
-                    <ul className="divide-y divide-[var(--border-subtle)] text-[12px] border-t border-[var(--border-subtle)] pt-2">
-                      {storageReport.items.map((item) => (
-                        <li key={item.key} className="py-1.5 flex items-center justify-between gap-2">
-                          <span className="text-[var(--text-secondary)] truncate">
-                            {isEs ? item.labelEs : item.labelEn}
-                          </span>
-                          <span className="font-mono text-[var(--text-muted)] shrink-0">
-                            {formatBytesCompact(item.bytes)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Exportar y Restablecer */}
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-3">
-                  <div className="flex flex-wrap gap-2.5">
-                    <OutlineButton
-                      type="button"
-                      onClick={handleExportBackup}
-                      className="!min-h-[36px] !py-1.5 !px-3.5 !text-[12.5px]"
-                    >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{isEs ? 'Exportar configuración (JSON)' : 'Export settings (JSON)'}</span>
-                    </OutlineButton>
-
-                    <OutlineButton
-                      type="button"
-                      onClick={handleResetVisualPreferences}
-                      className="!min-h-[36px] !py-1.5 !px-3.5 !text-[12.5px]"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{isEs ? 'Restablecer apariencia' : 'Reset appearance'}</span>
-                    </OutlineButton>
-                  </div>
-
-                  <div className="pt-3 border-t border-[var(--border-subtle)]">
-                    {!confirmResetDemo ? (
-                      <OutlineButton
-                        type="button"
-                        onClick={() => setConfirmResetDemo(true)}
-                        className="!min-h-[36px] !py-1.5 !px-3.5 !text-[12.5px] !text-[var(--status-danger-text)]"
-                      >
-                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{isEs ? 'Restablecer datos locales demo' : 'Reset local demo data'}</span>
-                      </OutlineButton>
-                    ) : (
-                      <div className="rounded-[10px] border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] p-3 space-y-2.5">
-                        <p className="text-[12.5px] text-[var(--status-danger-text)] font-[480]">
-                          {isEs
-                            ? 'Esta acción restaurará el almacenamiento local a los datos semilla iniciales y cerrará la sesión actual.'
-                            : 'This will restore local storage to initial seed data and close your active session.'}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          <PrimaryButton
-                            type="button"
-                            onClick={handleConfirmResetDemo}
-                            className="!min-h-[32px] !py-1 !px-3 !text-[12px] !bg-[var(--status-danger)]"
-                          >
-                            {isEs ? 'Confirmar restablecimiento' : 'Confirm reset'}
-                          </PrimaryButton>
-                          <OutlineButton
-                            type="button"
-                            onClick={() => setConfirmResetDemo(false)}
-                            className="!min-h-[32px] !py-1 !px-3 !text-[12px]"
-                          >
-                            {isEs ? 'Cancelar' : 'Cancel'}
-                          </OutlineButton>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* G. ACERCA DE */}
+            {/* F. ACERCA DE */}
             {activeSection === 'acerca' && (
-              <div className="space-y-5" data-testid="settings-section-acerca">
-                <div className="border-b border-[var(--border-subtle)] pb-3">
+              <div className="space-y-6" data-testid="settings-section-acerca">
+                <div className="border-b border-[var(--border-subtle)] pb-4 space-y-1.5">
                   <h3 className="text-[16px] font-[520] text-[var(--text-primary)]">
                     {isEs ? 'Información de la aplicación' : 'Application information'}
                   </h3>
-                  <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
                     {isEs
                       ? 'OrbitaOps · Plataforma Corporativa de Solicitudes de Mantenimiento.'
                       : 'OrbitaOps · Corporate Maintenance Request Platform.'}
                   </p>
                 </div>
 
-                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2.5 text-[12.5px]">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-3.5 text-[12.5px]">
                   <div className="flex justify-between gap-4">
                     <span className="text-[var(--text-muted)]">{isEs ? 'Aplicación' : 'Application'}</span>
                     <span className="text-[var(--text-primary)] font-[480]">

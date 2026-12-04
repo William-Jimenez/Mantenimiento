@@ -472,9 +472,10 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(settingsSrc, /role="dialog"/);
     assert.match(settingsSrc, /aria-modal="true"/);
     assert.match(settingsSrc, /e\.key === 'Escape'/);
-    for (const sec of ['general', 'apariencia', 'cuenta', 'notificaciones', 'privacidad', 'datos', 'acerca']) {
+    for (const sec of ['general', 'apariencia', 'cuenta', 'notificaciones', 'privacidad', 'acerca']) {
       assert.match(settingsSrc, new RegExp(`settings-section-${sec}`));
     }
+    assert.doesNotMatch(settingsSrc, /settings-section-datos/);
     assert.ok(ACCENT_PRESETS.cobalt && ACCENT_PRESETS.emerald && ACCENT_PRESETS.amber && ACCENT_PRESETS.violet);
     assert.equal(DEFAULT_UI_PREFERENCES.density, 'comfortable');
     assert.equal(formatBytesCompact(2048), '2.0 KB');
