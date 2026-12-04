@@ -727,11 +727,10 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     });
 
     const positionBodies = (elapsed: number) => {
-      // Align orbital center with the black hole on desktop, centered on narrow viewports
-      const isWide = width >= 1024;
-      orbitalRig.position.x = isWide ? 1.85 : 0;
-      orbitalRig.position.y = isWide ? -0.1 : 0.2;
-      coreLight.position.x = orbitalRig.position.x;
+      // Keep orbital center symmetrical behind the centered hero composition
+      orbitalRig.position.x = 0;
+      orbitalRig.position.y = 0.05;
+      coreLight.position.x = 0;
 
       const aspectScale = Math.min(0.88, Math.max(0.54, width / 1380));
 

@@ -295,19 +295,19 @@ export function LoginScreen() {
 
       {/* Full-Bleed Outer Space & Black Hole Hero with Orbiting 3D Maintenance Assets */}
       <section className="relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] bg-[#0a0b12] text-[#ededf3]">
-        {/* Deep Space Black Hole Photographic Layer */}
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
+        {/* Deep Space Black Hole Photographic Layer (blurred background) */}
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <img
             src="/assets/hero-space-blackhole.jpg"
             alt=""
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center blur-[8px] scale-105"
           />
-          {/* Left-side editorial contrast scrim + seamless fade into page canvas */}
+          {/* Balanced radial contrast scrim + seamless fade into page canvas */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(10, 11, 18, 0.88) 0%, rgba(10, 11, 18, 0.56) 46%, rgba(10, 11, 18, 0.14) 100%)',
+                'radial-gradient(circle at 50% 45%, rgba(10, 11, 18, 0.46) 0%, rgba(10, 11, 18, 0.78) 100%)',
             }}
           />
           <div
@@ -324,21 +324,21 @@ export function LoginScreen() {
           <SpaceMaintenanceHero3D className="absolute inset-0 z-[5] w-full h-full" />
         </Suspense>
 
-        {/* Left-Aligned Editorial Stack over Starry Negative Space */}
-        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center py-20 lg:py-24">
-          <div className="max-w-[580px] space-y-6">
+        {/* Centered Editorial Stack over Blurred Deep-Space Background */}
+        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
+          <div className="max-w-[700px] mx-auto space-y-6">
             <p className="nav-label text-[#c3c3cc]">
               Plataforma corporativa · Gestión de mantenimiento
             </p>
             <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] text-[#ededf3]">
               Cada falla reportada, en un solo lugar.
             </h1>
-            <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[400] text-[#c3c3cc] max-w-[500px]">
+            <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[400] text-[#c3c3cc] max-w-[540px] mx-auto">
               Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
             </p>
 
             {/* Primary Actions */}
-            <div className="pt-3 flex flex-wrap items-center gap-3.5">
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-3.5">
               <PrimaryButton
                 type="button"
                 data-testid="btn-abrir-login-hero"
@@ -360,7 +360,7 @@ export function LoginScreen() {
           </div>
 
           {/* Quiet Operational Strip at Hero Base */}
-          <div className="mt-16 sm:mt-20 pt-7 border-t border-white/12 w-full max-w-[580px] grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="mt-16 sm:mt-20 pt-7 border-t border-white/12 w-full max-w-[760px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             <div>
               <p className="text-[21px] font-[480] tracking-[0.01em] text-[#ededf3] tabular-nums">
                 4 tipos
