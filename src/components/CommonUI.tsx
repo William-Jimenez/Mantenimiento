@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { EstadoNombre, PrioridadNombre } from '../types/domain';
+import { lockPageScroll, unlockPageScroll } from '../services/scrollLock';
 import {
   AlertCircle,
   AlertOctagon,
@@ -428,12 +429,14 @@ export function ModalDialog({
   onClose,
   children,
   maxWidth = 'max-w-[560px]',
+  zIndexClass = 'z-50',
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   maxWidth?: string;
+  zIndexClass?: string;
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -445,8 +448,7 @@ export function ModalDialog({
     if (!open) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockPageScroll();
 
     const focusTimer = window.setTimeout(() => {
       if (dialogRef.current && !dialogRef.current.contains(document.activeElement)) {
@@ -462,7 +464,7 @@ export function ModalDialog({
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      unlockPageScroll();
       previousFocusRef.current?.focus?.({ preventScroll: true });
     };
   }, [open]);
@@ -471,7 +473,8 @@ export function ModalDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-overlay)] backdrop-blur-sm"
+      data-modal-layer={zIndexClass !== 'z-50' ? 'top' : undefined}
+      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-overlay)] backdrop-blur-sm overscroll-contain`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -482,7 +485,7 @@ export function ModalDialog({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`animate-ds-enter w-full ${maxWidth} surface-elevated p-6 sm:p-8 max-h-[90vh] overflow-y-auto outline-none`}
+        className={`animate-ds-enter w-full ${maxWidth} surface-elevated p-6 sm:p-8 max-h-[90vh] overflow-y-auto overscroll-contain outline-none`}
       >
         <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-subtle)]">
           <h2

@@ -30,6 +30,7 @@ import {
 } from '../services/cookieConsent';
 import { openLegalDocumentModal } from './LegalDocumentsModal';
 import { ETIQUETA_PERFIL } from '../services/domainRules';
+import { lockPageScroll, unlockPageScroll } from '../services/scrollLock';
 import {
   ACCENT_PRESETS,
   AccentPresetId,
@@ -186,22 +187,24 @@ export function SettingsModal() {
   useEffect(() => {
     if (!open) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockPageScroll();
 
     const focusTimer = window.setTimeout(() => {
       dialogRef.current?.focus({ preventScroll: true });
     }, 10);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        if (document.querySelector('[data-modal-layer="top"]')) return;
+        setOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
 
     return () => {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      unlockPageScroll();
       previousFocusRef.current?.focus?.({ preventScroll: true });
     };
   }, [open]);
@@ -258,7 +261,7 @@ export function SettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[var(--bg-overlay)] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[var(--bg-overlay)] backdrop-blur-sm overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -376,7 +379,7 @@ export function SettingsModal() {
           </aside>
 
           {/* Main Content Pane */}
-          <main className="flex-1 min-w-0 overflow-y-auto p-6 sm:p-8 bg-[var(--bg-surface)] space-y-7">
+          <main className="flex-1 min-w-0 overflow-y-auto overscroll-contain p-6 sm:p-8 bg-[var(--bg-surface)] space-y-7">
             {/* A. GENERAL */}
             {activeSection === 'general' && (
               <div className="space-y-6" data-testid="settings-section-general">

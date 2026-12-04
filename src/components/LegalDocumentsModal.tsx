@@ -86,6 +86,7 @@ export function LegalDocumentsModal() {
       title={currentTitle}
       onClose={() => setOpen(false)}
       maxWidth="max-w-[780px]"
+      zIndexClass="z-[70]"
     >
       <div className="space-y-5">
         {/* Selector de pestañas */}

@@ -123,8 +123,8 @@ export default function App() {
     <AppProvider>
       <RouterView />
       <CookieConsentBanner />
-      <LegalDocumentsModal />
       <SettingsModal />
+      <LegalDocumentsModal />
     </AppProvider>
   );
 }
