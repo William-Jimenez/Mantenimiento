@@ -41,6 +41,7 @@ import {
   isHoneypotTriggered,
   sanitizePlainText,
 } from '../services/inputSanitizer';
+import type { StorePersistenceController } from './storePersistence';
 import {
   AnalisisIa,
   Asignacion,
@@ -141,12 +142,31 @@ export function sanitizarSolicitudParaRol(solicitud: Solicitud, perfil: PerfilUs
   return solicitud;
 }
 
-export function createApiApp(customStore?: BackendStore) {
+export function createApiApp(
+  customStore?: BackendStore,
+  options?: { persistence?: StorePersistenceController }
+) {
   const store = customStore ?? createInitialBackendStore();
+  const persistence = options?.persistence;
   const app = express();
   app.disable('x-powered-by');
   // Límite de 15 MB para soportar fotografías (5 MB) y PDFs (10 MB) en Base64 Data URL
   app.use(express.json({ limit: '15mb' }));
+
+  // Persistencia automática en PostgreSQL / archivo tras cualquier operación de escritura exitosa
+  if (persistence && persistence.mode !== 'memory') {
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        res.on('finish', () => {
+          if (res.statusCode >= 200 && res.statusCode < 400) {
+            persistence.schedulePersist(store);
+          }
+        });
+      }
+      next();
+    });
+  }
+
   const recoveryCodes = new Map<
     string,
     { codigo: string; expiraEn: number; intentosFallidos: number; verificado: boolean }
@@ -158,6 +178,7 @@ export function createApiApp(customStore?: BackendStore) {
       ok: true,
       status: 'ok',
       service: 'plataforma-mantenimiento',
+      persistence: persistence?.mode ?? 'memory',
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });
@@ -583,6 +604,44 @@ export function createApiApp(customStore?: BackendStore) {
         nombres: empleado.nombres,
         apellidos: empleado.apellidos,
         correo: empleado.correo,
+      },
+    });
+  });
+
+  // Sincronización completa de estado filtrado por rol RBAC (hidrata el frontend desde PostgreSQL/API)
+  app.get('/api/bootstrap', requireAuth, (req: Request, res: Response) => {
+    const { usuario, empleado } = req.auth!;
+    const isAdminUser = usuario.perfil === 'ADMINISTRADOR';
+
+    const solicitudesVisibles = store.solicitudes
+      .filter((sol) => {
+        const asig = store.asignaciones.find((a) => a.solicitudId === sol.id && a.vigente);
+        return puedeVerSolicitud(usuario, empleado, sol, asig);
+      })
+      .map((sol) => sanitizarSolicitudParaRol(sol, usuario.perfil));
+
+    const visibleSolIds = new Set(solicitudesVisibles.map((s) => s.id));
+    const empleadosVisibles = isAdminUser ? store.empleados : [empleado];
+    const usuariosVisibles = isAdminUser
+      ? store.usuarios
+      : [usuario];
+
+    res.json({
+      ok: true,
+      data: {
+        empleados: empleadosVisibles,
+        usuarios: usuariosVisibles,
+        tiposRecurso: store.tiposRecurso,
+        recursos: store.recursos,
+        categorias: store.categorias,
+        prioridades: store.prioridades,
+        solicitudes: solicitudesVisibles,
+        evidencias: store.evidencias.filter((e) => visibleSolIds.has(e.solicitudId)),
+        asignaciones: isAdminUser
+          ? store.asignaciones
+          : store.asignaciones.filter((a) => visibleSolIds.has(a.solicitudId)),
+        analisisIa: store.analisisIa.filter((a) => visibleSolIds.has(a.solicitudId)),
+        historial: store.historial.filter((h) => visibleSolIds.has(h.solicitudId)),
       },
     });
   });

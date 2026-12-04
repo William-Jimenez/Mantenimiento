@@ -1,9 +1,12 @@
 import {
   AnalisisIa,
+  Asignacion,
   DecisionRevisionIa,
   Empleado,
   EstadoNombre,
   Evidencia,
+  HistorialEstado,
+  PerfilUsuario,
   Recurso,
   Solicitud,
   Usuario,
@@ -296,6 +299,84 @@ export class MaintenanceApiClient {
 
   async getEmpleados() {
     return this.request<Empleado[]>('GET', '/api/admin/empleados');
+  }
+
+  async getBootstrap() {
+    return this.request<{
+      empleados: Empleado[];
+      usuarios: Usuario[];
+      recursos: Recurso[];
+      solicitudes: Solicitud[];
+      evidencias: Evidencia[];
+      asignaciones: Asignacion[];
+      analisisIa: AnalisisIa[];
+      historial: HistorialEstado[];
+    }>('GET', '/api/bootstrap');
+  }
+
+  async createEmpleado(payload: {
+    nombres: string;
+    apellidos: string;
+    documento: string;
+    correo: string;
+    cargo: string;
+    esTecnico: boolean;
+  }) {
+    return this.request<Empleado>('POST', '/api/admin/empleados', payload);
+  }
+
+  async updateEmpleado(
+    id: number,
+    payload: Partial<{
+      nombres: string;
+      apellidos: string;
+      documento: string;
+      correo: string;
+      cargo: string;
+      esTecnico: boolean;
+      activo: boolean;
+    }>
+  ) {
+    return this.request<Empleado>('PUT', `/api/admin/empleados/${id}`, payload);
+  }
+
+  async toggleTecnicoEmpleado(id: number, esTecnico: boolean) {
+    return this.request<Empleado>('PATCH', `/api/admin/empleados/${id}/tecnico`, { esTecnico });
+  }
+
+  async createUsuario(payload: {
+    empleadoId: number;
+    perfil: PerfilUsuario;
+    password: string;
+    activo?: boolean;
+  }) {
+    return this.request<Usuario>('POST', '/api/admin/usuarios', payload);
+  }
+
+  async updateUsuarioRol(id: number, perfil: PerfilUsuario) {
+    return this.request<Usuario>('PATCH', `/api/admin/usuarios/${id}/rol`, { perfil });
+  }
+
+  async updateUsuarioEstado(id: number, activo: boolean) {
+    return this.request<Usuario>('PATCH', `/api/admin/usuarios/${id}/estado`, { activo });
+  }
+
+  async updateRecurso(
+    id: number,
+    payload: Partial<{
+      codigo: string;
+      nombre: string;
+      tipoRecursoId: number;
+      ubicacion: string;
+      descripcion: string;
+      activo: boolean;
+    }>
+  ) {
+    return this.request<Recurso>('PUT', `/api/admin/recursos/${id}`, payload);
+  }
+
+  async deleteRecurso(id: number) {
+    return this.request<Recurso>('DELETE', `/api/admin/recursos/${id}`);
   }
 }
 

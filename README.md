@@ -108,7 +108,7 @@ Para desplegar y abrir el proyecto en **Render** (usando el Blueprint [render.ya
 1. En [Render](https://dashboard.render.com), selecciona **New + > Blueprint** y conecta este repositorio (`main`).
 2. Render detectará automáticamente `render.yaml`, `.node-version` (`22.14.0`) y `.npmrc` (`legacy-peer-deps=true`), ejecutará `npm install --include=dev --legacy-peer-deps && npm run build:render` y levantará `npm run start:render` con *health check* en `/api/health`.
 3. Opcionalmente configura `GEMINI_API_KEY` si deseas habilitar el análisis con Google Gemini (sin ella, la aplicación funciona completamente con respaldo local).
-4. *Nota de persistencia en Render:* el servicio Node en plan `free` utiliza el `BackendStore` en memoria (se reinicia con los datos semilla al redeploy o suspensión), complementado por `localStorage` en el navegador. Para persistencia SQL permanente se incluye el backend Spring Boot + PostgreSQL 16 en `backend/`.
+4. *Persistencia en Render (PostgreSQL):* [render.yaml](render.yaml) provisiona automáticamente una base de datos gestionada **PostgreSQL** (`plataforma-mantenimiento-db`) e inyecta `DATABASE_URL` en el servicio web. El servidor Express (`src/server/productionServer.ts` + `src/server/storePersistence.ts`) crea la tabla `app_state_snapshot`, hidrata el estado al iniciar y guarda automáticamente cada alta o cambio de usuarios, técnicos, empleados, recursos y solicitudes, manteniéndolos entre reinicios y despliegues. Si ya tenías el servicio web creado sin Blueprint, crea una base PostgreSQL en Render y pega su **Internal Database URL** en la variable `DATABASE_URL` del servicio web.
 
 Para levantar el backend Java con PostgreSQL en contenedores:
 

@@ -532,6 +532,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state]);
 
+  // Al recargar con sesión activa y token Bearer, sincroniza estado real desde PostgreSQL/API
+  useEffect(() => {
+    if (!state.session || !apiClient.getAuthToken()) return;
+    let active = true;
+    void apiClient.getBootstrap().then((boot) => {
+      if (!active || !boot.ok || !boot.data) return;
+      setState((prev) => ({
+        ...prev,
+        empleados: boot.data!.empleados.length > 0 ? boot.data!.empleados : prev.empleados,
+        usuarios: boot.data!.usuarios.length > 0 ? boot.data!.usuarios : prev.usuarios,
+        recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
+        solicitudes: boot.data!.solicitudes,
+        evidencias: boot.data!.evidencias,
+        asignaciones: boot.data!.asignaciones,
+        analisisIa: boot.data!.analisisIa,
+        historial: boot.data!.historial,
+      }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [state.session?.usuarioId]);
+
   useEffect(() => {
     const onPopState = () => {
       setPathname(window.location.pathname || '/');
@@ -844,8 +867,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }));
       setLoginNotice(null);
 
-      // Sincroniza sesión con la API REST para obtener token Bearer
-      void apiClient.login(normalized, password);
+      // Sincroniza sesión con la API REST y luego hidrata el estado desde PostgreSQL/API
+      void apiClient.login(normalized, password).then(async (loginRes) => {
+        if (!loginRes.ok) return;
+        const boot = await apiClient.getBootstrap();
+        if (boot.ok && boot.data) {
+          setState((prev) => ({
+            ...prev,
+            empleados: boot.data!.empleados.length > 0 ? boot.data!.empleados : prev.empleados,
+            usuarios: boot.data!.usuarios.length > 0 ? boot.data!.usuarios : prev.usuarios,
+            recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
+            solicitudes: boot.data!.solicitudes,
+            evidencias: boot.data!.evidencias,
+            asignaciones: boot.data!.asignaciones,
+            analisisIa: boot.data!.analisisIa,
+            historial: boot.data!.historial,
+          }));
+        }
+      });
 
       if (usuario.debeCambiarPassword) {
         navigate('/cuenta/contrasena', { replace: true });
@@ -1312,6 +1351,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }),
         }));
         pushToast('exito', 'Empleado actualizado correctamente.');
+        void apiClient.updateEmpleado(data.id, {
+          documento: docClean,
+          nombres: data.nombres.trim(),
+          apellidos: data.apellidos.trim(),
+          correo: correoClean,
+          cargo: data.cargo.trim(),
+          esTecnico: data.esTecnico,
+          activo: data.activo,
+        });
         return { ok: true, data: updatedEmp };
       }
 
@@ -1333,6 +1381,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         empleados: [...prev.empleados, nuevo],
       }));
       pushToast('exito', 'Empleado registrado correctamente.');
+      void apiClient.createEmpleado({
+        documento: docClean,
+        nombres: data.nombres.trim(),
+        apellidos: data.apellidos.trim(),
+        correo: correoClean,
+        cargo: data.cargo.trim(),
+        esTecnico: data.esTecnico,
+      });
       return { ok: true, data: nuevo };
     },
     [currentUser, state.empleados, state.asignaciones, state.solicitudes, pushToast]
@@ -1381,6 +1437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         'exito',
         emp.esTecnico ? `${emp.nombres} ya no figura como técnico.` : `${emp.nombres} marcado como técnico.`
       );
+      void apiClient.toggleTecnicoEmpleado(empleadoId, !emp.esTecnico);
       return { ok: true };
     },
     [currentUser, state.empleados, state.asignaciones, state.solicitudes, pushToast]
@@ -1481,6 +1538,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           usuarios: [...prev.usuarios, nuevo],
         }));
         pushToast('exito', `Usuario (${ETIQUETA_PERFIL[perfil]}) creado para ${nombreCompleto}.`);
+        void apiClient
+          .createEmpleado({
+            documento: docClean,
+            nombres: nombresClean,
+            apellidos: apellidosClean,
+            correo: correoClean,
+            cargo: cargoClean,
+            esTecnico: perfil === 'EMPLEADO',
+          })
+          .then((empRes) =>
+            apiClient.createUsuario({
+              empleadoId: empRes.data?.id ?? targetEmpId,
+              perfil,
+              password: passwordTemporal,
+              activo: true,
+            })
+          );
         return { ok: true, data: { passwordTemporal } };
       }
 
@@ -1513,6 +1587,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         usuarios: [...prev.usuarios, nuevo],
       }));
       pushToast('exito', `Usuario (${ETIQUETA_PERFIL[perfil]}) creado para ${emp.nombres} ${emp.apellidos}.`);
+      void apiClient.createUsuario({
+        empleadoId: targetEmpId,
+        perfil,
+        password: passwordTemporal,
+        activo: true,
+      });
       return { ok: true, data: { passwordTemporal } };
     },
     [currentUser, state.empleados, state.usuarios, pushToast]
@@ -1798,6 +1878,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
       setState((prev) => ({ ...prev, recursos: [...prev.recursos, nuevo] }));
       pushToast('exito', 'Recurso registrado.');
+      void apiClient.createRecurso({
+        codigo: nuevo.codigo,
+        nombre: nuevo.nombre,
+        tipoRecursoId: nuevo.tipoRecursoId,
+        ubicacion: nuevo.ubicacion,
+        descripcion: nuevo.descripcion,
+      });
       return { ok: true, data: nuevo };
     },
     [currentUser, state.recursos, pushToast]
@@ -1819,6 +1906,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ),
       }));
       pushToast('exito', rec.activo ? 'Recurso desactivado.' : 'Recurso activado.');
+      void apiClient.updateRecurso(recursoId, { activo: !rec.activo });
       return { ok: true };
     },
     [currentUser, state.recursos, pushToast]

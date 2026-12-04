@@ -21,6 +21,7 @@ import {
   isHoneypotTriggered,
   sanitizePlainText,
 } from '../src/services/inputSanitizer';
+import { createStorePersistence } from '../src/server/storePersistence';
 
 function hexToRelativeLuminance(hex: string): number {
   const clean = hex.replace('#', '');
@@ -232,6 +233,8 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     assert.match(renderYaml, /healthCheckPath:\s*\/api\/health/);
     assert.match(renderYaml, /npm run build:render/);
     assert.match(renderYaml, /npm run start:render/);
+    assert.match(renderYaml, /databases:/);
+    assert.match(renderYaml, /DATABASE_URL/);
     assert.equal(nodeVersion, '22.14.0');
     assert.match(npmrc, /legacy-peer-deps=true/);
     assert.ok(pkg.engines?.node?.includes('22'));
@@ -315,6 +318,65 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     assert.match(webConfigSrc, /Content-Security-Policy/);
     assert.match(webConfigSrc, /X-Frame-Options/);
     assert.match(webConfigSrc, /Strict-Transport-Security/);
+  });
+
+  it('persiste empleados/técnicos en storePersistence y sincroniza el frontend vía GET /api/bootstrap', async () => {
+    const tmpFile = path.join(process.cwd(), '.tmp-persistence-test.json');
+    try {
+      const store1 = createInitialBackendStore();
+      const persistence1 = createStorePersistence({ databaseUrl: '', filePath: tmpFile });
+      assert.equal(persistence1.mode, 'file');
+      await persistence1.hydrate(store1);
+
+      const app1 = createApiApp(store1, { persistence: persistence1 });
+      const srv1 = http.createServer(app1);
+      await new Promise<void>((resolve) => srv1.listen(0, '127.0.0.1', () => resolve()));
+      const addr1 = srv1.address();
+      const url1 = typeof addr1 === 'object' && addr1 ? `http://127.0.0.1:${addr1.port}` : '';
+
+      const adminClient = new MaintenanceApiClient(url1);
+      const loginAdmin = await adminClient.login('admin@empresa.com', 'admin12345');
+      assert.equal(loginAdmin.ok, true);
+
+      const createdTech = await adminClient.createEmpleado({
+        documento: 'CC-99887766',
+        nombres: 'Sofía',
+        apellidos: 'Persistente',
+        correo: 'sofia.persistente@empresa.com',
+        cargo: 'Técnica Eléctrica',
+        esTecnico: true,
+      });
+      assert.equal(createdTech.ok, true);
+
+      await persistence1.close();
+      await new Promise<void>((resolve) => srv1.close(() => resolve()));
+
+      // Simular reinicio completo del servidor hidratando desde la persistencia
+      const store2 = createInitialBackendStore();
+      const persistence2 = createStorePersistence({ databaseUrl: '', filePath: tmpFile });
+      await persistence2.hydrate(store2);
+
+      const app2 = createApiApp(store2, { persistence: persistence2 });
+      const srv2 = http.createServer(app2);
+      await new Promise<void>((resolve) => srv2.listen(0, '127.0.0.1', () => resolve()));
+      const addr2 = srv2.address();
+      const url2 = typeof addr2 === 'object' && addr2 ? `http://127.0.0.1:${addr2.port}` : '';
+
+      const adminClient2 = new MaintenanceApiClient(url2);
+      const loginAdmin2 = await adminClient2.login('admin@empresa.com', 'admin12345');
+      assert.equal(loginAdmin2.ok, true);
+
+      const boot = await adminClient2.getBootstrap();
+      assert.equal(boot.ok, true);
+      assert.ok(
+        boot.data?.empleados.some((e) => e.correo === 'sofia.persistente@empresa.com' && e.esTecnico)
+      );
+
+      await persistence2.close();
+      await new Promise<void>((resolve) => srv2.close(() => resolve()));
+    } finally {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    }
   });
 });
 
