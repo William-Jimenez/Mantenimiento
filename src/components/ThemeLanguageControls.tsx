@@ -1,6 +1,7 @@
 import React from 'react';
 import { Globe, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SettingsButton } from './SettingsModal';
 
 export function ThemeLanguageControls({ className = '' }: { className?: string }) {
   const { theme, toggleTheme, language, toggleLanguage } = useApp();
@@ -66,6 +67,9 @@ export function ThemeLanguageControls({ className = '' }: { className?: string }
           </span>
         </span>
       </button>
+
+      {/* Settings Button (Gear Icon -> Unified Preferences Modal) */}
+      <SettingsButton />
     </div>
   );
 }

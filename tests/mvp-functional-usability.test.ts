@@ -439,4 +439,31 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(legalSrc, /Actualización y rectificación/);
     assert.match(legalSrc, /Eliminación/);
   });
+
+  it('integra botón de Ajustes en barra de navegación y modal con tema, idioma, cookies y tamaño de letra', () => {
+    const root = process.cwd();
+    const appSrc = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf-8');
+    const controlsSrc = fs.readFileSync(
+      path.join(root, 'src/components/ThemeLanguageControls.tsx'),
+      'utf-8'
+    );
+    const settingsSrc = fs.readFileSync(
+      path.join(root, 'src/components/SettingsModal.tsx'),
+      'utf-8'
+    );
+    const contextSrc = fs.readFileSync(path.join(root, 'src/context/AppContext.tsx'), 'utf-8');
+
+    assert.match(controlsSrc, /<SettingsButton\s*\/>/);
+    assert.match(appSrc, /<SettingsModal\s*\/>/);
+    assert.match(settingsSrc, /data-testid="settings-open-btn"/);
+    assert.match(settingsSrc, /data-testid="settings-theme-switch"/);
+    assert.match(settingsSrc, /data-testid="settings-lang-es"/);
+    assert.match(settingsSrc, /data-testid="settings-lang-en"/);
+    assert.match(settingsSrc, /data-testid="settings-font-decrease"/);
+    assert.match(settingsSrc, /data-testid="settings-font-increase"/);
+    assert.match(settingsSrc, /data-testid="settings-save-cookies-btn"/);
+    assert.match(settingsSrc, /<ModalDialog/);
+    assert.match(contextSrc, /prefers-color-scheme: light/);
+    assert.match(contextSrc, /plataforma_mantenimiento_font_size/);
+  });
 });

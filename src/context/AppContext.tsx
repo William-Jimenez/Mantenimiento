@@ -152,7 +152,7 @@ interface AppContextValue {
   pushToast: (tipo: ToastMessage['tipo'], texto: string) => void;
   dismissToast: (id: string) => void;
 
-  // Theme & Language (Dark/Light, ES/EN)
+  // Theme, Language & Accessibility Font Size
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -160,6 +160,11 @@ interface AppContextValue {
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
   t: (text: string) => string;
+  fontSize: number;
+  setFontSize: (size: number) => void;
+  increaseFontSize: () => void;
+  decreaseFontSize: () => void;
+  resetFontSize: () => void;
 
   // Data collections
   empleados: Empleado[];
@@ -333,10 +338,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') return saved;
+      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+        return 'light';
+      }
     } catch {
       // ignore
     }
     return 'dark';
+  });
+
+  const [fontSize, setFontSizeState] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('plataforma_mantenimiento_font_size'));
+      if ([14, 16, 18, 20].includes(saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 16;
   });
 
   const [language, setLanguageState] = useState<Language>(() => {
@@ -392,6 +410,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useCallback((text: string) => translateText(text, language), [language]);
+
+  const setFontSize = useCallback((nextSize: number) => {
+    const clamped = Math.min(20, Math.max(14, nextSize));
+    setFontSizeState(clamped);
+    try {
+      localStorage.setItem('plataforma_mantenimiento_font_size', String(clamped));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const increaseFontSize = useCallback(() => {
+    setFontSizeState((prev) => {
+      const next = Math.min(20, prev + 2);
+      try {
+        localStorage.setItem('plataforma_mantenimiento_font_size', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const decreaseFontSize = useCallback(() => {
+    setFontSizeState((prev) => {
+      const next = Math.max(14, prev - 2);
+      try {
+        localStorage.setItem('plataforma_mantenimiento_font_size', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const resetFontSize = useCallback(() => {
+    setFontSize(16);
+  }, [setFontSize]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.style.fontSize = `${fontSize}px`;
+  }, [fontSize]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -2588,6 +2649,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setLanguage,
     toggleLanguage,
     t,
+    fontSize,
+    setFontSize,
+    increaseFontSize,
+    decreaseFontSize,
+    resetFontSize,
     empleados: empleadosVisibles,
     usuarios: usuariosVisibles,
     tiposRecurso: state.tiposRecurso,

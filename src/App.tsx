@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { AppLayout, ToastFeedbackBanner } from './components/Layout';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalDocumentsModal } from './components/LegalDocumentsModal';
+import { SettingsModal } from './components/SettingsModal';
 import { LoginScreen } from './screens/LoginScreen';
 import { ChangePasswordScreen } from './screens/ChangePasswordScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
@@ -123,6 +124,7 @@ export default function App() {
       <RouterView />
       <CookieConsentBanner />
       <LegalDocumentsModal />
+      <SettingsModal />
     </AppProvider>
   );
 }
