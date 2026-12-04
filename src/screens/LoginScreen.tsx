@@ -367,48 +367,74 @@ export function LoginScreen() {
 
         {/* Centered Editorial Stack over Blurred Outer Space Background */}
         <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
-          <div className="max-w-[700px] mx-auto space-y-6">
-            <p className={`nav-label ${isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'}`}>
-              Plataforma corporativa · Gestión de mantenimiento
-            </p>
-            <h1
-              className={`text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] ${
-                isLightTheme ? 'text-[#171721]' : 'text-[#ededf3]'
-              }`}
-            >
-              Cada falla reportada, en un solo lugar.
-            </h1>
-            <p
-              className={`text-[17px] sm:text-[18px] leading-[1.5] font-[400] max-w-[540px] mx-auto ${
-                isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'
-              }`}
-            >
-              Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
-            </p>
-
-            {/* Primary Action */}
-            <div className="pt-3 flex flex-wrap items-center justify-center gap-3.5">
-              <OutlineButton
-                type="button"
-                onClick={() => scrollToSection('servicio-narrativa')}
-                className={
-                  isLightTheme
-                    ? '!px-6 !py-3 !text-[16px] !text-[#171721] !border-[#171721]/35 hover:!bg-[#171721]/5'
-                    : '!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10'
-                }
+          <div className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8">
+            {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 sm:-inset-8 rounded-[48px] backdrop-blur-[14px]"
+              style={{
+                background: isLightTheme
+                  ? 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.22) 58%, rgba(255, 255, 255, 0) 100%)'
+                  : 'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.52) 0%, rgba(23, 23, 33, 0.20) 58%, rgba(23, 23, 33, 0) 100%)',
+                maskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
+              }}
+            />
+            <div className="relative z-10 space-y-6">
+              <p className={`nav-label ${isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'}`}>
+                Plataforma corporativa · Gestión de mantenimiento
+              </p>
+              <h1
+                className={`text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] ${
+                  isLightTheme ? 'text-[#171721]' : 'text-[#ededf3]'
+                }`}
               >
-                <span>Conocer el servicio</span>
-                <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </OutlineButton>
+                Cada falla reportada, en un solo lugar.
+              </h1>
+              <p
+                className={`text-[17px] sm:text-[18px] leading-[1.5] font-[400] max-w-[540px] mx-auto ${
+                  isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'
+                }`}
+              >
+                Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
+              </p>
+
+              {/* Primary Action */}
+              <div className="pt-3 flex flex-wrap items-center justify-center gap-3.5">
+                <OutlineButton
+                  type="button"
+                  onClick={() => scrollToSection('servicio-narrativa')}
+                  className={
+                    isLightTheme
+                      ? '!px-6 !py-3 !text-[16px] !text-[#171721] !border-[#171721]/35 hover:!bg-[#171721]/5'
+                      : '!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10'
+                  }
+                >
+                  <span>Conocer el servicio</span>
+                  <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </OutlineButton>
+              </div>
             </div>
           </div>
 
           {/* Quiet Operational Strip at Hero Base */}
-          <div
-            className={`mt-16 sm:mt-20 pt-7 border-t w-full max-w-[760px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 text-center ${
-              isLightTheme ? 'border-[#171721]/12' : 'border-white/12'
-            }`}
-          >
+          <div className="relative mt-14 sm:mt-18 w-full max-w-[780px] mx-auto px-4 py-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 sm:-inset-4 rounded-[36px] backdrop-blur-[12px]"
+              style={{
+                background: isLightTheme
+                  ? 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.18) 60%, rgba(255, 255, 255, 0) 100%)'
+                  : 'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.48) 0%, rgba(23, 23, 33, 0.16) 60%, rgba(23, 23, 33, 0) 100%)',
+                maskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
+              }}
+            />
+            <div
+              className={`relative z-10 pt-7 border-t w-full grid grid-cols-1 sm:grid-cols-3 gap-6 text-center ${
+                isLightTheme ? 'border-[#171721]/12' : 'border-white/12'
+              }`}
+            >
             <div>
               <p
                 className={`text-[21px] font-[480] tracking-[0.01em] tabular-nums ${
@@ -457,6 +483,7 @@ export function LoginScreen() {
                 Historial de estados y auditoría por solicitud
               </p>
             </div>
+          </div>
           </div>
         </div>
       </section>
