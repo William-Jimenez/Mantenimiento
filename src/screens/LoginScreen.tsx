@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -499,7 +500,7 @@ export function LoginScreen() {
         maxWidth={authMode === 'login' ? 'max-w-[440px]' : 'max-w-[520px]'}
       >
         <div className="space-y-5">
-          {/* Pill Mode Switcher */}
+          {/* Pill Mode Switcher with Smooth Gliding Indicator */}
           <div
             role="tablist"
             aria-label="Opciones de acceso"
@@ -510,13 +511,21 @@ export function LoginScreen() {
               role="tab"
               aria-selected={authMode === 'login'}
               onClick={() => switchMode('login')}
-              className={`px-4 py-2 min-h-[38px] rounded-[40px] text-[13px] tracking-[0.005em] transition-[background-color,color] duration-150 cursor-pointer ${
+              className={`relative px-4 py-2 min-h-[38px] rounded-[40px] text-[13px] tracking-[0.005em] transition-colors duration-150 cursor-pointer ${
                 authMode === 'login'
-                  ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-[480]'
+                  ? 'text-[var(--text-primary)] font-[480]'
                   : 'text-[var(--text-muted)] font-[400] hover:text-[var(--text-primary)]'
               }`}
             >
-              Iniciar sesión
+              {authMode === 'login' && (
+                <motion.span
+                  layoutId="auth-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-[40px] bg-[var(--bg-subtle)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">Iniciar sesión</span>
             </button>
             <button
               type="button"
@@ -524,13 +533,21 @@ export function LoginScreen() {
               aria-selected={authMode === 'register'}
               onClick={() => switchMode('register')}
               data-testid="tab-crear-cuenta"
-              className={`px-4 py-2 min-h-[38px] rounded-[40px] text-[13px] tracking-[0.005em] transition-[background-color,color] duration-150 cursor-pointer ${
+              className={`relative px-4 py-2 min-h-[38px] rounded-[40px] text-[13px] tracking-[0.005em] transition-colors duration-150 cursor-pointer ${
                 authMode === 'register'
-                  ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-[480]'
+                  ? 'text-[var(--text-primary)] font-[480]'
                   : 'text-[var(--text-muted)] font-[400] hover:text-[var(--text-primary)]'
               }`}
             >
-              Crear cuenta
+              {authMode === 'register' && (
+                <motion.span
+                  layoutId="auth-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-[40px] bg-[var(--bg-subtle)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">Crear cuenta</span>
             </button>
           </div>
 
@@ -538,8 +555,16 @@ export function LoginScreen() {
             <AlertBanner variant="warning">{loginNotice}</AlertBanner>
           )}
 
-          {authMode === 'login' ? (
-            <>
+          <AnimatePresence mode="wait" initial={false}>
+            {authMode === 'login' ? (
+              <motion.div
+                key="auth-login"
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 16 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-5"
+              >
               {errorMsg && <AlertBanner variant="error">{errorMsg}</AlertBanner>}
 
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -619,27 +644,21 @@ export function LoginScreen() {
                   <FieldError message={null} />
                 </div>
 
-                <div className="pt-1 flex items-center gap-3">
+                <div className="pt-1 flex justify-center">
                   <PrimaryButton
                     type="submit"
                     loading={submitting}
-                    className="flex-1"
+                    className="w-full"
                   >
                     {submitting ? 'Ingresando…' : 'Ingresar'}
                   </PrimaryButton>
-                  <OutlineButton
-                    type="button"
-                    onClick={() => switchMode('register')}
-                  >
-                    Registrarse
-                  </OutlineButton>
                 </div>
               </form>
 
-              {/* SU-08: Recuperación de contraseña */}
+              {/* SU-08: Recuperación de contraseña directa y centrada */}
               <div
                 data-testid="modulo-olvido-contrasena"
-                className="pt-4 border-t border-[var(--border-subtle)] space-y-1"
+                className="pt-4 border-t border-[var(--border-subtle)] flex justify-center text-center"
               >
                 <a
                   href="/recuperar-contrasena"
@@ -653,17 +672,11 @@ export function LoginScreen() {
                       : '/recuperar-contrasena';
                     navigate(targetUrl);
                   }}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-[480] text-[var(--text-primary)] hover:opacity-80 transition-opacity cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 text-[13px] font-[480] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 transition-colors cursor-pointer"
                 >
-                  <span>Ir a cambio y recuperación de contraseña</span>
+                  <span>¿Olvidó su contraseña?</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                 </a>
-                <p className="text-[12px] leading-[1.45] text-[var(--text-muted)]">
-                  <span className="text-[var(--text-secondary)]">
-                    ¿Olvidó su contraseña?
-                  </span>{' '}
-                  Comuníquese con el Administrador.
-                </p>
               </div>
 
               {/* Collapsible Demo Accounts inside Modal */}
@@ -713,10 +726,17 @@ export function LoginScreen() {
                   </div>
                 </div>
               </details>
-            </>
-          ) : (
-            <>
-              {regFormError && <AlertBanner variant="error">{regFormError}</AlertBanner>}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="auth-register"
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-4"
+              >
+                {regFormError && <AlertBanner variant="error">{regFormError}</AlertBanner>}
 
               <form onSubmit={handleRegisterSubmit} className="space-y-4" noValidate>
                 <div
@@ -1000,21 +1020,22 @@ export function LoginScreen() {
                   )}
                 </div>
 
-                <div className="pt-2 flex flex-wrap items-center gap-3.5">
-                  <PrimaryButton type="submit" loading={regSubmitting}>
+                <div className="pt-2 flex flex-col items-center text-center gap-3">
+                  <PrimaryButton type="submit" loading={regSubmitting} className="w-full">
                     {regSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
                   </PrimaryButton>
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className="text-[13px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer min-h-[40px]"
+                    className="text-[13px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 cursor-pointer min-h-[36px]"
                   >
                     ¿Ya tiene cuenta? Iniciar sesión
                   </button>
                 </div>
               </form>
-            </>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </ModalDialog>
     </div>
