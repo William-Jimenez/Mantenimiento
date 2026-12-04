@@ -335,7 +335,7 @@ export function LoginScreen() {
             src={isLightTheme ? '/assets/hero-space-white.jpg' : '/assets/hero-space-blackhole.jpg'}
             alt=""
             className={`w-full h-full object-cover object-center scale-105 ${
-              isLightTheme ? 'blur-[6px] opacity-95' : 'blur-[8px]'
+              isLightTheme ? 'blur-[2.5px] opacity-100' : 'blur-[8px]'
             }`}
           />
           {/* Balanced radial contrast scrim + seamless fade into page canvas */}
@@ -343,7 +343,7 @@ export function LoginScreen() {
             className="absolute inset-0"
             style={{
               background: isLightTheme
-                ? 'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.34) 0%, rgba(248, 249, 252, 0.72) 100%)'
+                ? 'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16) 0%, rgba(248, 249, 252, 0.34) 100%)'
                 : 'radial-gradient(circle at 50% 45%, rgba(23, 23, 33, 0.46) 0%, rgba(23, 23, 33, 0.78) 100%)',
             }}
           />
