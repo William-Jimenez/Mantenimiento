@@ -95,6 +95,17 @@ export const UI_DICTIONARY_ES_TO_EN: Record<string, string> = {
   'Plataforma Corporativa de Solicitudes de Mantenimiento': 'Corporate Maintenance Request Platform',
   'Control de acceso RBAC · Historial versionado · Auditoría operativa':
     'RBAC access control · Versioned history · Operational audit',
+
+  // Consentimiento de Cookies (RGPD / Ley 1581)
+  'Privacidad y consentimiento de cookies': 'Privacy & cookie consent',
+  'Aceptar todas': 'Accept all',
+  'Rechazar no esenciales': 'Reject non-essential',
+  'Configurar preferencias': 'Configure preferences',
+  'Configurar preferencias de cookies': 'Configure cookie preferences',
+  'Cambiar o revocar cookies': 'Change or revoke cookies',
+  'Cookies técnicas y esenciales': 'Technical & essential cookies',
+  'Siempre activas': 'Always active',
+  'Guardar preferencias': 'Save preferences',
   'Complete sus datos para habilitar su acceso como cliente y gestionar solicitudes de mantenimiento en tiempo real.':
     'Complete your details to enable client access and manage maintenance requests in real time.',
   'Iniciar sesión': 'Sign in',

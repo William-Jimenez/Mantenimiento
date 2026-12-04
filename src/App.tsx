@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AppLayout, ToastFeedbackBanner } from './components/Layout';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LoginScreen } from './screens/LoginScreen';
 import { ChangePasswordScreen } from './screens/ChangePasswordScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
@@ -119,6 +120,7 @@ export default function App() {
   return (
     <AppProvider>
       <RouterView />
+      <CookieConsentBanner />
     </AppProvider>
   );
 }

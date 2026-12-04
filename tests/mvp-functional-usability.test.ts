@@ -5,6 +5,11 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApiApp, createInitialBackendStore } from '../src/server/apiApp';
 import { MaintenanceApiClient } from '../src/services/apiClient';
+import {
+  buildCookiePreferences,
+  isCategoryConsented,
+  parseStoredCookiePreferences,
+} from '../src/services/cookieConsent';
 import { translateText } from '../src/i18n/translations';
 
 function hexToRelativeLuminance(hex: string): number {
@@ -295,5 +300,44 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(layoutSrc, /className="skip-link"/);
     assert.match(layoutSrc, /id="main-content"/);
     assert.match(layoutSrc, /data-testid="btn-cerrar-sesion"/);
+  });
+
+  it('cumple RGPD / Ley 1581: bloqueo previo de terceros, 3 botones obligatorios y revocación en pie de página', () => {
+    const root = process.cwd();
+    const bannerSrc = fs.readFileSync(
+      path.join(root, 'src/components/CookieConsentBanner.tsx'),
+      'utf-8'
+    );
+    const appSrc = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf-8');
+    const layoutSrc = fs.readFileSync(path.join(root, 'src/components/Layout.tsx'), 'utf-8');
+    const narrativeSrc = fs.readFileSync(
+      path.join(root, 'src/components/ServiceScrollNarrative.tsx'),
+      'utf-8'
+    );
+
+    // Bloqueo previo estricto cuando no existe consentimiento guardado
+    assert.equal(isCategoryConsented('necessary', null), true);
+    assert.equal(isCategoryConsented('analytics', null), false);
+    assert.equal(isCategoryConsented('functional', null), false);
+    assert.equal(isCategoryConsented('marketing', null), false);
+
+    // Rechazar no esenciales mantiene bloqueadas analítica, mapas y marketing
+    const rejected = buildCookiePreferences({ analytics: false, functional: false, marketing: false });
+    assert.equal(isCategoryConsented('analytics', rejected), false);
+    assert.equal(isCategoryConsented('marketing', rejected), false);
+
+    // Serialización y lectura segura de preferencias guardadas
+    const parsed = parseStoredCookiePreferences(JSON.stringify(rejected));
+    assert.ok(parsed);
+    assert.equal(parsed!.necessary, true);
+    assert.equal(parsed!.analytics, false);
+
+    // Tres botones obligatorios + montaje global + enlace de revocación en pies de página
+    assert.match(bannerSrc, /Aceptar todas/);
+    assert.match(bannerSrc, /Rechazar no esenciales/);
+    assert.match(bannerSrc, /Configurar preferencias/);
+    assert.match(appSrc, /<CookieConsentBanner\s*\/>/);
+    assert.match(layoutSrc, /<CookiePreferencesLink\s*\/>/);
+    assert.match(narrativeSrc, /<CookiePreferencesLink\s*\/>/);
   });
 });

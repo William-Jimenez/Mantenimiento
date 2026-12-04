@@ -3,6 +3,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, LogOut, Menu, X } from 'lucid
 import { useApp } from '../context/AppContext';
 import { LogoLockup } from './ConstellationCanvas';
 import { GhostButton, ModalDialog, OutlineButton, PrimaryButton } from './CommonUI';
+import { CookiePreferencesLink } from './CookieConsentBanner';
 import { ThemeLanguageControls } from './ThemeLanguageControls';
 import {
   calcularDistribucionHeader,
@@ -346,14 +347,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Quiet Mercury Disclaimer Footer */}
       {currentUser && !currentUser.debeCambiarPassword && (
         <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-6">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
             <span className="text-[var(--text-secondary)]">
               Plataforma de Solicitudes de Mantenimiento
             </span>
-            <span className="tabular-nums">
-              Perfil activo:{' '}
-              <span className="text-[var(--text-primary)]">{ETIQUETA_PERFIL[currentUser.perfil]}</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <CookiePreferencesLink />
+              <span className="tabular-nums">
+                Perfil activo:{' '}
+                <span className="text-[var(--text-primary)]">{ETIQUETA_PERFIL[currentUser.perfil]}</span>
+              </span>
+            </div>
           </div>
         </footer>
       )}

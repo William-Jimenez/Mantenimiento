@@ -22,6 +22,7 @@ import {
 } from '../components/CommonUI';
 import { LogoLockup } from '../components/ConstellationCanvas';
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
+import { CookiePreferencesLink } from '../components/CookieConsentBanner';
 
 type RecoveryStep = 'email' | 'code' | 'password' | 'success';
 
@@ -676,8 +677,11 @@ export function ChangePasswordScreen() {
 
       {/* Quiet Footer Note */}
       <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1200px] w-full mx-auto text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
-          Política de seguridad: verificación en 2 pasos por correo electrónico (OTP 6 dígitos) y contraseña de mínimo 10 caracteres con letras y números.
+        <div className="max-w-[1200px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
+          <span>
+            Política de seguridad: verificación en 2 pasos por correo electrónico (OTP 6 dígitos) y contraseña de mínimo 10 caracteres con letras y números.
+          </span>
+          <CookiePreferencesLink className="shrink-0" />
         </div>
       </footer>
     </div>
