@@ -36,7 +36,7 @@ export function LogoLockup({ onClick }: { onClick?: () => void }) {
         </svg>
       </span>
       <span className="font-display text-[16px] font-[480] tracking-[0.015em] text-[var(--text-primary)] group-hover:opacity-80 transition-opacity duration-150 whitespace-nowrap">
-        Mantenimiento
+        OrbitaOps
       </span>
     </button>
   );

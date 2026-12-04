@@ -260,7 +260,7 @@ export function SettingsModal() {
     try {
       const payload = {
         exportedAt: new Date().toISOString(),
-        application: 'Plataforma de Solicitudes de Mantenimiento',
+        application: 'OrbitaOps · Plataforma de Solicitudes de Mantenimiento',
         uiPreferences,
         theme,
         language,
@@ -365,8 +365,8 @@ export function SettingsModal() {
               </h2>
               <p className="text-[12px] text-[var(--text-muted)] truncate">
                 {isEs
-                  ? 'Plataforma de Solicitudes de Mantenimiento · Preferencias y control'
-                  : 'Maintenance Request Platform · Preferences & control'}
+                  ? 'OrbitaOps · Preferencias y control'
+                  : 'OrbitaOps · Preferences & control'}
               </p>
             </div>
           </div>
@@ -1287,8 +1287,8 @@ export function SettingsModal() {
                   </h3>
                   <p className="text-[12.5px] text-[var(--text-secondary)]">
                     {isEs
-                      ? 'Plataforma Corporativa de Solicitudes de Mantenimiento.'
-                      : 'Corporate Maintenance Request Platform.'}
+                      ? 'OrbitaOps · Plataforma Corporativa de Solicitudes de Mantenimiento.'
+                      : 'OrbitaOps · Corporate Maintenance Request Platform.'}
                   </p>
                 </div>
 
@@ -1296,7 +1296,7 @@ export function SettingsModal() {
                   <div className="flex justify-between gap-4">
                     <span className="text-[var(--text-muted)]">{isEs ? 'Aplicación' : 'Application'}</span>
                     <span className="text-[var(--text-primary)] font-[480]">
-                      Plataforma de Solicitudes de Mantenimiento
+                      OrbitaOps · Plataforma de Solicitudes de Mantenimiento
                     </span>
                   </div>
                   <div className="flex justify-between gap-4">

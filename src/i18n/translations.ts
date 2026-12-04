@@ -9,7 +9,10 @@ export const LANG_STORAGE_KEY = 'plataforma_mantenimiento_lang';
  */
 export const UI_DICTIONARY_ES_TO_EN: Record<string, string> = {
   // Marca y encabezado global
+  'OrbitaOps': 'OrbitaOps',
   'Mantenimiento': 'Maintenance',
+  'OrbitaOps · Plataforma de Solicitudes de Mantenimiento': 'OrbitaOps · Maintenance Request Platform',
+  'OrbitaOps · Plataforma Corporativa de Solicitudes de Mantenimiento': 'OrbitaOps · Corporate Maintenance Request Platform',
   'Plataforma de Solicitudes de Mantenimiento': 'Maintenance Request Platform',
   'Inicio': 'Home',
   'Solicitudes': 'Requests',

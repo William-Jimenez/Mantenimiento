@@ -129,7 +129,7 @@ export function LegalDocumentsModal() {
                 identificado con NIT/C.C. <strong className="text-[var(--text-primary)]">[NÚMERO DE IDENTIFICACIÓN]</strong>,
                 domiciliado en <strong className="text-[var(--text-primary)]">[DIRECCIÓN FÍSICA, CIUDAD, COLOMBIA]</strong> y
                 correo <strong className="text-[var(--text-primary)]">[CORREO DE PRIVACIDAD]</strong>, protegemos los datos
-                personales tratados en la <strong className="text-[var(--text-primary)]">Plataforma de Solicitudes de Mantenimiento</strong>{' '}
+                personales tratados en <strong className="text-[var(--text-primary)]">OrbitaOps (Plataforma de Solicitudes de Mantenimiento)</strong>{' '}
                 conforme a la <strong className="text-[var(--text-primary)]">Ley Estatutaria 1581 de 2012</strong>, el{' '}
                 <strong className="text-[var(--text-primary)]">Decreto 1377 de 2013</strong> (Decreto 1074 de 2015) y los
                 principios del RGPD.
@@ -215,7 +215,7 @@ export function LegalDocumentsModal() {
                 Última actualización: 04 de diciembre de 2026
               </p>
               <p>
-                La <strong className="text-[var(--text-primary)]">Plataforma de Solicitudes de Mantenimiento</strong>{' '}
+                <strong className="text-[var(--text-primary)]">OrbitaOps (Plataforma de Solicitudes de Mantenimiento)</strong>{' '}
                 utiliza cookies técnicas y almacenamiento local (<code className="text-[12px]">localStorage</code>)
                 estrictamente necesarios para el inicio de sesión, seguridad y conservación de preferencias de idioma y
                 tema.

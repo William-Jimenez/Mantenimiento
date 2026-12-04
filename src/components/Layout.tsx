@@ -350,7 +350,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <footer className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-6">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
             <span className="text-[var(--text-secondary)]">
-              Plataforma de Solicitudes de Mantenimiento
+              OrbitaOps · Plataforma de Solicitudes de Mantenimiento
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <LegalFooterLinks />

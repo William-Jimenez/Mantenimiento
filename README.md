@@ -1,4 +1,4 @@
-# Plataforma de Solicitudes de Mantenimiento
+# OrbitaOps — Plataforma de Solicitudes de Mantenimiento
 
 Aplicación web para registrar, asignar, dar seguimiento y analizar solicitudes de mantenimiento de equipos, instalaciones, maquinaria y herramientas con control de acceso basado en roles (`ADMINISTRADOR`, `EMPLEADO` y `CLIENTE`).
 

@@ -491,8 +491,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = language;
     document.title =
       language === 'en'
-        ? 'Maintenance Request Platform'
-        : 'Plataforma de Solicitudes de Mantenimiento';
+        ? 'OrbitaOps · Maintenance Request Platform'
+        : 'OrbitaOps · Plataforma de Solicitudes de Mantenimiento';
     applyLanguageToDOM(document.body, language);
 
     let applying = false;
