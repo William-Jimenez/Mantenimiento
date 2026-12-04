@@ -323,6 +323,172 @@ function createScrewdriverGroup(
 }
 
 /**
+ * 7. Martillo Técnico — Machinist Ball-Peen Hammer
+ */
+function createHammerGroup(
+  bodyMat: THREE.Material,
+  darkMat: THREE.Material,
+  cobaltMat: THREE.Material,
+  edgeMat: THREE.LineBasicMaterial,
+  disposables: Array<{ dispose: () => void }>
+): THREE.Group {
+  const group = new THREE.Group();
+
+  // Handle
+  const handleGeo = new THREE.CylinderGeometry(0.055, 0.072, 1.18, 12);
+  disposables.push(handleGeo);
+  const handle = new THREE.Mesh(handleGeo, darkMat);
+  handle.position.y = -0.18;
+  group.add(handle);
+
+  // Cobalt grip collar
+  const collarGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.08, 16);
+  disposables.push(collarGeo);
+  const collar = new THREE.Mesh(collarGeo, cobaltMat);
+  collar.position.y = -0.58;
+  group.add(collar);
+
+  // Machined hammer head
+  const headGeo = new THREE.BoxGeometry(0.72, 0.22, 0.22);
+  disposables.push(headGeo);
+  const head = new THREE.Mesh(headGeo, bodyMat);
+  head.position.y = 0.44;
+  group.add(head);
+
+  const headEdges = new THREE.EdgesGeometry(headGeo);
+  disposables.push(headEdges);
+  const headLines = new THREE.LineSegments(headEdges, edgeMat);
+  headLines.position.y = 0.44;
+  group.add(headLines);
+
+  // Striking face cap
+  const capGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16);
+  capGeo.rotateZ(Math.PI / 2);
+  disposables.push(capGeo);
+  const cap = new THREE.Mesh(capGeo, bodyMat);
+  cap.position.set(0.39, 0.44, 0);
+  group.add(cap);
+
+  return group;
+}
+
+/**
+ * 8. Llave Allen — L-Shaped Hex Key
+ */
+function createHexKeyGroup(
+  bodyMat: THREE.Material,
+  edgeMat: THREE.LineBasicMaterial,
+  disposables: Array<{ dispose: () => void }>
+): THREE.Group {
+  const group = new THREE.Group();
+
+  const longGeo = new THREE.CylinderGeometry(0.055, 0.055, 1.08, 6);
+  disposables.push(longGeo);
+  const longArm = new THREE.Mesh(longGeo, bodyMat);
+  longArm.position.set(-0.14, 0, 0);
+  group.add(longArm);
+
+  const longEdges = new THREE.EdgesGeometry(longGeo, 20);
+  disposables.push(longEdges);
+  const longLines = new THREE.LineSegments(longEdges, edgeMat);
+  longLines.position.set(-0.14, 0, 0);
+  group.add(longLines);
+
+  const shortGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.44, 6);
+  shortGeo.rotateZ(Math.PI / 2);
+  disposables.push(shortGeo);
+  const shortArm = new THREE.Mesh(shortGeo, bodyMat);
+  shortArm.position.set(0.06, 0.50, 0);
+  group.add(shortArm);
+
+  return group;
+}
+
+/**
+ * 9. Alicate Técnico — Mechanical Pliers
+ */
+function createPliersGroup(
+  bodyMat: THREE.Material,
+  darkMat: THREE.Material,
+  cobaltMat: THREE.Material,
+  edgeMat: THREE.LineBasicMaterial,
+  disposables: Array<{ dispose: () => void }>
+): THREE.Group {
+  const group = new THREE.Group();
+
+  // Pivot joint
+  const pivotGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.1, 16);
+  pivotGeo.rotateX(Math.PI / 2);
+  disposables.push(pivotGeo);
+  const pivot = new THREE.Mesh(pivotGeo, cobaltMat);
+  pivot.position.y = 0.14;
+  group.add(pivot);
+
+  // Two angled handles & jaws
+  const handleGeo = new THREE.BoxGeometry(0.09, 0.72, 0.08);
+  const jawGeo = new THREE.BoxGeometry(0.08, 0.42, 0.07);
+  disposables.push(handleGeo, jawGeo);
+
+  for (const dir of [-1, 1]) {
+    const h = new THREE.Mesh(handleGeo, darkMat);
+    h.position.set(dir * 0.16, -0.26, 0);
+    h.rotation.z = dir * 0.24;
+    group.add(h);
+
+    const hLines = new THREE.LineSegments(new THREE.EdgesGeometry(handleGeo), edgeMat);
+    hLines.position.copy(h.position);
+    hLines.rotation.copy(h.rotation);
+    disposables.push(hLines.geometry);
+    group.add(hLines);
+
+    const j = new THREE.Mesh(jawGeo, bodyMat);
+    j.position.set(dir * 0.07, 0.36, 0);
+    j.rotation.z = -dir * 0.14;
+    group.add(j);
+  }
+
+  return group;
+}
+
+/**
+ * 10. Multímetro / Sensor de Diagnóstico — Handheld Diagnostic Tester
+ */
+function createMultimeterGroup(
+  bodyMat: THREE.Material,
+  darkMat: THREE.Material,
+  cobaltMat: THREE.Material,
+  edgeMat: THREE.LineBasicMaterial,
+  disposables: Array<{ dispose: () => void }>
+): THREE.Group {
+  const group = new THREE.Group();
+
+  const bodyGeo = new THREE.BoxGeometry(0.56, 0.92, 0.18);
+  disposables.push(bodyGeo);
+  group.add(new THREE.Mesh(bodyGeo, darkMat));
+
+  const bodyEdges = new THREE.EdgesGeometry(bodyGeo);
+  disposables.push(bodyEdges);
+  group.add(new THREE.LineSegments(bodyEdges, edgeMat));
+
+  // Diagnostic Cobalt Screen
+  const screenGeo = new THREE.BoxGeometry(0.42, 0.26, 0.03);
+  disposables.push(screenGeo);
+  const screen = new THREE.Mesh(screenGeo, cobaltMat);
+  screen.position.set(0, 0.22, 0.09);
+  group.add(screen);
+
+  // Rotary selector dial
+  const dialGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.05, 18);
+  dialGeo.rotateX(Math.PI / 2);
+  disposables.push(dialGeo);
+  const dial = new THREE.Mesh(dialGeo, bodyMat);
+  dial.position.set(0, -0.14, 0.09);
+  group.add(dial);
+
+  return group;
+}
+
+/**
  * Lightweight 2D Canvas orbital fallback if WebGL is unavailable
  */
 function render2DFallback(
@@ -343,6 +509,15 @@ function render2DFallback(
   const rx = canvas.width * 0.38;
   const ry = canvas.height * 0.24;
 
+  // Crisp background stars for 2D fallback
+  ctx.fillStyle = '#ededf3';
+  for (let s = 0; s < 140; s++) {
+    const sx = ((Math.sin(s * 91.7) * 43758.5) % 1 + 1) % 1;
+    const sy = ((Math.sin(s * 47.3 + 2.1) * 29431.7) % 1 + 1) % 1;
+    ctx.globalAlpha = 0.25 + (s % 5) * 0.14;
+    ctx.fillRect(sx * canvas.width, sy * canvas.height, 1.5 * dpr, 1.5 * dpr);
+  }
+
   // Faint orbital ellipses
   ctx.strokeStyle = 'rgba(237, 237, 243, 0.12)';
   ctx.lineWidth = 1 * dpr;
@@ -351,14 +526,14 @@ function render2DFallback(
   ctx.stroke();
 
   // Orbiting nodes
-  for (let i = 0; i < 6; i++) {
-    const a = angle + (i / 6) * Math.PI * 2;
+  for (let i = 0; i < 12; i++) {
+    const a = angle + (i / 12) * Math.PI * 2;
     const x = cx + Math.cos(a) * rx;
     const y = cy + Math.sin(a) * ry;
     ctx.strokeStyle = i % 3 === 0 ? '#5266eb' : '#ededf3';
     ctx.globalAlpha = 0.7;
     ctx.beginPath();
-    ctx.arc(x, y, 10 * dpr, 0, Math.PI * 2);
+    ctx.arc(x, y, 8 * dpr, 0, Math.PI * 2);
     ctx.stroke();
   }
 }
@@ -474,6 +649,47 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
       opacity: 0.42,
     });
     disposables.push(titaniumMat, graphiteMat, cobaltAccentMat, edgeMat);
+
+    // Deep-Space Full-Viewport Starfield (crisp pinpoint stars filling outer empty space)
+    const starCount = 1400;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    const cStarIvory = new THREE.Color(PALETTE.steelEdge);
+    const cStarAsh = new THREE.Color(PALETTE.ash);
+    const cStarCobalt = new THREE.Color(0x9aa7f7);
+
+    for (let i = 0; i < starCount; i++) {
+      const s1 = Math.sin(i * 19.31 + 0.7) * 43758.5453;
+      const rx = s1 - Math.floor(s1);
+      const s2 = Math.sin(i * 53.17 + 2.3) * 24634.6345;
+      const ry = s2 - Math.floor(s2);
+      const s3 = Math.sin(i * 97.43 + 5.1) * 18394.2819;
+      const rz = s3 - Math.floor(s3);
+
+      starPositions[i * 3] = (rx - 0.5) * 34;
+      starPositions[i * 3 + 1] = (ry - 0.5) * 20;
+      starPositions[i * 3 + 2] = -3.5 - rz * 16;
+
+      const c = i % 9 === 0 ? cStarCobalt : i % 3 === 0 ? cStarIvory : cStarAsh;
+      const brightness = 0.45 + rz * 0.55;
+      starColors[i * 3] = c.r * brightness;
+      starColors[i * 3 + 1] = c.g * brightness;
+      starColors[i * 3 + 2] = c.b * brightness;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.055,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    });
+    disposables.push(starGeo, starMat);
+    const starfield = new THREE.Points(starGeo, starMat);
+    scene.add(starfield);
 
     // Root orbital rig aligned with the black hole's accretion disk tilt (+15.5 deg)
     const orbitalRig = new THREE.Group();
@@ -604,7 +820,49 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
     screwdriver.scale.setScalar(0.95);
 
     const gear2 = createGearGroup(graphiteMat, edgeMat, disposables);
-    gear2.scale.setScalar(0.72);
+    gear2.scale.setScalar(0.76);
+
+    const wrench2 = createWrenchGroup(graphiteMat, edgeMat, disposables);
+    wrench2.scale.setScalar(0.78);
+
+    const hammer = createHammerGroup(
+      titaniumMat,
+      graphiteMat,
+      cobaltAccentMat,
+      edgeMat,
+      disposables
+    );
+    hammer.scale.setScalar(0.92);
+
+    const hexKey = createHexKeyGroup(titaniumMat, edgeMat, disposables);
+    hexKey.scale.setScalar(0.88);
+
+    const pliers = createPliersGroup(
+      titaniumMat,
+      graphiteMat,
+      cobaltAccentMat,
+      edgeMat,
+      disposables
+    );
+    pliers.scale.setScalar(0.9);
+
+    const multimeter = createMultimeterGroup(
+      titaniumMat,
+      graphiteMat,
+      cobaltAccentMat,
+      edgeMat,
+      disposables
+    );
+    multimeter.scale.setScalar(0.86);
+
+    const screwdriver2 = createScrewdriverGroup(
+      graphiteMat,
+      titaniumMat,
+      cobaltAccentMat,
+      edgeMat,
+      disposables
+    );
+    screwdriver2.scale.setScalar(0.76);
 
     const bodies: OrbitingBody[] = [
       // Outer left-front: Industrial Gear (Maquinaria)
@@ -719,6 +977,90 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
         rotSpeedY: -0.003,
         rotSpeedZ: -0.0055,
       },
+      // Outer upper-left: Machinist Hammer
+      {
+        mesh: hammer,
+        radiusX: 7.1,
+        radiusZ: 3.8,
+        baseY: 1.9,
+        bobAmp: 0.24,
+        bobFreq: 0.58,
+        angle: Math.PI * 0.74,
+        orbitSpeed: 0.065,
+        rotSpeedX: 0.0026,
+        rotSpeedY: -0.0038,
+        rotSpeedZ: 0.003,
+      },
+      // Outer lower-right: Mechanical Pliers
+      {
+        mesh: pliers,
+        radiusX: 7.2,
+        radiusZ: 3.9,
+        baseY: -1.85,
+        bobAmp: 0.2,
+        bobFreq: 0.72,
+        angle: -Math.PI * 0.12,
+        orbitSpeed: 0.072,
+        rotSpeedX: -0.002,
+        rotSpeedY: 0.0042,
+        rotSpeedZ: 0.0025,
+      },
+      // Mid-upper: Diagnostic Multimeter
+      {
+        mesh: multimeter,
+        radiusX: 6.8,
+        radiusZ: 3.4,
+        baseY: 2.25,
+        bobAmp: 0.21,
+        bobFreq: 0.66,
+        angle: Math.PI * 0.05,
+        orbitSpeed: 0.062,
+        rotSpeedX: 0.0018,
+        rotSpeedY: 0.0034,
+        rotSpeedZ: -0.0014,
+      },
+      // Inner-left: Hex Key (Llave Allen)
+      {
+        mesh: hexKey,
+        radiusX: 4.4,
+        radiusZ: 2.5,
+        baseY: -1.95,
+        bobAmp: 0.24,
+        bobFreq: 0.92,
+        angle: Math.PI * 1.36,
+        orbitSpeed: 0.098,
+        rotSpeedX: 0.0045,
+        rotSpeedY: 0.0036,
+        rotSpeedZ: -0.0028,
+      },
+      // Outer-right-upper: Secondary Wrench
+      {
+        mesh: wrench2,
+        radiusX: 7.5,
+        radiusZ: 3.7,
+        baseY: 0.85,
+        bobAmp: 0.22,
+        bobFreq: 0.64,
+        angle: Math.PI * 1.78,
+        orbitSpeed: 0.078,
+        rotSpeedX: -0.003,
+        rotSpeedY: 0.0028,
+        rotSpeedZ: 0.0034,
+      },
+      // Inner-right-lower: Secondary Screwdriver
+      {
+        mesh: screwdriver2,
+        radiusX: 4.5,
+        radiusZ: 2.6,
+        baseY: 2.1,
+        bobAmp: 0.23,
+        bobFreq: 0.86,
+        angle: Math.PI * 0.31,
+        orbitSpeed: 0.095,
+        rotSpeedX: 0.0034,
+        rotSpeedY: -0.0042,
+        rotSpeedZ: 0.0022,
+      },
     ];
 
     bodies.forEach((b) => {
@@ -806,6 +1148,8 @@ export function SpaceMaintenanceHero3D({ className = '' }: SpaceMaintenanceHero3
       if (!prefersReducedMotion) {
         elapsed += dt;
         dustCloud.rotation.y += dt * 0.045;
+        starfield.rotation.y += dt * 0.008;
+        starfield.rotation.x += dt * 0.003;
       }
 
       // Smooth pointer parallax on the orbital plane

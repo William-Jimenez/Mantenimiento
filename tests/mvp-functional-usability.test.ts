@@ -288,11 +288,12 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(newReqSrc, /scrollIntoView/);
     assert.match(newReqSrc, /Revise los campos obligatorios marcados/);
 
-    // ModalDialog y Layout cumplen WCAG 2.2 (dialog role, aria-modal, Escape, skip-link)
+    // ModalDialog y Layout cumplen WCAG 2.2 (dialog role, aria-modal, Escape, skip-link) y Cerrar sesión siempre visible
     assert.match(commonSrc, /role="dialog"/);
     assert.match(commonSrc, /aria-modal="true"/);
     assert.match(commonSrc, /e\.key === 'Escape'/);
     assert.match(layoutSrc, /className="skip-link"/);
     assert.match(layoutSrc, /id="main-content"/);
+    assert.match(layoutSrc, /data-testid="btn-cerrar-sesion"/);
   });
 });

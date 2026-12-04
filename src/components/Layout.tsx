@@ -220,15 +220,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           data-layout-mode={layoutAllocation.mode}
           className="sticky top-0 z-30 w-full bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)]"
         >
-          <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3 lg:gap-5 flex-nowrap overflow-x-auto no-scrollbar">
+          <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-2.5 lg:gap-4 flex-nowrap">
             {/* Zone 1: Brand lockup */}
             <LogoLockup onClick={() => handleNavClick('/')} />
 
-            {/* Zone 2: Single-line navigation pill links */}
+            {/* Zone 2: Single-line navigation pill links (scrolls internally if needed without clipping Zone 3) */}
             <nav
               aria-label="Navegación principal"
-              className="hidden md:flex items-center flex-nowrap shrink-0"
-              style={{ gap: `${Math.max(4, layoutAllocation.navGapPx - 6)}px` }}
+              className="hidden md:flex items-center justify-center flex-nowrap min-w-0 flex-1 overflow-x-auto no-scrollbar"
+              style={{ gap: `${Math.max(2, layoutAllocation.navGapPx - 8)}px` }}
             >
               {navLinks.map((item) => {
                 const active = isLinkActive(item);
@@ -238,7 +238,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => handleNavClick(item.path)}
-                    className={`h-[38px] px-3.5 rounded-[40px] text-[14px] whitespace-nowrap shrink-0 cursor-pointer transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
+                    className={`h-[36px] px-2.5 lg:px-3 rounded-[40px] text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
                       active
                         ? 'text-[var(--text-primary)] bg-[var(--bg-subtle)] font-[480]'
                         : 'text-[var(--text-secondary)] font-[400] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/60'
@@ -250,26 +250,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               })}
             </nav>
 
-            {/* Zone 3: Theme & Language Controls + User session in the same single line */}
-            <div className="flex items-center gap-2.5 lg:gap-3 shrink-0 flex-nowrap">
+            {/* Zone 3: Theme & Language Controls + User session (always pinned & visible) */}
+            <div className="flex items-center gap-2 lg:gap-2.5 shrink-0 flex-nowrap">
               <ThemeLanguageControls />
 
-              <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-[var(--border-subtle)] text-[13px] whitespace-nowrap shrink-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[var(--text-primary)] font-[420] whitespace-nowrap max-w-[140px] lg:max-w-[175px] truncate">
+              <div className="hidden md:flex items-center gap-2 pl-2.5 border-l border-[var(--border-subtle)] text-[13px] whitespace-nowrap shrink-0">
+                <div className="hidden xl:flex items-center gap-2">
+                  <span className="text-[var(--text-primary)] font-[420] whitespace-nowrap max-w-[140px] truncate">
                     {currentEmpleado.nombres} {currentEmpleado.apellidos}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-[40px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-[11px] font-[480] tracking-[0.01em] whitespace-nowrap">
                     {ETIQUETA_PERFIL[currentUser.perfil]}
                   </span>
                 </div>
-                <GhostButton
+                <OutlineButton
+                  type="button"
+                  data-testid="btn-cerrar-sesion"
                   onClick={() => logout()}
-                  className="!text-[13px] !min-h-[36px] !px-3"
+                  className="!text-[13px] !min-h-[36px] !py-1.5 !px-3.5 !border-[var(--border-default)] hover:!bg-[var(--bg-subtle)]"
                 >
                   <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Cerrar sesión</span>
-                </GhostButton>
+                </OutlineButton>
               </div>
 
               <button
