@@ -420,7 +420,23 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(bannerSrc, /Rechazar no esenciales/);
     assert.match(bannerSrc, /Configurar preferencias/);
     assert.match(appSrc, /<CookieConsentBanner\s*\/>/);
+    assert.match(appSrc, /<LegalDocumentsModal\s*\/>/);
     assert.match(layoutSrc, /<CookiePreferencesLink\s*\/>/);
+    assert.match(layoutSrc, /<LegalFooterLinks\s*\/>/);
     assert.match(narrativeSrc, /<CookiePreferencesLink\s*\/>/);
+    assert.match(narrativeSrc, /<LegalFooterLinks\s*\/>/);
+
+    // Documentos legales completos (Política de Privacidad, Política de Cookies, Aviso Legal)
+    const legalSrc = fs.readFileSync(
+      path.join(root, 'src/components/LegalDocumentsModal.tsx'),
+      'utf-8'
+    );
+    assert.match(legalSrc, /Política de Privacidad/);
+    assert.match(legalSrc, /Política de Cookies/);
+    assert.match(legalSrc, /Aviso Legal/);
+    assert.match(legalSrc, /Ley Estatutaria 1581 de 2012|Ley 1581 de 2012/);
+    assert.match(legalSrc, /Acceso y consulta/);
+    assert.match(legalSrc, /Actualización y rectificación/);
+    assert.match(legalSrc, /Eliminación/);
   });
 });

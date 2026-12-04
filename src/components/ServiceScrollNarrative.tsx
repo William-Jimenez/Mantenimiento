@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Check, FileText, ShieldCheck, UserCheck, Wrench } from 'lucide-react';
 import { PrimaryButton } from './CommonUI';
 import { CookiePreferencesLink } from './CookieConsentBanner';
+import { LegalFooterLinks } from './LegalDocumentsModal';
 
 export interface NarrativeStep {
   id: string;
@@ -365,6 +366,7 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
         <div className="max-w-[1200px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] font-[480] tracking-[0.01em] text-[var(--text-muted)]">
           <span>Plataforma Corporativa de Solicitudes de Mantenimiento</span>
           <div className="flex flex-wrap items-center gap-4">
+            <LegalFooterLinks />
             <CookiePreferencesLink />
             <span>Control de acceso RBAC · Historial versionado · Auditoría operativa</span>
           </div>

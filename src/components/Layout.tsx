@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { LogoLockup } from './ConstellationCanvas';
 import { GhostButton, ModalDialog, OutlineButton, PrimaryButton } from './CommonUI';
 import { CookiePreferencesLink } from './CookieConsentBanner';
+import { LegalFooterLinks } from './LegalDocumentsModal';
 import { ThemeLanguageControls } from './ThemeLanguageControls';
 import {
   calcularDistribucionHeader,
@@ -352,6 +353,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               Plataforma de Solicitudes de Mantenimiento
             </span>
             <div className="flex flex-wrap items-center gap-4">
+              <LegalFooterLinks />
               <CookiePreferencesLink />
               <span className="tabular-nums">
                 Perfil activo:{' '}

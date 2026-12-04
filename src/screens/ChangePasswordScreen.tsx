@@ -23,6 +23,7 @@ import {
 import { LogoLockup } from '../components/ConstellationCanvas';
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { CookiePreferencesLink } from '../components/CookieConsentBanner';
+import { LegalFooterLinks } from '../components/LegalDocumentsModal';
 import { containsXssOrInjectionPattern, sanitizePlainText } from '../services/inputSanitizer';
 
 type RecoveryStep = 'email' | 'code' | 'password' | 'success';
@@ -716,7 +717,10 @@ export function ChangePasswordScreen() {
           <span>
             Política de seguridad: verificación en 2 pasos por correo electrónico (OTP 6 dígitos) y contraseña de mínimo 10 caracteres con letras y números.
           </span>
-          <CookiePreferencesLink className="shrink-0" />
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <LegalFooterLinks />
+            <CookiePreferencesLink />
+          </div>
         </div>
       </footer>
     </div>

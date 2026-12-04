@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Cookie, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { GhostButton, ModalDialog, OutlineButton, PrimaryButton } from './CommonUI';
+import { openLegalDocumentModal } from './LegalDocumentsModal';
 import {
   buildCookiePreferences,
   CookiePreferences,
@@ -138,7 +139,23 @@ export function CookieConsentBanner() {
                 <p className="text-[13px] leading-[1.5] text-[var(--text-secondary)]">
                   Utilizamos cookies técnicas esenciales para autenticación y preferencias de idioma/tema. Los scripts de terceros (analítica, mapas o marketing) permanecen{' '}
                   <strong className="font-[480] text-[var(--text-primary)]">bloqueados por defecto</strong>{' '}
-                  conforme al RGPD y la Ley 1581 de 2012 hasta que usted otorgue su autorización expresa. Puede cambiar o revocar su decisión en cualquier momento desde el pie de página.
+                  conforme al RGPD y la Ley 1581 de 2012 hasta que usted otorgue su autorización expresa. Puede cambiar o revocar su decisión en cualquier momento desde el pie de página o consultar nuestra{' '}
+                  <button
+                    type="button"
+                    onClick={() => openLegalDocumentModal('privacidad')}
+                    className="underline underline-offset-2 text-[var(--text-primary)] hover:text-[var(--brand-primary-text)] cursor-pointer"
+                  >
+                    Política de Privacidad
+                  </button>{' '}
+                  y{' '}
+                  <button
+                    type="button"
+                    onClick={() => openLegalDocumentModal('cookies')}
+                    className="underline underline-offset-2 text-[var(--text-primary)] hover:text-[var(--brand-primary-text)] cursor-pointer"
+                  >
+                    Política de Cookies
+                  </button>
+                  .
                 </p>
               </div>
             </div>
