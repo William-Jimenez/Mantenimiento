@@ -751,7 +751,7 @@ export function LoginScreen() {
                     { label: 'Administrador', email: 'admin@empresa.com', pass: 'admin12345' },
                     { label: 'Empleado Técnico', email: 'tecnico@empresa.com', pass: 'Tecnico2026' },
                     { label: 'Cliente', email: 'cliente@empresa.com', pass: 'Cliente2026' },
-                    { label: 'Cliente · Clave temporal P-02', email: 'mateo.rojas@empresa.com', pass: 'Temporal2026' },
+                    { label: 'Cliente · Clave temporal', email: 'mateo.rojas@empresa.com', pass: 'Temporal2026' },
                   ].map((acc) => (
                     <div
                       key={acc.email}

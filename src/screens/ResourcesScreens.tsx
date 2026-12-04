@@ -30,7 +30,7 @@ export function ResourcesListScreen() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Administración · M2"
+        eyebrow="Administración · Recursos"
         title="Recursos"
         description="Equipos tecnológicos, instalaciones, maquinaria y herramientas disponibles para asociar a solicitudes. Los recursos con historial se desactivan en lugar de eliminarse."
         actions={
@@ -228,7 +228,7 @@ export function ResourceFormScreen({ recursoId }: { recursoId?: number }) {
             ← Volver a recursos
           </GhostButton>
         }
-        eyebrow="Administración · M2"
+        eyebrow="Administración · Recursos"
         title={existing ? 'Editar recurso' : 'Nuevo recurso'}
       />
 

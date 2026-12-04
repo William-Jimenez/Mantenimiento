@@ -66,28 +66,24 @@ export function DashboardScreen() {
 
   const adminModules = [
     {
-      code: 'M1 · M4',
       title: 'Empleados',
       desc: 'Altas, edición y marca de personal técnico.',
       path: '/admin/empleados',
       Icon: Users,
     },
     {
-      code: 'M1',
       title: 'Usuarios',
       desc: 'Perfiles, activación y restablecimiento de claves.',
       path: '/admin/usuarios',
       Icon: ShieldCheck,
     },
     {
-      code: 'M2',
       title: 'Recursos',
       desc: 'Equipos, instalaciones, maquinaria y herramientas.',
       path: '/admin/recursos',
       Icon: Cpu,
     },
     {
-      code: 'SU-06',
       title: 'Categorías',
       desc: 'Catálogo de clasificación de daños.',
       path: '/admin/categorias',
@@ -265,12 +261,12 @@ export function DashboardScreen() {
                 onChange={(e) => setIaHabilitada(e.target.checked)}
                 className="w-4 h-4 accent-[var(--brand-primary)] cursor-pointer"
               />
-              <span>Servicio de IA (Fase 5) habilitado</span>
+              <span>Servicio de IA habilitado</span>
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {adminModules.map(({ code, title, desc, path, Icon }) => (
+            {adminModules.map(({ title, desc, path, Icon }) => (
               <button
                 key={path}
                 type="button"
@@ -283,9 +279,6 @@ export function DashboardScreen() {
                     className="w-10 h-10 rounded-full bg-[var(--bg-subtle)] group-hover:bg-[var(--bg-canvas)] flex items-center justify-center shrink-0 text-[var(--text-primary)] transition-colors"
                   >
                     <Icon className="w-[18px] h-[18px]" />
-                  </span>
-                  <span className="font-mono-code text-[11px] font-[480] uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                    {code}
                   </span>
                 </div>
                 <div className="space-y-1.5">

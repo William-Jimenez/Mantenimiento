@@ -651,7 +651,7 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
                 <div>
                   <p className="nav-label text-[var(--text-muted)] flex items-center gap-1.5">
                     <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>M6 · Apoyo de clasificación (Fase 5)</span>
+                    <span>Apoyo de clasificación IA</span>
                   </p>
                   <h2 className="font-display text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)] mt-1">
                     Análisis de IA

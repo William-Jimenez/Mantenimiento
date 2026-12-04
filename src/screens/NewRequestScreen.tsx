@@ -252,7 +252,7 @@ export function NewRequestScreen() {
             ← Volver al inicio
           </GhostButton>
         }
-        eyebrow="M3 · Registro de solicitud"
+        eyebrow="Registro de solicitud"
         title="Nueva solicitud de mantenimiento"
         description={
           isAdmin

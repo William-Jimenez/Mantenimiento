@@ -115,7 +115,7 @@ export function RequestsListScreen() {
       <PageHeader
         eyebrow={
           isAdmin
-            ? 'M3 · M5 Seguimiento Global'
+            ? 'Seguimiento Global'
             : isTecnico
             ? 'Bandeja Técnica · Reparaciones Asignadas'
             : 'Portal de Cliente · Mis Solicitudes'

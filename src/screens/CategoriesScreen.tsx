@@ -55,7 +55,7 @@ export function CategoriesScreen() {
   return (
     <section className="max-w-[840px] space-y-8">
       <PageHeader
-        eyebrow="Administración · Catálogo SU-06"
+        eyebrow="Administración · Catálogo"
         title="Categorías"
         description="Administre el catálogo de categorías utilizado tanto en la clasificación manual como en la validación de sugerencias de IA. Las categorías desactivadas se conservan en el histórico."
       />

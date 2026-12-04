@@ -65,7 +65,7 @@ export function EmployeesListScreen() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Administración · M1 y M4"
+        eyebrow="Administración · Personal"
         title="Empleados"
         description="Gestione los trabajadores de la empresa e identifique quiénes desempeñan funciones técnicas."
         actions={
@@ -391,7 +391,7 @@ export function EmployeeFormScreen({ empleadoId }: { empleadoId?: number }) {
             ← Volver a empleados
           </GhostButton>
         }
-        eyebrow="Administración · M1 y M4"
+        eyebrow="Administración · Personal"
         title={existing ? 'Editar empleado' : 'Nuevo empleado'}
       />
 
