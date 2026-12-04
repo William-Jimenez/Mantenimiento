@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -70,6 +70,26 @@ export function LoginScreen() {
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
   const regFirstInputRef = useRef<HTMLInputElement | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Mercury-style scroll progress hairline & hero scroll recession/parallax
+  const { scrollYProgress: pageScrollProgress } = useScroll();
+  const smoothPageProgress = useSpring(pageScrollProgress, {
+    stiffness: 160,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroCopyY = useTransform(heroScrollProgress, [0, 1], prefersReducedMotion ? [0, 0] : [0, -56]);
+  const heroCopyScale = useTransform(heroScrollProgress, [0, 1], prefersReducedMotion ? [1, 1] : [1, 0.96]);
+  const heroCopyOpacity = useTransform(heroScrollProgress, [0, 0.82], prefersReducedMotion ? [1, 1] : [1, 0.2]);
+  const heroBgY = useTransform(heroScrollProgress, [0, 1], prefersReducedMotion ? [0, 0] : [0, 72]);
+  const heroBgScale = useTransform(heroScrollProgress, [0, 1], prefersReducedMotion ? [1.05, 1.05] : [1.05, 1.13]);
 
   useEffect(() => {
     if (pathname === '/registro') {
@@ -322,20 +342,28 @@ export function LoginScreen() {
             <ThemeLanguageControls />
           </div>
         </div>
+        {/* Mercury-style hairline scroll progress indicator */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothPageProgress, transformOrigin: '0% 50%' }}
+          className="h-[2px] w-full bg-[var(--brand-primary)] opacity-85"
+        />
       </header>
 
       {/* Full-Bleed Outer Space Hero (Black Hole in Dark Mode / Luminous White Space in Light Mode) */}
       <section
+        ref={heroSectionRef}
         className={`relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] transition-colors duration-300 ${
           isLightTheme ? 'bg-[#ffffff] text-[#171721]' : 'bg-[#171721] text-[#ededf3]'
         }`}
       >
-        {/* Outer Space Photographic Layer (blurred background) */}
+        {/* Outer Space Photographic Layer (blurred background with subtle scroll parallax) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-          <img
+          <motion.img
+            style={{ y: heroBgY, scale: heroBgScale }}
             src={isLightTheme ? '/assets/hero-space-white.jpg' : '/assets/hero-space-blackhole.jpg'}
             alt=""
-            className={`w-full h-full object-cover object-center scale-105 ${
+            className={`w-full h-full object-cover object-center will-change-transform ${
               isLightTheme ? 'blur-[2.5px] opacity-100' : 'blur-[8px]'
             }`}
           />
@@ -366,8 +394,11 @@ export function LoginScreen() {
           />
         </Suspense>
 
-        {/* Centered Editorial Stack over Blurred Outer Space Background */}
-        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
+        {/* Centered Editorial Stack over Blurred Outer Space Background (Scroll Recession) */}
+        <motion.div
+          style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
+          className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24 will-change-transform"
+        >
           <div className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8">
             {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
             <div
@@ -486,7 +517,7 @@ export function LoginScreen() {
             </div>
           </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Below-the-Fold Editorial Product Showcase */}
