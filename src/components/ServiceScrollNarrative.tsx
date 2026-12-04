@@ -301,8 +301,6 @@ export function ServiceScrollNarrative({ onBackToLogin }: ServiceScrollNarrative
                 {/* Editorial Copy Column */}
                 <div className={`lg:col-span-6 space-y-5 ${isReversed ? 'lg:order-2' : ''}`}>
                   <div className="flex items-center gap-3 text-[12px] font-[480] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                    <span className="font-mono-code text-[var(--text-secondary)]">{step.number}</span>
-                    <span aria-hidden="true">·</span>
                     <span>{step.eyebrow}</span>
                   </div>
 

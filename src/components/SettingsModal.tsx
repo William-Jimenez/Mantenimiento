@@ -91,18 +91,18 @@ function ToggleSwitch({ checked, onChange, ariaLabel, disabled = false, testId }
       data-testid={testId}
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
-        disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
+        disabled ? 'opacity-65 cursor-not-allowed' : 'cursor-pointer'
       } ${
         checked
           ? 'bg-[var(--brand-primary)] border-[var(--brand-primary)]'
-          : 'bg-[var(--bg-subtle)] border-[var(--border-default)]'
+          : 'bg-[var(--bg-subtle)] border-[var(--border-strong)]'
       }`}
     >
       <span
         aria-hidden="true"
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-150 ${
-          checked ? 'translate-x-6' : 'translate-x-1'
+        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-150 ${
+          checked ? 'translate-x-5' : 'translate-x-0.5'
         }`}
       />
     </button>
@@ -964,56 +964,52 @@ export function SettingsModal() {
                     <span>{isEs ? 'Preferencias de cookies' : 'Cookie preferences'}</span>
                   </div>
 
-                  <div className="space-y-2.5">
-                    <label className="flex items-center justify-between gap-4 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-[12.5px]">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-[13px]">
                       <span className="text-[var(--text-primary)] font-[480]">
                         {isEs ? 'Esenciales (obligatorias)' : 'Essential (required)'}
                       </span>
-                      <input
-                        type="checkbox"
+                      <ToggleSwitch
                         checked
                         disabled
-                        aria-label={isEs ? 'Cookies esenciales obligatorias' : 'Essential cookies required'}
-                        className="h-4 w-4 accent-[var(--brand-primary)]"
+                        ariaLabel={isEs ? 'Cookies esenciales obligatorias' : 'Essential cookies required'}
+                        onChange={() => {}}
                       />
-                    </label>
+                    </div>
 
-                    <label className="flex items-center justify-between gap-3 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[12.5px] cursor-pointer">
+                    <div className="flex items-center justify-between gap-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-[13px]">
                       <span className="text-[var(--text-primary)] font-[480]">
                         {isEs ? 'Analíticas' : 'Analytics'}
                       </span>
-                      <input
-                        type="checkbox"
-                        data-testid="settings-cookie-analytics"
+                      <ToggleSwitch
                         checked={analyticsEnabled}
-                        onChange={(e) => setAnalyticsEnabled(e.target.checked)}
-                        className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer"
+                        testId="settings-cookie-analytics"
+                        ariaLabel={isEs ? 'Cookies analíticas' : 'Analytics cookies'}
+                        onChange={setAnalyticsEnabled}
                       />
-                    </label>
+                    </div>
 
-                    <label className="flex items-center justify-between gap-3 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[12.5px] cursor-pointer">
+                    <div className="flex items-center justify-between gap-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-[13px]">
                       <span className="text-[var(--text-primary)] font-[480]">
                         {isEs ? 'Funcionales' : 'Functional'}
                       </span>
-                      <input
-                        type="checkbox"
-                        data-testid="settings-cookie-functional"
+                      <ToggleSwitch
                         checked={functionalEnabled}
-                        onChange={(e) => setFunctionalEnabled(e.target.checked)}
-                        className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer"
+                        testId="settings-cookie-functional"
+                        ariaLabel={isEs ? 'Cookies funcionales' : 'Functional cookies'}
+                        onChange={setFunctionalEnabled}
                       />
-                    </label>
+                    </div>
 
-                    <label className="flex items-center justify-between gap-3 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[12.5px] cursor-pointer">
+                    <div className="flex items-center justify-between gap-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-[13px]">
                       <span className="text-[var(--text-primary)] font-[480]">Marketing</span>
-                      <input
-                        type="checkbox"
-                        data-testid="settings-cookie-marketing"
+                      <ToggleSwitch
                         checked={marketingEnabled}
-                        onChange={(e) => setMarketingEnabled(e.target.checked)}
-                        className="h-4 w-4 accent-[var(--brand-primary)] cursor-pointer"
+                        testId="settings-cookie-marketing"
+                        ariaLabel={isEs ? 'Cookies de marketing' : 'Marketing cookies'}
+                        onChange={setMarketingEnabled}
                       />
-                    </label>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
