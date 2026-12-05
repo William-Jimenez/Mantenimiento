@@ -747,29 +747,6 @@ export function SpaceMaintenanceHero3D({
     const dustCloud = new THREE.Points(dustGeo, dustMat);
     orbitalRig.add(dustCloud);
 
-    // Subtle hairline orbital trajectory rings
-    const ringGeo1 = new THREE.RingGeometry(4.95, 4.97, 96);
-    ringGeo1.rotateX(Math.PI / 2);
-    const ringMat1 = new THREE.MeshBasicMaterial({
-      color: isLight ? 0x626b85 : PALETTE.steelEdge,
-      transparent: true,
-      opacity: isLight ? 0.16 : 0.09,
-      side: THREE.DoubleSide,
-    });
-    disposables.push(ringGeo1, ringMat1);
-    orbitalRig.add(new THREE.Mesh(ringGeo1, ringMat1));
-
-    const ringGeo2 = new THREE.RingGeometry(6.35, 6.37, 112);
-    ringGeo2.rotateX(Math.PI / 2);
-    const ringMat2 = new THREE.MeshBasicMaterial({
-      color: PALETTE.cobalt,
-      transparent: true,
-      opacity: isLight ? 0.22 : 0.14,
-      side: THREE.DoubleSide,
-    });
-    disposables.push(ringGeo2, ringMat2);
-    orbitalRig.add(new THREE.Mesh(ringGeo2, ringMat2));
-
     // Orbiting 3D Maintenance Project Assets
     interface OrbitingBody {
       mesh: THREE.Group;
