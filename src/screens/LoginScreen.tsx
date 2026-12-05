@@ -363,7 +363,7 @@ export function LoginScreen() {
             /* Pure-White Cosmic Space with Natural High-Contrast Black Hole */
             <motion.img
               style={{ y: heroBgY, scale: heroBgScale }}
-              src="/assets/hero-space-white.jpg?v=4"
+              src="/assets/hero-space-white.jpg?v=5"
               alt=""
               className="w-full h-full object-cover object-center opacity-100 will-change-transform"
             />
