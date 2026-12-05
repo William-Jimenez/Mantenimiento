@@ -350,32 +350,81 @@ export function LoginScreen() {
         />
       </header>
 
-      {/* Full-Bleed Outer Space Hero (Black Hole in Dark Mode / Luminous White Space in Light Mode) */}
+      {/* Full-Bleed Outer Space Hero (Black Hole in Dark Mode / High-Contrast Black Hole on White Space in Light Mode) */}
       <section
         ref={heroSectionRef}
-        className={`relative min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] transition-colors duration-300 ${
+        className={`relative isolate min-h-screen flex flex-col justify-between overflow-hidden pt-[72px] transition-colors duration-300 ${
           isLightTheme ? 'bg-[#ffffff] text-[#171721]' : 'bg-[#171721] text-[#ededf3]'
         }`}
       >
         {/* Outer Space Photographic Layer (blurred background with subtle scroll parallax) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-          <motion.img
-            style={{ y: heroBgY, scale: heroBgScale }}
-            src={isLightTheme ? '/assets/hero-space-white.jpg' : '/assets/hero-space-blackhole.jpg'}
-            alt=""
-            className={`w-full h-full object-cover object-center will-change-transform ${
-              isLightTheme ? 'blur-[2.5px] opacity-100' : 'blur-[8px]'
-            }`}
-          />
-          {/* Balanced radial contrast scrim + seamless fade into page canvas */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: isLightTheme
-                ? 'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16) 0%, rgba(248, 249, 252, 0.34) 100%)'
-                : 'radial-gradient(circle at 50% 45%, rgba(23, 23, 33, 0.46) 0%, rgba(23, 23, 33, 0.78) 100%)',
-            }}
-          />
+          {isLightTheme ? (
+            <>
+              {/* Bright Pure-White Cosmic Sky with Delicate Stardust */}
+              <motion.img
+                style={{ y: heroBgY, scale: heroBgScale }}
+                src="/assets/hero-space-white.jpg"
+                alt=""
+                className="w-full h-full object-cover object-center opacity-30 blur-[3px] will-change-transform"
+              />
+
+              {/* Crisp Pure-Black Event Horizon + Tilted Accretion Ring on Bright White Space */}
+              <motion.div
+                style={{ y: heroBgY, scale: heroBgScale }}
+                className="absolute inset-0 flex items-center justify-center will-change-transform -translate-y-6 sm:-translate-y-8"
+              >
+                {/* Gravitational Lensing Outer Halo */}
+                <div
+                  className="absolute w-[390px] sm:w-[540px] lg:w-[660px] h-[390px] sm:h-[540px] lg:h-[660px] rounded-full opacity-55"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(10,10,18,0.22) 38%, rgba(82,102,235,0.16) 54%, rgba(255,255,255,0) 72%)',
+                  }}
+                />
+                {/* Tilted Accretion Disk Back/Front Arc */}
+                <div
+                  className="absolute w-[480px] sm:w-[680px] lg:w-[860px] h-[120px] sm:h-[170px] lg:h-[210px] rounded-full -rotate-[15deg]"
+                  style={{
+                    border: '2px solid rgba(23, 23, 33, 0.32)',
+                    boxShadow:
+                      '0 0 28px 4px rgba(82, 102, 235, 0.24), inset 0 0 24px 2px rgba(23, 23, 33, 0.25)',
+                  }}
+                />
+                <div
+                  className="absolute w-[420px] sm:w-[600px] lg:w-[740px] h-[90px] sm:h-[130px] lg:h-[160px] rounded-full -rotate-[15deg]"
+                  style={{
+                    border: '1.5px solid rgba(82, 102, 235, 0.45)',
+                  }}
+                />
+                {/* Pure Jet-Black Event Horizon Sphere */}
+                <div
+                  className="relative w-[270px] sm:w-[370px] lg:w-[450px] h-[270px] sm:h-[370px] lg:h-[450px] rounded-full bg-[#050509]"
+                  style={{
+                    boxShadow:
+                      '0 0 0 2px rgba(82, 102, 235, 0.35), 0 0 42px 8px rgba(10, 10, 18, 0.38)',
+                  }}
+                />
+              </motion.div>
+            </>
+          ) : (
+            <>
+              <motion.img
+                style={{ y: heroBgY, scale: heroBgScale }}
+                src="/assets/hero-space-blackhole.jpg"
+                alt=""
+                className="w-full h-full object-cover object-center blur-[8px] will-change-transform"
+              />
+              {/* Balanced radial contrast scrim */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 45%, rgba(23, 23, 33, 0.46) 0%, rgba(23, 23, 33, 0.78) 100%)',
+                }}
+              />
+            </>
+          )}
           <div
             className="absolute inset-x-0 bottom-0 h-[180px]"
             style={{
@@ -394,79 +443,94 @@ export function LoginScreen() {
           />
         </Suspense>
 
-        {/* Centered Editorial Stack over Blurred Outer Space Background (Scroll Recession) */}
-        <motion.div
-          style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-          className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24 will-change-transform"
-        >
-          <div className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8">
-            {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 sm:-inset-8 rounded-[48px] backdrop-blur-[14px]"
-              style={{
-                background: isLightTheme
-                  ? 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.22) 58%, rgba(255, 255, 255, 0) 100%)'
-                  : 'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.52) 0%, rgba(23, 23, 33, 0.20) 58%, rgba(23, 23, 33, 0) 100%)',
-                maskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
-                WebkitMaskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
-              }}
-            />
-            <div className="relative z-10 space-y-6">
-              <p className={`nav-label ${isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'}`}>
-                Plataforma corporativa · Gestión de mantenimiento
-              </p>
-              <h1
-                className={`text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] ${
-                  isLightTheme ? 'text-[#171721]' : 'text-[#ededf3]'
-                }`}
-              >
-                Cada falla reportada, en un solo lugar.
-              </h1>
-              <p
-                className={`text-[17px] sm:text-[18px] leading-[1.5] font-[400] max-w-[540px] mx-auto ${
-                  isLightTheme ? 'text-[#474759]' : 'text-[#c3c3cc]'
-                }`}
-              >
-                Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
-              </p>
-
-              {/* Primary Action */}
-              <div className="pt-3 flex flex-wrap items-center justify-center gap-3.5">
-                <OutlineButton
-                  type="button"
-                  onClick={() => scrollToSection('servicio-narrativa')}
-                  className={
-                    isLightTheme
-                      ? '!px-6 !py-3 !text-[16px] !text-[#171721] !border-[#171721]/35 hover:!bg-[#171721]/5'
-                      : '!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10'
-                  }
-                >
-                  <span>Conocer el servicio</span>
-                  <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </OutlineButton>
-              </div>
-            </div>
-          </div>
-
-          {/* Quiet Operational Strip at Hero Base */}
-          <div className="relative mt-14 sm:mt-18 w-full max-w-[780px] mx-auto px-4 py-6">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 sm:-inset-4 rounded-[36px] backdrop-blur-[12px]"
-              style={{
-                background: isLightTheme
-                  ? 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.18) 60%, rgba(255, 255, 255, 0) 100%)'
-                  : 'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.48) 0%, rgba(23, 23, 33, 0.16) 60%, rgba(23, 23, 33, 0) 100%)',
-                maskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
-                WebkitMaskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
-              }}
-            />
-            <div
-              className={`relative z-10 pt-7 border-t w-full grid grid-cols-1 sm:grid-cols-3 gap-6 text-center ${
-                isLightTheme ? 'border-[#171721]/12' : 'border-white/12'
-              }`}
+        {/* Centered Editorial Stack over Outer Space Background (Scroll Recession) */}
+        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
+          {isLightTheme ? (
+            /* Light Mode: Automatic white-over-black / black-over-white inversion via mix-blend-difference */
+            <motion.div
+              style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
+              className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
             >
+              <div className="space-y-6">
+                <p className="nav-label text-[#ffffff]">
+                  Plataforma corporativa · Gestión de mantenimiento
+                </p>
+                <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[500] text-[#ffffff]">
+                  Cada falla reportada, en un solo lugar.
+                </h1>
+                <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[450] max-w-[540px] mx-auto text-[#ffffff]">
+                  Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
+                </p>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
+              className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8 will-change-transform"
+            >
+              {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-4 sm:-inset-8 rounded-[48px] backdrop-blur-[14px]"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.52) 0%, rgba(23, 23, 33, 0.20) 58%, rgba(23, 23, 33, 0) 100%)',
+                  maskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
+                }}
+              />
+              <div className="relative z-10 space-y-6">
+                <p className="nav-label text-[#c3c3cc]">
+                  Plataforma corporativa · Gestión de mantenimiento
+                </p>
+                <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] text-[#ededf3]">
+                  Cada falla reportada, en un solo lugar.
+                </h1>
+                <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[400] max-w-[540px] mx-auto text-[#c3c3cc]">
+                  Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Primary Action & Quiet Operational Strip (scroll-synced) */}
+          <motion.div
+            style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
+            className="w-full flex flex-col items-center will-change-transform"
+          >
+            <div className="pt-5 flex flex-wrap items-center justify-center gap-3.5">
+              <OutlineButton
+                type="button"
+                onClick={() => scrollToSection('servicio-narrativa')}
+                className={
+                  isLightTheme
+                    ? '!px-6 !py-3 !text-[16px] !bg-white/92 !text-[#171721] !border-[#171721]/35 hover:!bg-white backdrop-blur-md'
+                    : '!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10'
+                }
+              >
+                <span>Conocer el servicio</span>
+                <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </OutlineButton>
+            </div>
+
+            {/* Quiet Operational Strip at Hero Base */}
+            <div className="relative mt-14 sm:mt-18 w-full max-w-[780px] mx-auto px-4 py-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-2 sm:-inset-4 rounded-[36px] backdrop-blur-[12px]"
+                style={{
+                  background: isLightTheme
+                    ? 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.34) 60%, rgba(255, 255, 255, 0) 100%)'
+                    : 'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.48) 0%, rgba(23, 23, 33, 0.16) 60%, rgba(23, 23, 33, 0) 100%)',
+                  maskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse at center, black 48%, transparent 86%)',
+                }}
+              />
+              <div
+                className={`relative z-10 pt-7 border-t w-full grid grid-cols-1 sm:grid-cols-3 gap-6 text-center ${
+                  isLightTheme ? 'border-[#171721]/14' : 'border-white/12'
+                }`}
+              >
             <div>
               <p
                 className={`text-[21px] font-[480] tracking-[0.01em] tabular-nums ${
@@ -515,9 +579,10 @@ export function LoginScreen() {
                 Historial de estados y auditoría por solicitud
               </p>
             </div>
-          </div>
-          </div>
-        </motion.div>
+            </div>
+            </div>
+          </motion.div>
+        </div>
       </section>
 
       {/* Below-the-Fold Editorial Product Showcase */}
