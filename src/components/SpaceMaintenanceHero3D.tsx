@@ -560,17 +560,6 @@ export function SpaceMaintenanceHero3D({
     let height = Math.max(container.clientHeight, 1);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-      pointer.targetX = nx;
-      pointer.targetY = ny;
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-
     let renderer: THREE.WebGLRenderer | null = null;
     const disposables: Array<{ dispose: () => void }> = [];
 
@@ -603,7 +592,6 @@ export function SpaceMaintenanceHero3D({
       drawFallback();
       return () => {
         cancelAnimationFrame(raf);
-        window.removeEventListener('pointermove', handlePointerMove);
       };
     }
 
@@ -1129,16 +1117,14 @@ export function SpaceMaintenanceHero3D({
 
       if (!prefersReducedMotion) {
         elapsed += dt;
-        dustCloud.rotation.y += dt * 0.045;
-        starfield.rotation.y += dt * 0.008;
-        starfield.rotation.x += dt * 0.003;
+        dustCloud.rotation.y += dt * 0.04;
+        dustCloud.rotation.z += dt * 0.012;
+        starfield.rotation.y += dt * 0.006;
+        starfield.rotation.x += dt * 0.002;
+        // Autonomous gentle cosmic drift (independent of mouse movement)
+        orbitalRig.rotation.y = Math.cos(elapsed * 0.14) * 0.04;
+        orbitalRig.rotation.x = 0.22 + Math.sin(elapsed * 0.18) * 0.03;
       }
-
-      // Smooth pointer parallax on the orbital plane
-      pointer.x += (pointer.targetX - pointer.x) * 0.04;
-      pointer.y += (pointer.targetY - pointer.y) * 0.04;
-      orbitalRig.rotation.y = pointer.x * 0.14;
-      orbitalRig.rotation.x = 0.22 + pointer.y * 0.08;
 
       positionBodies(elapsed);
       renderer!.render(scene, camera);
@@ -1153,7 +1139,6 @@ export function SpaceMaintenanceHero3D({
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('visibilitychange', handleVisibility);
       disposables.forEach((d) => d.dispose());
       renderer?.dispose();

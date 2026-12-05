@@ -470,6 +470,28 @@ svg.lucide.h-8 {
   height: 2rem;
 }
 
+/* Autonomous slow gravitational drift & breathing for the hero black hole (mouse-independent) */
+@keyframes blackhole-cosmic-drift {
+  0%,
+  100% {
+    transform: scale(1.04) translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.07) translate3d(-8px, -6px, 0px) rotate(0.75deg);
+  }
+  50% {
+    transform: scale(1.085) translate3d(5px, -10px, 0px) rotate(-0.45deg);
+  }
+  75% {
+    transform: scale(1.06) translate3d(8px, 5px, 0px) rotate(-0.8deg);
+  }
+}
+
+.animate-blackhole-drift {
+  animation: blackhole-cosmic-drift 22s ease-in-out infinite;
+  transform-origin: 65% 48%;
+}
+
 /* Reduced Motion Compliance (WCAG 2.2) */
 @media (prefers-reduced-motion: reduce) {
   html {
