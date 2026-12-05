@@ -505,9 +505,10 @@ export function ModalDialog({
               type="button"
               onClick={onClose}
               aria-label="Cerrar diálogo"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-[background-color,color] duration-150 cursor-pointer shrink-0 -mt-2 -mr-2"
+              title="Cerrar"
+              className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-2 -mr-2"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <X className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
             </button>
           </div>
         ) : (
@@ -522,9 +523,10 @@ export function ModalDialog({
               type="button"
               onClick={onClose}
               aria-label="Cerrar diálogo"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-[background-color,color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
+              title="Cerrar"
+              className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-5 h-5" strokeWidth={2.25} aria-hidden="true" />
             </button>
           </div>
         )}

@@ -51,9 +51,10 @@ export function ToastFeedbackBanner() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Cerrar notificación"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-1.5 rounded-full transition-colors cursor-pointer shrink-0"
+              title="Cerrar"
+              className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-1.5 rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
+              <X className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
             </button>
           </div>
         );

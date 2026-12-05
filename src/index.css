@@ -456,6 +456,20 @@ html[data-density="compact"] .surface-card {
   border-radius: 10px;
 }
 
+/* Protect Lucide SVG icons from Mercury's px-based --spacing-4 / --spacing-8 token overrides */
+svg.lucide.w-4 {
+  width: 1rem;
+}
+svg.lucide.h-4 {
+  height: 1rem;
+}
+svg.lucide.w-8 {
+  width: 2rem;
+}
+svg.lucide.h-8 {
+  height: 2rem;
+}
+
 /* Reduced Motion Compliance (WCAG 2.2) */
 @media (prefers-reduced-motion: reduce) {
   html {

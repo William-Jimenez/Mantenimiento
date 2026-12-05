@@ -310,9 +310,10 @@ export function SettingsModal() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label={isEs ? 'Cerrar ajustes' : 'Close settings'}
-            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0"
+            title={isEs ? 'Cerrar' : 'Close'}
+            className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
           </button>
         </header>
 
