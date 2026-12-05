@@ -360,53 +360,13 @@ export function LoginScreen() {
         {/* Outer Space Photographic Layer (blurred background with subtle scroll parallax) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           {isLightTheme ? (
-            <>
-              {/* Bright Pure-White Cosmic Sky with Delicate Stardust */}
-              <motion.img
-                style={{ y: heroBgY, scale: heroBgScale }}
-                src="/assets/hero-space-white.jpg"
-                alt=""
-                className="w-full h-full object-cover object-center opacity-30 blur-[3px] will-change-transform"
-              />
-
-              {/* Crisp Pure-Black Event Horizon + Tilted Accretion Ring on Bright White Space */}
-              <motion.div
-                style={{ y: heroBgY, scale: heroBgScale }}
-                className="absolute inset-0 flex items-center justify-center will-change-transform -translate-y-6 sm:-translate-y-8"
-              >
-                {/* Gravitational Lensing Outer Halo */}
-                <div
-                  className="absolute w-[390px] sm:w-[540px] lg:w-[660px] h-[390px] sm:h-[540px] lg:h-[660px] rounded-full opacity-55"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(10,10,18,0.22) 38%, rgba(82,102,235,0.16) 54%, rgba(255,255,255,0) 72%)',
-                  }}
-                />
-                {/* Tilted Accretion Disk Back/Front Arc */}
-                <div
-                  className="absolute w-[480px] sm:w-[680px] lg:w-[860px] h-[120px] sm:h-[170px] lg:h-[210px] rounded-full -rotate-[15deg]"
-                  style={{
-                    border: '2px solid rgba(23, 23, 33, 0.32)',
-                    boxShadow:
-                      '0 0 28px 4px rgba(82, 102, 235, 0.24), inset 0 0 24px 2px rgba(23, 23, 33, 0.25)',
-                  }}
-                />
-                <div
-                  className="absolute w-[420px] sm:w-[600px] lg:w-[740px] h-[90px] sm:h-[130px] lg:h-[160px] rounded-full -rotate-[15deg]"
-                  style={{
-                    border: '1.5px solid rgba(82, 102, 235, 0.45)',
-                  }}
-                />
-                {/* Pure Jet-Black Event Horizon Sphere */}
-                <div
-                  className="relative w-[270px] sm:w-[370px] lg:w-[450px] h-[270px] sm:h-[370px] lg:h-[450px] rounded-full bg-[#050509]"
-                  style={{
-                    boxShadow:
-                      '0 0 0 2px rgba(82, 102, 235, 0.35), 0 0 42px 8px rgba(10, 10, 18, 0.38)',
-                  }}
-                />
-              </motion.div>
-            </>
+            /* Pure-White Cosmic Space with Natural High-Contrast Black Hole (no artificial CSS circle/rings) */
+            <motion.img
+              style={{ y: heroBgY, scale: heroBgScale }}
+              src="/assets/hero-space-white.jpg"
+              alt=""
+              className="w-full h-full object-cover object-center opacity-100 will-change-transform"
+            />
           ) : (
             <>
               <motion.img
@@ -443,13 +403,15 @@ export function LoginScreen() {
           />
         </Suspense>
 
-        {/* Centered Editorial Stack over Outer Space Background (Scroll Recession) */}
-        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
+        {/* Centered Editorial Stack over Outer Space Background (Scroll Recession)
+            Note: No z-index on this wrapper so mix-blend-difference on the Light Mode typography
+            blends directly against the <section class="isolate"> backdrop (white sky + black hole). */}
+        <div className="relative max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
           {isLightTheme ? (
             /* Light Mode: Automatic white-over-black / black-over-white inversion via mix-blend-difference */
             <motion.div
               style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-              className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
+              className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
             >
               <div className="space-y-6">
                 <p className="nav-label text-[#ffffff]">
@@ -466,7 +428,7 @@ export function LoginScreen() {
           ) : (
             <motion.div
               style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-              className="relative max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8 will-change-transform"
+              className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8 will-change-transform"
             >
               {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
               <div
@@ -496,7 +458,7 @@ export function LoginScreen() {
           {/* Primary Action & Quiet Operational Strip (scroll-synced) */}
           <motion.div
             style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-            className="w-full flex flex-col items-center will-change-transform"
+            className="relative z-10 w-full flex flex-col items-center will-change-transform"
           >
             <div className="pt-5 flex flex-wrap items-center justify-center gap-3.5">
               <OutlineButton
