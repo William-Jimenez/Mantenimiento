@@ -357,10 +357,10 @@ export function LoginScreen() {
           isLightTheme ? 'bg-[#ffffff] text-[#171721]' : 'bg-[#171721] text-[#ededf3]'
         }`}
       >
-        {/* Outer Space Photographic Layer (blurred background with subtle scroll parallax) */}
+        {/* Outer Space Photographic Layer (crisp black hole with subtle scroll parallax) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           {isLightTheme ? (
-            /* Pure-White Cosmic Space with Natural High-Contrast Black Hole (no artificial CSS circle/rings) */
+            /* Pure-White Cosmic Space with Natural High-Contrast Black Hole */
             <motion.img
               style={{ y: heroBgY, scale: heroBgScale }}
               src="/assets/hero-space-white.jpg"
@@ -368,22 +368,13 @@ export function LoginScreen() {
               className="w-full h-full object-cover object-center opacity-100 will-change-transform"
             />
           ) : (
-            <>
-              <motion.img
-                style={{ y: heroBgY, scale: heroBgScale }}
-                src="/assets/hero-space-blackhole.jpg"
-                alt=""
-                className="w-full h-full object-cover object-center blur-[8px] will-change-transform"
-              />
-              {/* Balanced radial contrast scrim */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 45%, rgba(23, 23, 33, 0.46) 0%, rgba(23, 23, 33, 0.78) 100%)',
-                }}
-              />
-            </>
+            /* Deep-Space High-Contrast Black Hole (full sharpness and glowing accretion disk) */
+            <motion.img
+              style={{ y: heroBgY, scale: heroBgScale }}
+              src="/assets/hero-space-blackhole.jpg"
+              alt=""
+              className="w-full h-full object-cover object-center opacity-100 contrast-[1.08] will-change-transform"
+            />
           )}
           <div
             className="absolute inset-x-0 bottom-0 h-[180px]"
@@ -404,56 +395,28 @@ export function LoginScreen() {
         </Suspense>
 
         {/* Centered Editorial Stack over Outer Space Background (Scroll Recession)
-            Note: No z-index on this wrapper so mix-blend-difference on the Light Mode typography
-            blends directly against the <section class="isolate"> backdrop (white sky + black hole). */}
+            Note: No z-index on this wrapper so mix-blend-difference on the hero typography
+            blends directly against the <section class="isolate"> backdrop in both Light and Dark Mode. */}
         <div className="relative max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
-          {isLightTheme ? (
-            /* Light Mode: Automatic white-over-black / black-over-white inversion via mix-blend-difference */
-            <motion.div
-              style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-              className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
-            >
-              <div className="space-y-6">
-                <p className="nav-label text-[#ffffff]">
-                  Plataforma corporativa · Gestión de mantenimiento
-                </p>
-                <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[500] text-[#ffffff]">
-                  Cada falla reportada, en un solo lugar.
-                </h1>
-                <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[450] max-w-[540px] mx-auto text-[#ffffff]">
-                  Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
-                </p>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-              className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-6 sm:py-8 will-change-transform"
-            >
-              {/* Feathered optical blur behind typography so passing 3D tools blur smoothly */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 sm:-inset-8 rounded-[48px] backdrop-blur-[14px]"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, rgba(23, 23, 33, 0.52) 0%, rgba(23, 23, 33, 0.20) 58%, rgba(23, 23, 33, 0) 100%)',
-                  maskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
-                  WebkitMaskImage: 'radial-gradient(ellipse at center, black 46%, transparent 84%)',
-                }}
-              />
-              <div className="relative z-10 space-y-6">
-                <p className="nav-label text-[#c3c3cc]">
-                  Plataforma corporativa · Gestión de mantenimiento
-                </p>
-                <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[480] text-[#ededf3]">
-                  Cada falla reportada, en un solo lugar.
-                </h1>
-                <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[400] max-w-[540px] mx-auto text-[#c3c3cc]">
-                  Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
-                </p>
-              </div>
-            </motion.div>
-          )}
+          {/* Automatic contrast inversion via mix-blend-difference:
+              - Light Mode: black over white sky, crisp white over black hole
+              - Dark Mode: crisp white over deep space/event horizon, dark over glowing accretion ring */}
+          <motion.div
+            style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
+            className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
+          >
+            <div className="space-y-6">
+              <p className="nav-label text-[#ffffff]">
+                Plataforma corporativa · Gestión de mantenimiento
+              </p>
+              <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[500] text-[#ffffff]">
+                Cada falla reportada, en un solo lugar.
+              </h1>
+              <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[450] max-w-[540px] mx-auto text-[#ffffff]">
+                Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
+              </p>
+            </div>
+          </motion.div>
 
           {/* Primary Action & Quiet Operational Strip (scroll-synced) */}
           <motion.div
@@ -467,7 +430,7 @@ export function LoginScreen() {
                 className={
                   isLightTheme
                     ? '!px-6 !py-3 !text-[16px] !bg-white/92 !text-[#171721] !border-[#171721]/35 hover:!bg-white backdrop-blur-md'
-                    : '!px-6 !py-3 !text-[16px] !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-white/10'
+                    : '!px-6 !py-3 !text-[16px] !bg-[#171721]/78 !text-[#ededf3] !border-[#ededf3]/65 hover:!bg-[#171721]/92 backdrop-blur-md'
                 }
               >
                 <span>Conocer el servicio</span>
