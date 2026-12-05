@@ -394,36 +394,36 @@ export function LoginScreen() {
           />
         </Suspense>
 
-        {/* Centered Editorial Stack over Outer Space Background (Scroll Recession)
-            Note: No z-index on this wrapper so mix-blend-difference on the hero typography
-            blends directly against the <section class="isolate"> backdrop in both Light and Dark Mode. */}
-        <div className="relative max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-center justify-center text-center py-20 lg:py-24">
+        {/* Left-Aligned Editorial Stack over Outer Space Background (Scroll Recession)
+            Leaves the right-side black hole completely unobstructed while preserving mix-blend-difference
+            against the <section class="isolate"> backdrop in both Light and Dark Mode. */}
+        <div className="relative max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col items-start justify-center text-left py-20 lg:py-24">
           {/* Automatic contrast inversion via mix-blend-difference:
               - Light Mode: black over white sky, crisp white over black hole
               - Dark Mode: crisp white over deep space/event horizon, dark over glowing accretion ring */}
           <motion.div
             style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-            className="relative z-10 max-w-[740px] mx-auto px-5 sm:px-8 py-4 sm:py-6 mix-blend-difference will-change-transform"
+            className="relative z-10 w-full max-w-[560px] py-2 mix-blend-difference will-change-transform"
           >
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <p className="nav-label text-[#ffffff]">
                 Plataforma corporativa · Gestión de mantenimiento
               </p>
-              <h1 className="text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.08] tracking-[0.01em] font-[500] text-[#ffffff]">
+              <h1 className="text-[38px] sm:text-[50px] lg:text-[58px] leading-[1.06] tracking-[-0.015em] font-[500] text-[#ffffff]">
                 Cada falla reportada, en un solo lugar.
               </h1>
-              <p className="text-[17px] sm:text-[18px] leading-[1.5] font-[450] max-w-[540px] mx-auto text-[#ffffff]">
+              <p className="text-[16px] sm:text-[18px] leading-[1.55] font-[420] max-w-[490px] text-[#ffffff]">
                 Registre daños en equipos, instalaciones, maquinaria o herramientas, adjunte evidencias y dé seguimiento hasta su cierre técnico.
               </p>
             </div>
           </motion.div>
 
-          {/* Primary Action & Quiet Operational Strip (scroll-synced) */}
+          {/* Primary Action & Quiet Operational Strip (scroll-synced, left-aligned) */}
           <motion.div
             style={{ y: heroCopyY, scale: heroCopyScale, opacity: heroCopyOpacity }}
-            className="relative z-10 w-full flex flex-col items-center will-change-transform"
+            className="relative z-10 w-full max-w-[560px] flex flex-col items-start will-change-transform"
           >
-            <div className="pt-5 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="pt-6 flex flex-wrap items-center justify-start gap-3.5">
               <OutlineButton
                 type="button"
                 onClick={() => scrollToSection('servicio-narrativa')}
@@ -439,7 +439,7 @@ export function LoginScreen() {
             </div>
 
             {/* Quiet Operational Strip at Hero Base */}
-            <div className="relative mt-14 sm:mt-18 w-full max-w-[780px] mx-auto px-4 py-6">
+            <div className="relative mt-12 sm:mt-16 w-full py-5">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-2 sm:-inset-4 rounded-[36px] backdrop-blur-[12px]"
@@ -452,7 +452,7 @@ export function LoginScreen() {
                 }}
               />
               <div
-                className={`relative z-10 pt-7 border-t w-full grid grid-cols-1 sm:grid-cols-3 gap-6 text-center ${
+                className={`relative z-10 pt-6 border-t w-full grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 text-left ${
                   isLightTheme ? 'border-[#171721]/14' : 'border-white/12'
                 }`}
               >
