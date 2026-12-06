@@ -28,7 +28,7 @@ export function EmployeesListScreen() {
     toggleTecnicoEmpleado,
   } = useApp();
 
-  const [filtroSoloTecnicos, setFiltroSoloTecnicos] = useState(false);
+  const [filtroSoloActivos, setFiltroSoloActivos] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [alertaTecnico, setAlertaTecnico] = useState<{
     empleadoNombre: string;
@@ -38,8 +38,15 @@ export function EmployeesListScreen() {
 
   if (!isAdmin) return <ErrorScreen tipo="sin-permiso" />;
 
-  const filtrados = empleados.filter((e) => {
-    if (filtroSoloTecnicos && !e.esTecnico) return false;
+  // Mostrar únicamente personal con rol técnico que trabaja para la empresa (excluye CLIENTE y ADMINISTRADOR)
+  const empleadosTecnicos = empleados.filter((e) => {
+    const usr = usuarios.find((u) => u.empleadoId === e.id);
+    if (usr) return usr.perfil === 'EMPLEADO';
+    return e.esTecnico;
+  });
+
+  const filtrados = empleadosTecnicos.filter((e) => {
+    if (filtroSoloActivos && !(e.esTecnico && e.activo)) return false;
     if (busqueda.trim()) {
       const q = busqueda.trim().toLowerCase();
       return (
@@ -65,9 +72,9 @@ export function EmployeesListScreen() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Administración · Personal"
+        eyebrow="Administración · Personal Técnico"
         title="Empleados"
-        description="Gestione los trabajadores de la empresa e identifique quiénes desempeñan funciones técnicas."
+        description="Gestione el personal con rol técnico que trabaja para la empresa y administre su disponibilidad operativa."
         actions={
           <PrimaryButton onClick={() => navigate('/admin/empleados/nuevo')}>
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -80,22 +87,22 @@ export function EmployeesListScreen() {
       <SurfaceCard className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <FilterChip
-            active={!filtroSoloTecnicos}
-            onClick={() => setFiltroSoloTecnicos(false)}
+            active={!filtroSoloActivos}
+            onClick={() => setFiltroSoloActivos(false)}
           >
-            Todos ({empleados.length})
+            Todos los técnicos ({empleadosTecnicos.length})
           </FilterChip>
           <FilterChip
-            active={filtroSoloTecnicos}
-            onClick={() => setFiltroSoloTecnicos(true)}
+            active={filtroSoloActivos}
+            onClick={() => setFiltroSoloActivos(true)}
           >
-            Solo técnicos ({empleados.filter((e) => e.esTecnico && e.activo).length})
+            Técnicos activos ({empleadosTecnicos.filter((e) => e.esTecnico && e.activo).length})
           </FilterChip>
         </div>
 
         <div className="relative sm:flex-1 sm:max-w-[440px] w-full">
           <Search
-            className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -111,11 +118,11 @@ export function EmployeesListScreen() {
 
       {filtrados.length === 0 ? (
         <EmptyState
-          title="No hay empleados registrados"
-          description="No existen registros que coincidan con el filtro aplicado."
+          title="No hay empleados técnicos registrados"
+          description="No existen técnicos que coincidan con el filtro aplicado."
           action={
             <PrimaryButton onClick={() => navigate('/admin/empleados/nuevo')}>
-              Registrar primer empleado
+              Registrar primer técnico
             </PrimaryButton>
           }
         />
@@ -352,7 +359,7 @@ export function EmployeeFormScreen({ empleadoId }: { empleadoId?: number }) {
   const [apellidos, setApellidos] = useState(existing?.apellidos ?? '');
   const [correo, setCorreo] = useState(existing?.correo ?? '');
   const [cargo, setCargo] = useState(existing?.cargo ?? '');
-  const [esTecnico, setEsTecnico] = useState(existing?.esTecnico ?? false);
+  const [esTecnico, setEsTecnico] = useState(existing?.esTecnico ?? true);
   const [activo, setActivo] = useState(existing?.activo ?? true);
   const [errorInfo, setErrorInfo] = useState<{ campo?: string; mensaje: string } | null>(null);
 
