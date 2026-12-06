@@ -92,7 +92,7 @@ export function DashboardScreen() {
   ];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-[52px] sm:space-y-[64px] pb-6">
       {/* Executive Role Header */}
       <PageHeader
         eyebrow={
@@ -126,7 +126,7 @@ export function DashboardScreen() {
       />
 
       {/* Operational KPI Counters by State (Flat Graphite Cards) */}
-      <section aria-labelledby="resumen-estados-titulo" className="space-y-5">
+      <section aria-labelledby="resumen-estados-titulo" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="resumen-estados-titulo"
@@ -143,7 +143,7 @@ export function DashboardScreen() {
           </GhostButton>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
           {ESTADOS_ORDEN.map((estado) => {
             const count = contarPorEstado(estado);
             return (
@@ -151,7 +151,7 @@ export function DashboardScreen() {
                 key={estado}
                 type="button"
                 onClick={() => irAListadoFiltrado(estado)}
-                className="group surface-card text-left p-5 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
+                className="group surface-card text-left p-5 sm:p-6 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-7 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
                 <div>
                   <EstadoLabel estado={estado} />
@@ -173,7 +173,7 @@ export function DashboardScreen() {
 
       {/* Empleado Técnico: Asignadas a mí */}
       {isTecnico && (
-        <section aria-labelledby="asignadas-titulo" className="space-y-5">
+        <section aria-labelledby="asignadas-titulo" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="asignadas-titulo"
@@ -209,9 +209,9 @@ export function DashboardScreen() {
                     key={sol.id}
                     type="button"
                     onClick={() => navigate(`/solicitudes/${sol.id}`)}
-                    className="group w-full text-left px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer"
+                    className="group w-full text-left px-6 sm:px-7 py-5.5 flex flex-col sm:flex-row sm:items-center justify-between gap-5 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer"
                   >
-                    <div className="space-y-2 min-w-0">
+                    <div className="space-y-2.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                           {sol.codigo}
@@ -243,35 +243,35 @@ export function DashboardScreen() {
         </section>
       )}
 
-      {/* Admin quick links to M1, M2, M4, SU-06 + AI Toggle */}
+      {/* Admin quick links + AI Toggle */}
       {isAdmin && (
-        <section aria-labelledby="admin-accesos-titulo" className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <section aria-labelledby="admin-accesos-titulo" className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-5">
             <h2
               id="admin-accesos-titulo"
               className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
             >
               Administración de plataforma
             </h2>
-            <label className="inline-flex items-center gap-2.5 px-4 py-2 rounded-[40px] bg-[var(--bg-subtle)] text-[13px] font-[420] text-[var(--text-primary)] cursor-pointer select-none">
+            <label className="inline-flex items-center gap-3 px-5 py-2.5 rounded-[40px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[13.5px] font-[450] text-[var(--text-primary)] cursor-pointer select-none">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
               <input
                 type="checkbox"
                 checked={iaHabilitada}
                 onChange={(e) => setIaHabilitada(e.target.checked)}
-                className="w-4 h-4 accent-[var(--brand-primary)] cursor-pointer"
+                className="w-[17px] h-[17px] accent-[var(--brand-primary)] cursor-pointer"
               />
               <span>Servicio de IA habilitado</span>
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {adminModules.map(({ title, desc, path, Icon }) => (
               <button
                 key={path}
                 type="button"
                 onClick={() => navigate(path)}
-                className="group surface-card text-left p-6 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-6 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
+                className="group surface-card text-left p-6 sm:p-7 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-7 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span
@@ -302,7 +302,7 @@ export function DashboardScreen() {
       )}
 
       {/* 5 Most Recent Requests */}
-      <section aria-labelledby="recientes-titulo" className="space-y-5">
+      <section aria-labelledby="recientes-titulo" className="space-y-6">
         <h2
           id="recientes-titulo"
           className="text-[21px] font-[480] tracking-[0.015em] text-[var(--text-primary)]"
@@ -347,9 +347,9 @@ export function DashboardScreen() {
                   key={sol.id}
                   type="button"
                   onClick={() => navigate(`/solicitudes/${sol.id}`)}
-                  className="group w-full text-left px-6 py-5 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="group w-full text-left px-6 sm:px-7 py-5.5 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-5"
                 >
-                  <div className="space-y-2 min-w-0">
+                  <div className="space-y-2.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
                       <span className="font-mono-code text-[12px] font-[480] px-3 py-0.5 rounded-[40px] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
                         {sol.codigo}
