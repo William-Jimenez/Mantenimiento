@@ -195,36 +195,36 @@ export function CookieConsentBanner() {
         open={preferencesOpen}
         title="Configurar preferencias de cookies"
         onClose={() => setPreferencesOpen(false)}
-        maxWidth="max-w-[560px]"
+        maxWidth="max-w-[680px]"
       >
-        <form onSubmit={handleSaveCustom} className="space-y-5">
-          <p className="text-[14px] leading-[1.5] text-[var(--text-secondary)]">
+        <form onSubmit={handleSaveCustom} className="space-y-6">
+          <p className="text-[14.5px] leading-[1.6] text-[var(--text-secondary)]">
             Administre su consentimiento conforme al RGPD y la Ley 1581 de Protección de Datos. Ningún script externo se carga sin su permiso explícito.
           </p>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {/* Categoría 1: Estrictamente necesarias */}
-            <div className="rounded-[12px] bg-[var(--bg-canvas)] p-4 flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4.5 flex items-start justify-between gap-5">
+              <div className="space-y-1.5">
+                <p className="text-[15px] font-[520] leading-[1.35] text-[var(--text-primary)]">
                   Cookies técnicas y esenciales
                 </p>
-                <p className="text-[12px] leading-[1.45] text-[var(--text-muted)]">
+                <p className="text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
                   Necesarias para el inicio de sesión, seguridad RBAC, idioma, tema y almacenamiento de esta preferencia. Siempre activas.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-[40px] bg-[var(--bg-subtle)] text-[11px] font-[480] text-[var(--text-primary)] shrink-0">
+              <span className="px-3.5 py-1.5 rounded-[40px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[11.5px] font-[500] text-[var(--text-primary)] shrink-0 mt-0.5">
                 Siempre activas
               </span>
             </div>
 
             {/* Categoría 2: Analítica */}
-            <label className="rounded-[12px] bg-[var(--bg-canvas)] p-4 flex items-start justify-between gap-4 cursor-pointer hover:bg-[var(--bg-subtle)]/50 transition-colors">
-              <div className="space-y-1">
-                <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+            <label className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4.5 flex items-start justify-between gap-5 cursor-pointer hover:bg-[var(--bg-subtle)]/55 transition-colors">
+              <div className="space-y-1.5">
+                <p className="text-[15px] font-[520] leading-[1.35] text-[var(--text-primary)]">
                   Analítica y medición (ej. Google Analytics)
                 </p>
-                <p className="text-[12px] leading-[1.45] text-[var(--text-muted)]">
+                <p className="text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
                   Permite medir el rendimiento y uso de la plataforma de forma agregada. Bloqueada hasta su aceptación.
                 </p>
               </div>
@@ -233,17 +233,17 @@ export function CookieConsentBanner() {
                 data-testid="cookie-toggle-analytics"
                 checked={analyticsEnabled}
                 onChange={(e) => setAnalyticsEnabled(e.target.checked)}
-                className="mt-1 w-4 h-4 accent-[var(--brand-primary)] shrink-0 cursor-pointer"
+                className="mt-1 w-[18px] h-[18px] accent-[var(--brand-primary)] shrink-0 cursor-pointer"
               />
             </label>
 
             {/* Categoría 3: Funcionales / Mapas */}
-            <label className="rounded-[12px] bg-[var(--bg-canvas)] p-4 flex items-start justify-between gap-4 cursor-pointer hover:bg-[var(--bg-subtle)]/50 transition-colors">
-              <div className="space-y-1">
-                <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+            <label className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4.5 flex items-start justify-between gap-5 cursor-pointer hover:bg-[var(--bg-subtle)]/55 transition-colors">
+              <div className="space-y-1.5">
+                <p className="text-[15px] font-[520] leading-[1.35] text-[var(--text-primary)]">
                   Servicios funcionales externos (ej. Mapas)
                 </p>
-                <p className="text-[12px] leading-[1.45] text-[var(--text-muted)]">
+                <p className="text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
                   Habilita incrustaciones externas de geolocalización o mapas de terceros. Bloqueada hasta su aceptación.
                 </p>
               </div>
@@ -252,17 +252,17 @@ export function CookieConsentBanner() {
                 data-testid="cookie-toggle-functional"
                 checked={functionalEnabled}
                 onChange={(e) => setFunctionalEnabled(e.target.checked)}
-                className="mt-1 w-4 h-4 accent-[var(--brand-primary)] shrink-0 cursor-pointer"
+                className="mt-1 w-[18px] h-[18px] accent-[var(--brand-primary)] shrink-0 cursor-pointer"
               />
             </label>
 
             {/* Categoría 4: Marketing */}
-            <label className="rounded-[12px] bg-[var(--bg-canvas)] p-4 flex items-start justify-between gap-4 cursor-pointer hover:bg-[var(--bg-subtle)]/50 transition-colors">
-              <div className="space-y-1">
-                <p className="text-[14px] font-[480] text-[var(--text-primary)]">
+            <label className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4.5 flex items-start justify-between gap-5 cursor-pointer hover:bg-[var(--bg-subtle)]/55 transition-colors">
+              <div className="space-y-1.5">
+                <p className="text-[15px] font-[520] leading-[1.35] text-[var(--text-primary)]">
                   Marketing y seguimiento (ej. Meta Pixel)
                 </p>
-                <p className="text-[12px] leading-[1.45] text-[var(--text-muted)]">
+                <p className="text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
                   Utilizada para atribución y campañas externas. Permanece desactivada por defecto.
                 </p>
               </div>
@@ -271,25 +271,31 @@ export function CookieConsentBanner() {
                 data-testid="cookie-toggle-marketing"
                 checked={marketingEnabled}
                 onChange={(e) => setMarketingEnabled(e.target.checked)}
-                className="mt-1 w-4 h-4 accent-[var(--brand-primary)] shrink-0 cursor-pointer"
+                className="mt-1 w-[18px] h-[18px] accent-[var(--brand-primary)] shrink-0 cursor-pointer"
               />
             </label>
           </div>
 
-          {savedPrefs && (
-            <p className="text-[12px] font-mono-code text-[var(--text-muted)]">
-              Última elección registrada: {new Date(savedPrefs.updatedAt).toLocaleString()}
-            </p>
-          )}
-
-          <div className="pt-2 flex flex-wrap items-center gap-2.5">
-            <PrimaryButton type="submit" data-testid="cookie-btn-save-preferences">
+          <div className="pt-5 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <PrimaryButton
+              type="submit"
+              data-testid="cookie-btn-save-preferences"
+              className="!w-full justify-center whitespace-nowrap !px-3.5"
+            >
               Guardar preferencias
             </PrimaryButton>
-            <OutlineButton type="button" onClick={handleAcceptAll}>
+            <OutlineButton
+              type="button"
+              onClick={handleAcceptAll}
+              className="!w-full justify-center whitespace-nowrap !px-3.5"
+            >
               Aceptar todas
             </OutlineButton>
-            <GhostButton type="button" onClick={handleRejectNonEssential}>
+            <GhostButton
+              type="button"
+              onClick={handleRejectNonEssential}
+              className="!w-full justify-center whitespace-nowrap !px-3.5"
+            >
               Rechazar no esenciales
             </GhostButton>
           </div>
