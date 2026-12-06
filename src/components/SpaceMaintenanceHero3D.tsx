@@ -723,7 +723,9 @@ export function SpaceMaintenanceHero3D({
     }
 
     const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const baseDustPositions = new Float32Array(dustPositions);
+    const dustPosAttr = new THREE.BufferAttribute(dustPositions, 3);
+    dustGeo.setAttribute('position', dustPosAttr);
     dustGeo.setAttribute('color', new THREE.BufferAttribute(dustColors, 3));
     const dustMat = new THREE.PointsMaterial({
       size: 0.045,
@@ -735,7 +737,7 @@ export function SpaceMaintenanceHero3D({
     disposables.push(dustGeo, dustMat);
 
     const dustCloud = new THREE.Points(dustGeo, dustMat);
-    orbitalRig.add(dustCloud);
+    scene.add(dustCloud);
 
     // Orbiting 3D Maintenance Project Assets
     interface OrbitingBody {
@@ -1106,8 +1108,111 @@ export function SpaceMaintenanceHero3D({
     let lastTime = performance.now();
     let elapsed = 0;
 
+    const IMG_ASPECT = 1376 / 768;
+    const BH_CENTER_U = 0.6486;
+    const BH_CENTER_V = 0.5130;
+    const BH_OCCLUDE_R = 0.122; // Event horizon radius (0.1149) + clean margin
+    const TAN_HALF_FOV = Math.tan((42 * Math.PI) / 360);
+
+    // Returns true if a 3D world point projects inside the black hole's pitch-black event horizon
+    const isInsideEventHorizon = (wx: number, wy: number, wz: number): boolean => {
+      const depth = camera.position.z - wz;
+      if (depth <= 0.1) return false;
+      const viewAspect = width / Math.max(height, 1);
+      const ndcY = (wy - camera.position.y) / (depth * TAN_HALF_FOV);
+      const ndcX = wx / (depth * TAN_HALF_FOV * viewAspect);
+      const screenU = ndcX * 0.5 + 0.5;
+      const screenV = ndcY * 0.5 + 0.5;
+      let imgU = screenU;
+      let imgV = screenV;
+      if (viewAspect > IMG_ASPECT) {
+        imgV = (screenV - 0.5) * (IMG_ASPECT / viewAspect) + 0.5;
+      } else {
+        imgU = (screenU - 0.5) * (viewAspect / IMG_ASPECT) + 0.5;
+      }
+      const rx = (imgU - BH_CENTER_U) * IMG_ASPECT;
+      const ry = imgV - BH_CENTER_V;
+      return rx * rx + ry * ry < BH_OCCLUDE_R * BH_OCCLUDE_R;
+    };
+
+    const updateStarsAndDust = (t: number) => {
+      // Autonomous stellar drift + gravitational lensing & frame-dragging distortion
+      // + strict event-horizon occlusion so zero stars ever appear inside the black hole
+      const bhX = 3.2;
+      const bhY = 0.25;
+      const posArr = starPosAttr.array as Float32Array;
+      for (let i = 0; i < starCount; i++) {
+        const i3 = i * 3;
+        let sx = baseStarPositions[i3] + t * 0.055;
+        if (sx > 17) sx -= 34;
+        let sy = baseStarPositions[i3 + 1] + t * 0.014;
+        if (sy > 10) sy -= 20;
+        let sz = baseStarPositions[i3 + 2];
+
+        const dx = sx - bhX;
+        const dy = sy - bhY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 6.0) {
+          const safeDist = Math.max(dist, 0.85);
+          const theta = Math.atan2(dy, dx);
+          const falloff = (1.0 - dist / 6.0) * (1.0 - dist / 6.0);
+          const ringPhase = Math.sin(theta * 3.0 - t * 1.45 + 6.0 / safeDist);
+          const radialPush = (0.72 / safeDist) * falloff * (1.0 + 0.28 * ringPhase);
+          const swirlTangential = (0.58 / safeDist) * falloff * (1.15 + 0.55 * ringPhase);
+          const ux = dx / safeDist;
+          const uy = dy / safeDist;
+          sx += ux * radialPush - uy * swirlTangential;
+          sy += uy * radialPush + ux * swirlTangential;
+        }
+
+        if (isInsideEventHorizon(sx, sy, sz)) {
+          sz = 999; // Completely occluded behind the pitch-black event horizon
+        }
+
+        posArr[i3] = sx;
+        posArr[i3 + 1] = sy;
+        posArr[i3 + 2] = sz;
+      }
+      starPosAttr.needsUpdate = true;
+
+      // Orbit cosmic dust autonomously & occlude any particle entering the black hole core
+      const dustAngleY = t * 0.04;
+      const cosY = Math.cos(dustAngleY);
+      const sinY = Math.sin(dustAngleY);
+      const cosZ = Math.cos(0.27);
+      const sinZ = Math.sin(0.27);
+      const cosX = Math.cos(0.24);
+      const sinX = Math.sin(0.24);
+      const dustArr = dustPosAttr.array as Float32Array;
+      for (let i = 0; i < dustCount; i++) {
+        const i3 = i * 3;
+        const bx = baseDustPositions[i3];
+        const by = baseDustPositions[i3 + 1];
+        const bz = baseDustPositions[i3 + 2];
+        // Rotate around Y
+        const x1 = bx * cosY + bz * sinY;
+        const z1 = -bx * sinY + bz * cosY;
+        // Apply orbital plane tilt (X then Z)
+        const y2 = by * cosX - z1 * sinX;
+        const z2 = by * sinX + z1 * cosX;
+        const wx = x1 * cosZ - y2 * sinZ;
+        const wy = x1 * sinZ + y2 * cosZ + 0.05;
+        let wz = z2;
+
+        if (isInsideEventHorizon(wx, wy, wz)) {
+          wz = 999;
+        }
+        dustArr[i3] = wx;
+        dustArr[i3 + 1] = wy;
+        dustArr[i3 + 2] = wz;
+      }
+      dustPosAttr.needsUpdate = true;
+    };
+
     // Initial render
     positionBodies(0);
+    updateStarsAndDust(0);
     renderer.render(scene, camera);
 
     const animate = (now: number) => {
@@ -1119,47 +1224,7 @@ export function SpaceMaintenanceHero3D({
 
       if (!prefersReducedMotion) {
         elapsed += dt;
-        dustCloud.rotation.y += dt * 0.04;
-        dustCloud.rotation.z += dt * 0.012;
-
-        // Autonomous stellar drift + gravitational lensing & frame-dragging distortion
-        // for stars passing near the black hole's rotating rings (no mouse reaction)
-        const bhX = 3.2;
-        const bhY = 0.25;
-        const posArr = starPosAttr.array as Float32Array;
-        for (let i = 0; i < starCount; i++) {
-          const i3 = i * 3;
-          // Gentle natural horizontal/vertical cosmic drift wrapping seamlessly
-          let sx = baseStarPositions[i3] + elapsed * 0.055;
-          if (sx > 17) sx -= 34;
-          let sy = baseStarPositions[i3 + 1] + elapsed * 0.014;
-          if (sy > 10) sy -= 20;
-          const sz = baseStarPositions[i3 + 2];
-
-          const dx = sx - bhX;
-          const dy = sy - bhY;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 6.0) {
-            const safeDist = Math.max(dist, 0.85);
-            const theta = Math.atan2(dy, dx);
-            const falloff = (1.0 - dist / 6.0) * (1.0 - dist / 6.0);
-            // Einstein radial deflection + swirling frame-dragging driven by the spinning rings
-            const ringPhase = Math.sin(theta * 3.0 - elapsed * 1.45 + 6.0 / safeDist);
-            const radialPush = (0.72 / safeDist) * falloff * (1.0 + 0.28 * ringPhase);
-            const swirlTangential = (0.58 / safeDist) * falloff * (1.15 + 0.55 * ringPhase);
-            const ux = dx / safeDist;
-            const uy = dy / safeDist;
-            // Tangential unit vector (-uy, ux) follows the counter-clockwise accretion spin
-            sx += ux * radialPush - uy * swirlTangential;
-            sy += uy * radialPush + ux * swirlTangential;
-          }
-
-          posArr[i3] = sx;
-          posArr[i3 + 1] = sy;
-          posArr[i3 + 2] = sz;
-        }
-        starPosAttr.needsUpdate = true;
+        updateStarsAndDust(elapsed);
 
         // Autonomous gentle cosmic drift for orbiting 3D tools (independent of mouse movement)
         orbitalRig.rotation.y = Math.cos(elapsed * 0.14) * 0.04;
