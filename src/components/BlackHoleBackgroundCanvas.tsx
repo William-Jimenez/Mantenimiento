@@ -16,10 +16,11 @@ void main() {
 
 // Real-time GPU shader over the exact photographic black hole texture:
 // 1. Keeps the black hole event horizon completely stationary (never wobbles or moves).
-// 2. Streams the real accretion-disk & photon-ring fibers in continuous Keplerian differential
-//    rotation using dual-phase seamless flow-map advection (inner rings spin faster than outer).
+// 2. Renders unmistakable, continuously swirling logarithmic-spiral turbulent plasma clouds
+//    and advected accretion-ring fibers with Keplerian differential rotation (inner rings spin
+//    faster than outer rings), seam-free across 360 degrees.
 // 3. Applies real-time gravitational lensing & frame-dragging distortion to nearby stars
-//    driven by the rotating rings.
+//    driven by the spinning rings.
 const FRAGMENT_SHADER = `
 precision highp float;
 
@@ -32,10 +33,10 @@ uniform float uMotionEnabled;
 
 varying vec2 vScreenUv;
 
-// Smooth 2D value noise for relativistic plasma filaments
+// Smooth 2D value noise + 4-octave turbulent fBM
 float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.53);
   return fract(p.x * p.y);
 }
 
@@ -48,6 +49,31 @@ float vnoise(vec2 p) {
   float c = hash21(i + vec2(0.0, 1.0));
   float d = hash21(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float amp = 0.52;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    v += amp * vnoise(p);
+    p = rot * p * 2.07 + vec2(13.1, 7.7);
+    amp *= 0.5;
+  }
+  return v;
+}
+
+// Seamless 360-degree logarithmic spiral turbulence (zero seam at +-PI)
+float spiralTurbulence(float angle, float radius, float spiralTightness, float spinOffset, float radialFreq) {
+  float a1 = angle + spiralTightness * log(max(radius, 0.03)) - spinOffset;
+  vec2 q1 = vec2(cos(a1), sin(a1)) * (1.8 + radius * radialFreq);
+  float n1 = fbm(q1);
+
+  float a2 = angle * 2.0 + (spiralTightness * 1.35) * log(max(radius, 0.03)) - spinOffset * 1.45;
+  vec2 q2 = vec2(cos(a2), sin(a2)) * (2.6 + radius * radialFreq * 1.45) + vec2(n1 * 1.35, -n1 * 0.95);
+  float n2 = fbm(q2);
+
+  return clamp(n1 * 0.45 + n2 * 0.55, 0.0, 1.0);
 }
 
 // Compute exact object-cover object-center UV mapping
@@ -87,86 +113,103 @@ void main() {
     -rel.x * st + rel.y * ct
   );
 
-  // Elliptical disk distance (wide sweeping arms, thin vertical cross-section)
+  // Elliptical disk coordinates (wide sweeping arms, thin oblique plane)
   vec2 ellipCoord = vec2(diskPos.x, diskPos.y * 3.85);
   float rEllip = length(ellipCoord);
+  float diskAngle = atan(ellipCoord.y, ellipCoord.x);
 
-  // Tangent direction along the tilted elliptical accretion disk (counter-clockwise orbital flow)
+  // Tangent direction along the tilted elliptical accretion disk
   vec2 ellipTanLocal = normalize(vec2(-ellipCoord.y / 3.85, ellipCoord.x * 3.85) + vec2(1e-5));
   vec2 ellipTan = vec2(
     ellipTanLocal.x * ct - ellipTanLocal.y * st,
     ellipTanLocal.x * st + ellipTanLocal.y * ct
   );
 
-  // Tangent direction along the circular gravitational-lensing photon halo
+  // Tangent direction along the circular gravitationally-lensed photon halo
   vec2 circTan = normalize(vec2(-rel.y, rel.x) + vec2(1e-5));
 
-  // Blend smoothly between elliptical disk flow (in the flat equatorial plane)
-  // and circular photon-ring flow (around the upper/lower lensed arcs)
-  float equatorialWeight = exp(-pow(diskPos.y / 0.085, 2.0)) * smoothstep(rHorizon * 0.72, rHorizon * 1.15, abs(diskPos.x));
-  vec2 flowDir = normalize(mix(circTan, ellipTan, clamp(equatorialWeight, 0.0, 0.85)));
-
-  // Convert flow direction back to UV space
+  // Smoothly blend equatorial disk flow and circular lensed-arch flow
+  float equatorialWeight = exp(-pow(diskPos.y / 0.095, 2.0)) * smoothstep(rHorizon * 0.65, rHorizon * 1.12, abs(diskPos.x));
+  vec2 flowDir = normalize(mix(circTan, ellipTan, clamp(equatorialWeight, 0.0, 0.88)));
   vec2 flowUvDir = vec2(flowDir.x / imgAspect, flowDir.y);
 
-  // Base un-distorted sample to identify ring luminance/darkness accurately
+  // Base sample to identify the real photographic accretion disk & lensed halo
   vec3 baseCol = texture2D(uTexture, clamp(imgUv, 0.001, 0.999)).rgb;
   float baseLum = dot(baseCol, vec3(0.299, 0.587, 0.114));
-
-  // Ring presence mask (strictly outside the stationary dark core, except the front equatorial beam)
   float diskSignal = mix(baseLum, 1.0 - baseLum, uIsLight);
-  float outsideCore = smoothstep(rHorizon * 0.90, rHorizon * 1.06, r);
-  float frontBeamMask = exp(-pow((diskPos.y + 0.006) / 0.028, 2.0)) * smoothstep(0.0, 0.25, diskSignal);
+
+  // Masks: strictly outside the stationary jet-black event horizon, except the front crossing beam
+  float outsideCore = smoothstep(rHorizon * 0.92, rHorizon * 1.05, r);
+  float frontBeamMask = exp(-pow((diskPos.y + 0.006) / 0.026, 2.0)) * smoothstep(0.08, 0.35, diskSignal);
   float ringZone = clamp(max(outsideCore, frontBeamMask), 0.0, 1.0);
-  float radialEnvelope = smoothstep(0.66, 0.14, rEllip) * smoothstep(0.06, 0.30, diskSignal);
+  float radialEnvelope = smoothstep(0.68, 0.13, rEllip) * smoothstep(0.05, 0.28, diskSignal);
   float ringMask = ringZone * radialEnvelope;
 
-  // Keplerian differential angular speed: inner rings orbit visibly faster than outer rings
-  float keplerSpeed = clamp(0.115 / pow(max(r, rHorizon * 0.95), 0.85), 0.12, 0.72);
-  float tFlow = uTime * 0.34 * uMotionEnabled;
+  // Keplerian differential angular speed (inner rings orbit visibly faster than outer bands)
+  float keplerEq = 0.52 + 0.78 / pow(max(rEllip, 0.08) + 0.06, 0.75);
+  float keplerHalo = 0.45 + 0.62 / pow(max(r, 0.09) + 0.05, 0.7);
+  float t = uTime * uMotionEnabled;
 
-  // Dual-phase seamless flow-map advection along the real ring fibers
-  float phase0 = fract(tFlow);
-  float phase1 = fract(tFlow + 0.5);
+  // 1) Dual-phase seamless flow-map advection streaming the real photographic ring fibers
+  float flowCycle = t * 0.42;
+  float phase0 = fract(flowCycle);
+  float phase1 = fract(flowCycle + 0.5);
   float flowBlend = abs(2.0 * phase0 - 1.0);
 
-  float flowAmp = 0.022 * keplerSpeed * ringMask * uMotionEnabled;
+  float flowAmp = 0.068 * clamp(keplerEq * 0.26, 0.18, 0.85) * ringMask * uMotionEnabled;
   vec2 uvFlow0 = imgUv - flowUvDir * ((phase0 - 0.5) * flowAmp);
   vec2 uvFlow1 = imgUv - flowUvDir * ((phase1 - 0.5) * flowAmp);
 
-  // Gravitational lensing & frame-dragging distortion of nearby stars driven by the spinning rings:
-  // Active in the surrounding starfield outside the event horizon, peaking near the rings and fading outward.
-  float starZone = smoothstep(rHorizon * 1.05, rHorizon * 1.32, r) * (1.0 - smoothstep(0.32, 0.62, r));
-  float starOnly = starZone * (1.0 - clamp(ringMask * 1.35, 0.0, 0.85));
-  float ringWave = sin(theta * 3.0 - uTime * 1.45 * uMotionEnabled + 8.5 / max(r, 0.14));
-  float ringWave2 = cos(theta * 5.0 - uTime * 2.15 * uMotionEnabled - 6.0 / max(r, 0.14));
+  // 2) Gravitational lensing & frame-dragging distortion of nearby stars driven by the spinning rings
+  float starZone = smoothstep(rHorizon * 1.04, rHorizon * 1.30, r) * (1.0 - smoothstep(0.30, 0.64, r));
+  float starOnly = starZone * (1.0 - clamp(ringMask * 1.25, 0.0, 0.82));
+  float ringWave1 = sin(theta * 3.0 - t * 1.85 + 9.0 / max(r, 0.13));
+  float ringWave2 = cos(theta * 5.0 - t * 2.55 - 6.5 / max(r, 0.13));
 
-  // Tangential Einstein-arc stretch + radial gravitational ripple near the rotating rings
   vec2 radialUvDir = normalize(rel + vec2(1e-5));
   radialUvDir = vec2(radialUvDir.x / imgAspect, radialUvDir.y);
-  float lensStrength = (0.0085 / pow(max(r / rHorizon, 1.05), 1.65)) * starOnly * uMotionEnabled;
+  float lensStrength = (0.0115 / pow(max(r / rHorizon, 1.04), 1.55)) * starOnly * uMotionEnabled;
   vec2 starDistortUv =
-    flowUvDir * (lensStrength * (1.35 + 0.65 * ringWave)) +
-    radialUvDir * (lensStrength * 0.55 * ringWave2);
+    flowUvDir * (lensStrength * (1.45 + 0.75 * ringWave1)) +
+    radialUvDir * (lensStrength * 0.60 * ringWave2);
 
   vec3 col0 = texture2D(uTexture, clamp(uvFlow0 + starDistortUv, 0.001, 0.999)).rgb;
   vec3 col1 = texture2D(uTexture, clamp(uvFlow1 + starDistortUv, 0.001, 0.999)).rgb;
   vec3 finalCol = mix(col0, col1, flowBlend);
 
-  // Subtle relativistic plasma filament sheen orbiting along the rings (Keplerian differential spin)
-  float orbitalAngle = theta - uTime * (0.42 + 0.55 * keplerSpeed) * uMotionEnabled;
-  float n1 = vnoise(vec2(orbitalAngle * 4.5, r * 28.0));
-  float n2 = vnoise(vec2(orbitalAngle * 9.0 - uTime * 0.45 * uMotionEnabled, rEllip * 34.0));
-  float filament = (n1 * 0.6 + n2 * 0.4 - 0.5) * 2.0;
+  // 3) Unmistakable swirling spiral plasma clouds & turbulent bands orbiting in real time
+  float eqSwirl = spiralTurbulence(diskAngle, rEllip, 4.6, t * keplerEq * 0.58, 7.5);
+  float haloSwirl = spiralTurbulence(theta, r, 3.8, t * keplerHalo * 0.52, 8.5);
+  float swirlField = mix(haloSwirl, eqSwirl, clamp(equatorialWeight * 1.15, 0.0, 1.0));
 
-  // Modulate brightness subtly along the flowing plasma streams without changing the palette
-  float sheenAmt = filament * 0.11 * ringMask * uMotionEnabled;
+  // Crisp contrasty plasma wisps (bright streams & dark dust lanes sweeping around the core)
+  float plasmaBands = smoothstep(0.24, 0.78, swirlField) * 2.0 - 1.0;
+
+  // Inner photon-ring relativistic pulse (very subtle living shimmer right on the razor-thin ring)
+  float photonRing = exp(-pow((r - rHorizon * 1.01) / 0.011, 2.0));
+  float photonShimmer = sin(theta * 2.0 - t * 1.6) * 0.5 + 0.5;
+
+  // Apply swirling plasma bands & photon shimmer respecting each theme's exact palette
+  float bandStrength = 0.34 * ringMask * uMotionEnabled;
   if (uIsLight > 0.5) {
-    // In Light Mode, deepen/brighten the obsidian-cobalt ring bands subtly
-    finalCol = clamp(finalCol + vec3(sheenAmt * 0.85, sheenAmt * 0.92, sheenAmt * 1.08), 0.0, 1.0);
+    // Light Mode: swirling deep obsidian, cobalt & crisp silver-white clouds inside the rings
+    vec3 lightShift = vec3(
+      plasmaBands * bandStrength * 0.85,
+      plasmaBands * bandStrength * 0.92,
+      plasmaBands * bandStrength * 1.08
+    );
+    // Subtle dark-cobalt crispness on the spinning photon ring
+    vec3 photonTint = vec3(-0.08, -0.06, 0.04) * photonRing * photonShimmer * uMotionEnabled;
+    finalCol = clamp(finalCol + lightShift + photonTint, 0.0, 1.0);
   } else {
-    // In Dark Mode, add subtle golden-silver-cobalt relativistic shimmer & slight contrast boost
-    finalCol = clamp((finalCol - 0.5) * 1.08 + 0.5 + vec3(sheenAmt * 1.05, sheenAmt * 1.0, sheenAmt * 0.95), 0.0, 1.0);
+    // Dark Mode: blazing silver-gold-cobalt swirling plasma clouds & glowing photon ring
+    vec3 darkBase = clamp((finalCol - 0.5) * 1.08 + 0.5, 0.0, 1.0);
+    // Warm inner core plasma -> cool cobalt outer spiral wisps
+    float innerHeat = smoothstep(0.36, 0.13, r);
+    vec3 plasmaTint = mix(vec3(0.84, 0.90, 1.14), vec3(1.10, 1.03, 0.92), innerHeat);
+    vec3 darkShift = plasmaTint * (plasmaBands * bandStrength);
+    vec3 photonGlow = vec3(0.18, 0.17, 0.15) * photonRing * (0.45 + 0.55 * photonShimmer) * uMotionEnabled;
+    finalCol = clamp(darkBase + darkShift + photonGlow, 0.0, 1.0);
   }
 
   gl_FragColor = vec4(finalCol, 1.0);
