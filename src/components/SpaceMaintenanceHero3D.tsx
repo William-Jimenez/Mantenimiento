@@ -671,7 +671,9 @@ export function SpaceMaintenanceHero3D({
     }
 
     const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const baseStarPositions = new Float32Array(starPositions);
+    const starPosAttr = new THREE.BufferAttribute(starPositions, 3);
+    starGeo.setAttribute('position', starPosAttr);
     starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
     const starMat = new THREE.PointsMaterial({
       size: isLight ? 0.06 : 0.055,
@@ -1119,9 +1121,47 @@ export function SpaceMaintenanceHero3D({
         elapsed += dt;
         dustCloud.rotation.y += dt * 0.04;
         dustCloud.rotation.z += dt * 0.012;
-        starfield.rotation.y += dt * 0.006;
-        starfield.rotation.x += dt * 0.002;
-        // Autonomous gentle cosmic drift (independent of mouse movement)
+
+        // Autonomous stellar drift + gravitational lensing & frame-dragging distortion
+        // for stars passing near the black hole's rotating rings (no mouse reaction)
+        const bhX = 3.2;
+        const bhY = 0.25;
+        const posArr = starPosAttr.array as Float32Array;
+        for (let i = 0; i < starCount; i++) {
+          const i3 = i * 3;
+          // Gentle natural horizontal/vertical cosmic drift wrapping seamlessly
+          let sx = baseStarPositions[i3] + elapsed * 0.055;
+          if (sx > 17) sx -= 34;
+          let sy = baseStarPositions[i3 + 1] + elapsed * 0.014;
+          if (sy > 10) sy -= 20;
+          const sz = baseStarPositions[i3 + 2];
+
+          const dx = sx - bhX;
+          const dy = sy - bhY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 6.0) {
+            const safeDist = Math.max(dist, 0.85);
+            const theta = Math.atan2(dy, dx);
+            const falloff = (1.0 - dist / 6.0) * (1.0 - dist / 6.0);
+            // Einstein radial deflection + swirling frame-dragging driven by the spinning rings
+            const ringPhase = Math.sin(theta * 3.0 - elapsed * 1.45 + 6.0 / safeDist);
+            const radialPush = (0.72 / safeDist) * falloff * (1.0 + 0.28 * ringPhase);
+            const swirlTangential = (0.58 / safeDist) * falloff * (1.15 + 0.55 * ringPhase);
+            const ux = dx / safeDist;
+            const uy = dy / safeDist;
+            // Tangential unit vector (-uy, ux) follows the counter-clockwise accretion spin
+            sx += ux * radialPush - uy * swirlTangential;
+            sy += uy * radialPush + ux * swirlTangential;
+          }
+
+          posArr[i3] = sx;
+          posArr[i3 + 1] = sy;
+          posArr[i3 + 2] = sz;
+        }
+        starPosAttr.needsUpdate = true;
+
+        // Autonomous gentle cosmic drift for orbiting 3D tools (independent of mouse movement)
         orbitalRig.rotation.y = Math.cos(elapsed * 0.14) * 0.04;
         orbitalRig.rotation.x = 0.22 + Math.sin(elapsed * 0.18) * 0.03;
       }

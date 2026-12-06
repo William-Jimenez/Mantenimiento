@@ -24,6 +24,7 @@ import {
 } from '../components/CommonUI';
 import { ThemeLanguageControls } from '../components/ThemeLanguageControls';
 import { ServiceScrollNarrative } from '../components/ServiceScrollNarrative';
+import { BlackHoleBackgroundCanvas } from '../components/BlackHoleBackgroundCanvas';
 import { CampoRegistro, validarDatosRegistro } from '../services/domainRules';
 import { containsXssOrInjectionPattern, sanitizePlainText } from '../services/inputSanitizer';
 
@@ -357,27 +358,13 @@ export function LoginScreen() {
           isLightTheme ? 'bg-[#ffffff] text-[#171721]' : 'bg-[#171721] text-[#ededf3]'
         }`}
       >
-        {/* Outer Space Photographic Layer (crisp black hole with autonomous cosmic motion & scroll parallax) */}
+        {/* Outer Space Photographic Layer (stationary event horizon, rotating Keplerian accretion rings & star lensing) */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <motion.div
             style={{ y: heroBgY, scale: heroBgScale }}
             className="w-full h-full will-change-transform"
           >
-            {isLightTheme ? (
-              /* Pure-White Cosmic Space with Natural High-Contrast Black Hole */
-              <img
-                src="/assets/hero-space-white.jpg?v=5"
-                alt=""
-                className="w-full h-full object-cover object-center opacity-100 animate-blackhole-drift will-change-transform"
-              />
-            ) : (
-              /* Deep-Space High-Contrast Black Hole (full sharpness and glowing accretion disk) */
-              <img
-                src="/assets/hero-space-blackhole.jpg"
-                alt=""
-                className="w-full h-full object-cover object-center opacity-100 contrast-[1.08] animate-blackhole-drift will-change-transform"
-              />
-            )}
+            <BlackHoleBackgroundCanvas isLightTheme={isLightTheme} />
           </motion.div>
           <div
             className="absolute inset-x-0 bottom-0 h-[180px]"
