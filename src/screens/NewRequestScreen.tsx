@@ -245,7 +245,7 @@ export function NewRequestScreen() {
   const descLen = descripcion.trim().length;
 
   return (
-    <section className="max-w-[900px] space-y-8">
+    <section className="max-w-[880px] w-full mx-auto space-y-9">
       <PageHeader
         backAction={
           <GhostButton onClick={handleCancelClick} className="-ml-3">
@@ -282,7 +282,7 @@ export function NewRequestScreen() {
           }
         />
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-8" noValidate>
           <div
             aria-hidden="true"
             style={{
@@ -308,14 +308,14 @@ export function NewRequestScreen() {
           </div>
           {/* Step 1 (Admin only, RC-03): Solicitante */}
           {isAdmin && (
-            <SurfaceCard className="space-y-4">
+            <SurfaceCard className="space-y-5">
               <FieldLabel htmlFor="solicitante-buscar" required>
                 Empleado solicitante
               </FieldLabel>
 
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -361,12 +361,12 @@ export function NewRequestScreen() {
           )}
 
           {/* Step 2: Recurso activo con filtro por tipo */}
-          <SurfaceCard className="space-y-4">
+          <SurfaceCard className="space-y-5">
             <FieldLabel htmlFor="recurso-buscar" required>
               Recurso afectado
             </FieldLabel>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <FilterChip active={tipoFiltro === 0} onClick={() => setTipoFiltro(0)}>
                 Todos los tipos
               </FilterChip>
@@ -383,7 +383,7 @@ export function NewRequestScreen() {
 
             <div className="relative">
               <Search
-                className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -396,9 +396,9 @@ export function NewRequestScreen() {
               />
             </div>
 
-            <div className="max-h-[260px] overflow-y-auto border border-[var(--border-subtle)] rounded-[12px] bg-[var(--bg-canvas)] divide-y divide-[var(--border-subtle)]">
+            <div className="scroll-pane-elegant max-h-[280px] overflow-y-auto border border-[var(--border-subtle)] rounded-[14px] bg-[var(--bg-canvas)] divide-y divide-[var(--border-subtle)]">
               {recursosFiltrados.length === 0 ? (
-                <p className="p-4 text-[14px] text-[var(--text-muted)]">
+                <p className="p-5 text-[14px] text-[var(--text-muted)]">
                   No hay recursos activos que coincidan con la búsqueda.
                 </p>
               ) : (
@@ -414,7 +414,7 @@ export function NewRequestScreen() {
                         setRecursoId(rec.id);
                         setErroresCampo((prev) => ({ ...prev, recursoId: '' }));
                       }}
-                      className={`w-full text-left px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors duration-150 ${
+                      className={`w-full text-left px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition-colors duration-150 ${
                         selected
                           ? 'bg-[var(--bg-subtle)]'
                           : 'hover:bg-[var(--bg-surface)]'
@@ -450,8 +450,8 @@ export function NewRequestScreen() {
           </SurfaceCard>
 
           {/* Step 3: Descripción */}
-          <SurfaceCard className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <SurfaceCard className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <FieldLabel htmlFor="solicitud-desc" required>
                 Descripción del problema
               </FieldLabel>
@@ -483,8 +483,8 @@ export function NewRequestScreen() {
           </SurfaceCard>
 
           {/* Step 4: Evidencias */}
-          <SurfaceCard className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <SurfaceCard className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <FieldLabel htmlFor="evidencias-input">Evidencias (opcional)</FieldLabel>
               <span className="text-[12px] font-mono-code text-[var(--text-muted)]">
                 Fotos: {fotosActuales}/{MAX_FOTOS} (JPEG/PNG, máx. 5 MB) · PDF: {pdfsActuales}/
@@ -595,7 +595,7 @@ export function NewRequestScreen() {
             </AlertBanner>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
             <PrimaryButton type="submit" loading={submitting}>
               {submitting ? 'Enviando…' : 'Enviar solicitud'}
             </PrimaryButton>

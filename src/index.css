@@ -470,6 +470,74 @@ svg.lucide.h-8 {
   height: 2rem;
 }
 
+/* ==========================================================================
+   MERCURY REFINED CUSTOM SCROLLBARS (GLOBAL & INNER SCROLL PANES)
+   ========================================================================== */
+:root,
+html[data-theme="dark"],
+html.theme-dark {
+  --scrollbar-thumb: rgba(195, 195, 204, 0.24);
+  --scrollbar-thumb-hover: rgba(82, 102, 235, 0.72);
+  --scrollbar-thumb-active: rgba(82, 102, 235, 0.92);
+  --scrollbar-track: transparent;
+}
+
+html[data-theme="light"],
+html.theme-light {
+  --scrollbar-thumb: rgba(23, 23, 33, 0.22);
+  --scrollbar-thumb-hover: rgba(82, 102, 235, 0.68);
+  --scrollbar-thumb-active: rgba(82, 102, 235, 0.88);
+  --scrollbar-track: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color 180ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scroll-pane-elegant {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.scroll-pane-elegant::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-pane-elegant::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+}
+
 /* Reduced Motion Compliance (WCAG 2.2) */
 @media (prefers-reduced-motion: reduce) {
   html {
