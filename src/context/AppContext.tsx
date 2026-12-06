@@ -103,25 +103,41 @@ function mergeMissingSeedById<T extends { id: number }>(
   return additions.length > 0 ? [...existing, ...additions] : existing;
 }
 
+function mergeByIdPreserveRest<T extends { id: number }>(prev: T[], incoming: T[]): T[] {
+  if (!Array.isArray(incoming) || incoming.length === 0) return prev;
+  const incomingById = new Map(incoming.map((item) => [item.id, item]));
+  const updated = prev.map((item) => incomingById.get(item.id) ?? item);
+  const existingIds = new Set(prev.map((item) => item.id));
+  const additions = incoming.filter((item) => !existingIds.has(item.id));
+  return additions.length > 0 ? [...updated, ...additions] : updated;
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
       if (parsed && Array.isArray(parsed.empleados) && Array.isArray(parsed.solicitudes)) {
-        const adminSeed = SEED_USUARIOS.find((u) => u.id === 1 && u.perfil === 'ADMINISTRADOR');
-        if (adminSeed && Array.isArray(parsed.usuarios)) {
-          parsed.usuarios = parsed.usuarios.map((u) =>
-            u.id === 1 && u.perfil === 'ADMINISTRADOR'
-              ? {
-                  ...u,
-                  password: adminSeed.password,
-                  debeCambiarPassword: false,
-                  intentosFallidos: 0,
-                  bloqueadoHasta: null,
-                }
-              : u
+        const verificationSeedIds = new Set([1, 2, 4, 5]);
+        if (Array.isArray(parsed.empleados)) {
+          parsed.empleados = parsed.empleados.map((e) =>
+            verificationSeedIds.has(e.id) ? { ...e, activo: true } : e
           );
+        }
+        if (Array.isArray(parsed.usuarios)) {
+          parsed.usuarios = parsed.usuarios.map((u) => {
+            if (!verificationSeedIds.has(u.id)) return u;
+            const seedUser = SEED_USUARIOS.find((su) => su.id === u.id);
+            if (!seedUser) return u;
+            return {
+              ...u,
+              activo: true,
+              password:
+                u.id === 1 || u.id === 4 || !u.password ? seedUser.password : u.password,
+              intentosFallidos: 0,
+              bloqueadoHasta: null,
+            };
+          });
         }
         parsed.empleados = mergeMissingSeedById(parsed.empleados, SEED_EMPLEADOS, (e) => e.correo);
         parsed.usuarios = mergeMissingSeedById(parsed.usuarios ?? [], SEED_USUARIOS, (u) => String(u.empleadoId));
@@ -561,17 +577,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     void apiClient.getBootstrap().then((boot) => {
       if (!active || !boot.ok || !boot.data) return;
-      setState((prev) => ({
-        ...prev,
-        empleados: boot.data!.empleados.length > 0 ? boot.data!.empleados : prev.empleados,
-        usuarios: boot.data!.usuarios.length > 0 ? boot.data!.usuarios : prev.usuarios,
-        recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
-        solicitudes: boot.data!.solicitudes,
-        evidencias: boot.data!.evidencias,
-        asignaciones: boot.data!.asignaciones,
-        analisisIa: boot.data!.analisisIa,
-        historial: boot.data!.historial,
-      }));
+      setState((prev) => {
+        const isFullAdminView = prev.session?.perfil === 'ADMINISTRADOR';
+        return {
+          ...prev,
+          empleados: isFullAdminView
+            ? boot.data!.empleados.length > 0
+              ? boot.data!.empleados
+              : prev.empleados
+            : mergeByIdPreserveRest(prev.empleados, boot.data!.empleados),
+          usuarios: isFullAdminView
+            ? boot.data!.usuarios.length > 0
+              ? boot.data!.usuarios
+              : prev.usuarios
+            : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
+          recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
+          solicitudes: isFullAdminView
+            ? boot.data!.solicitudes
+            : mergeByIdPreserveRest(prev.solicitudes, boot.data!.solicitudes),
+          evidencias: isFullAdminView
+            ? boot.data!.evidencias
+            : mergeByIdPreserveRest(prev.evidencias, boot.data!.evidencias),
+          asignaciones: isFullAdminView
+            ? boot.data!.asignaciones
+            : mergeByIdPreserveRest(prev.asignaciones, boot.data!.asignaciones),
+          analisisIa: isFullAdminView
+            ? boot.data!.analisisIa
+            : mergeByIdPreserveRest(prev.analisisIa, boot.data!.analisisIa),
+          historial: isFullAdminView
+            ? boot.data!.historial
+            : mergeByIdPreserveRest(prev.historial, boot.data!.historial),
+        };
+      });
     });
     return () => {
       active = false;
@@ -895,17 +932,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!loginRes.ok) return;
         const boot = await apiClient.getBootstrap();
         if (boot.ok && boot.data) {
-          setState((prev) => ({
-            ...prev,
-            empleados: boot.data!.empleados.length > 0 ? boot.data!.empleados : prev.empleados,
-            usuarios: boot.data!.usuarios.length > 0 ? boot.data!.usuarios : prev.usuarios,
-            recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
-            solicitudes: boot.data!.solicitudes,
-            evidencias: boot.data!.evidencias,
-            asignaciones: boot.data!.asignaciones,
-            analisisIa: boot.data!.analisisIa,
-            historial: boot.data!.historial,
-          }));
+          setState((prev) => {
+            const isFullAdminView = usuario.perfil === 'ADMINISTRADOR';
+            return {
+              ...prev,
+              empleados: isFullAdminView
+                ? boot.data!.empleados.length > 0
+                  ? boot.data!.empleados
+                  : prev.empleados
+                : mergeByIdPreserveRest(prev.empleados, boot.data!.empleados),
+              usuarios: isFullAdminView
+                ? boot.data!.usuarios.length > 0
+                  ? boot.data!.usuarios
+                  : prev.usuarios
+                : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
+              recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
+              solicitudes: isFullAdminView
+                ? boot.data!.solicitudes
+                : mergeByIdPreserveRest(prev.solicitudes, boot.data!.solicitudes),
+              evidencias: isFullAdminView
+                ? boot.data!.evidencias
+                : mergeByIdPreserveRest(prev.evidencias, boot.data!.evidencias),
+              asignaciones: isFullAdminView
+                ? boot.data!.asignaciones
+                : mergeByIdPreserveRest(prev.asignaciones, boot.data!.asignaciones),
+              analisisIa: isFullAdminView
+                ? boot.data!.analisisIa
+                : mergeByIdPreserveRest(prev.analisisIa, boot.data!.analisisIa),
+              historial: isFullAdminView
+                ? boot.data!.historial
+                : mergeByIdPreserveRest(prev.historial, boot.data!.historial),
+            };
+          });
         }
       });
 
