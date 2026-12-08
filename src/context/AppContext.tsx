@@ -758,6 +758,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // If user or employee was deactivated while logged in (User Flow 4.7)
   useEffect(() => {
     if (state.session && (!currentUser || !currentEmpleado)) {
+      apiClient.clearAuthToken();
       setState((prev) => ({ ...prev, session: null }));
       setLoginNotice('Su sesión se cerró porque el usuario fue desactivado.');
       navigate('/login', { replace: true });
@@ -836,6 +837,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!prev.session) return prev;
         const elapsed = Date.now() - prev.session.ultimaActividad;
         if (elapsed >= INACTIVITY_EXPIRE_MS) {
+          apiClient.clearAuthToken();
           setSessionExpiringSoon(false);
           setLoginNotice('Su sesión expiró, inicie sesión de nuevo');
           navigate('/login', { replace: true });
@@ -1015,6 +1017,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
       }));
       setLoginNotice(null);
+
+      // Limpiar cualquier JWT de una sesión anterior antes de autenticar con la API
+      apiClient.clearAuthToken();
 
       // Sincroniza sesión con la API REST y luego hidrata el estado desde PostgreSQL/API
       void apiClient.login(normalized, password).then(async (loginRes) => {
@@ -1884,6 +1889,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }));
 
       pushToast('exito', 'Datos y rol del usuario actualizados.');
+      void apiClient.updateUsuario(usuarioId, {
+        nombres: nombresClean,
+        apellidos: apellidosClean,
+        correo: correoClean,
+        cargo: cargoClean || undefined,
+        perfil: data.perfil,
+        activo: data.activo,
+      });
       return { ok: true };
     },
     [currentUser, state.usuarios, state.empleados, state.asignaciones, state.solicitudes, pushToast]
@@ -1917,6 +1930,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ),
       }));
       pushToast('exito', usr.activo ? 'Usuario desactivado.' : 'Usuario activado.');
+      void apiClient.updateUsuarioEstado(usuarioId, !usr.activo);
       return { ok: true };
     },
     [currentUser, state.usuarios, pushToast]
@@ -1972,6 +1986,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ),
       }));
       pushToast('exito', `Rol actualizado a ${ETIQUETA_PERFIL[perfil]}.`);
+      void apiClient.updateUsuarioRol(usuarioId, perfil);
       return { ok: true };
     },
     [currentUser, state.usuarios, state.empleados, state.asignaciones, state.solicitudes, pushToast]
@@ -2050,6 +2065,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }),
         }));
         pushToast('exito', 'Recurso actualizado.');
+        void apiClient.updateRecurso(data.id, {
+          codigo: codigoClean,
+          nombre: data.nombre.trim(),
+          tipoRecursoId: data.tipoRecursoId,
+          ubicacion: data.ubicacion.trim(),
+          descripcion: data.descripcion.trim(),
+          activo: data.activo,
+        });
         return { ok: true, data: updated };
       }
 
@@ -2124,6 +2147,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         recursos: prev.recursos.filter((r) => r.id !== recursoId),
       }));
       pushToast('exito', 'Recurso eliminado.');
+      void apiClient.deleteRecurso(recursoId);
       return { ok: true };
     },
     [currentUser, state.recursos, state.solicitudes, pushToast]
@@ -2338,13 +2362,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }));
 
       pushToast('exito', `Solicitud ${nuevaSolicitud.codigo} registrada.`);
-      void apiClient.createSolicitud({
-        recursoId: nuevaSolicitud.recursoId,
-        descripcion: nuevaSolicitud.descripcion,
-        solicitanteId: nuevaSolicitud.solicitanteId,
-        categoriaId: nuevaSolicitud.categoriaId,
-        prioridadId: nuevaSolicitud.prioridadId,
-      });
+      void apiClient
+        .createSolicitud({
+          recursoId: nuevaSolicitud.recursoId,
+          descripcion: nuevaSolicitud.descripcion,
+          solicitanteId: nuevaSolicitud.solicitanteId,
+          categoriaId: nuevaSolicitud.categoriaId,
+          prioridadId: nuevaSolicitud.prioridadId,
+        })
+        .then(async (res) => {
+          const targetId = res.ok && res.data?.id ? res.data.id : nuevaSolicitud.id;
+          for (const arc of input.archivos) {
+            await apiClient.uploadEvidencia(targetId, {
+              tipo: arc.tipo,
+              nombreOriginal: arc.nombreOriginal,
+              tipoMime: arc.tipoMime,
+              tamanoBytes: arc.tamanoBytes,
+              dataUrl: arc.dataUrl,
+            });
+          }
+        });
       return { ok: true, data: nuevaSolicitud };
     },
     [
@@ -2426,6 +2463,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         evidencias: [...prev.evidencias, ...nuevas],
       }));
       pushToast('exito', `${nuevas.length} evidencia(s) adjuntada(s).`);
+      for (const arc of archivos) {
+        void apiClient.uploadEvidencia(solicitudId, {
+          tipo: arc.tipo,
+          nombreOriginal: arc.nombreOriginal,
+          tipoMime: arc.tipoMime,
+          tamanoBytes: arc.tamanoBytes,
+          dataUrl: arc.dataUrl,
+        });
+      }
       return { ok: true };
     },
     [currentUser, currentEmpleado, state.solicitudes, state.asignaciones, state.evidencias, pushToast]
@@ -2872,6 +2918,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetDemoData = useCallback(() => {
+    apiClient.clearAuthToken();
     localStorage.removeItem(STORAGE_KEY);
     setState({
       empleados: SEED_EMPLEADOS,

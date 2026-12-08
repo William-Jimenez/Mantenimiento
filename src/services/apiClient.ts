@@ -41,26 +41,36 @@ export class MaintenanceApiClient {
 
   setAuthToken(token: string | null): void {
     this.memoryToken = token;
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      try {
-        if (token) {
-          window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-        } else {
-          window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      for (const storage of [window.localStorage, window.sessionStorage]) {
+        if (!storage) continue;
+        try {
+          if (token) {
+            storage.setItem(TOKEN_STORAGE_KEY, token);
+          } else {
+            storage.removeItem(TOKEN_STORAGE_KEY);
+          }
+        } catch {
+          // Ignorar errores de almacenamiento en entornos restringidos
         }
-      } catch {
-        // Ignorar errores de almacenamiento en entornos restringidos
       }
     }
   }
 
   getAuthToken(): string | null {
     if (this.memoryToken) return this.memoryToken;
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      try {
-        return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
-      } catch {
-        return null;
+    if (typeof window !== 'undefined') {
+      for (const storage of [window.localStorage, window.sessionStorage]) {
+        if (!storage) continue;
+        try {
+          const stored = storage.getItem(TOKEN_STORAGE_KEY);
+          if (stored) {
+            this.memoryToken = stored;
+            return stored;
+          }
+        } catch {
+          // Ignorar errores de almacenamiento
+        }
       }
     }
     return null;
@@ -357,6 +367,20 @@ export class MaintenanceApiClient {
     activo?: boolean;
   }) {
     return this.request<Usuario>('POST', '/api/admin/usuarios', payload);
+  }
+
+  async updateUsuario(
+    id: number,
+    payload: Partial<{
+      nombres: string;
+      apellidos: string;
+      correo: string;
+      cargo: string;
+      perfil: PerfilUsuario;
+      activo: boolean;
+    }>
+  ) {
+    return this.request<Usuario>('PUT', `/api/admin/usuarios/${id}`, payload);
   }
 
   async updateUsuarioRol(id: number, perfil: PerfilUsuario) {

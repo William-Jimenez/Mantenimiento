@@ -546,6 +546,63 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     });
     assert.equal(replayRes.status, 403);
   });
+
+  it('protege el snapshot de persistencia ante fallo de hidratación y sincroniza edición de usuario y motivoReasignacion vía apiClient', async () => {
+    // 1. Archivo de snapshot corrupto NO debe ser sobrescrito con datos semilla al fallar hydrate()
+    const corruptFile = path.join(process.cwd(), '.tmp-corrupt-persistence-test.json');
+    const rawCorrupt = '{corrupted_json_snapshot_do_not_overwrite';
+    try {
+      fs.writeFileSync(corruptFile, rawCorrupt, 'utf-8');
+      const store = createInitialBackendStore();
+      const persistence = createStorePersistence({ databaseUrl: '', filePath: corruptFile });
+      await persistence.hydrate(store);
+      await persistence.persist(store);
+      await persistence.close();
+      assert.equal(
+        fs.readFileSync(corruptFile, 'utf-8'),
+        rawCorrupt,
+        'Un snapshot corrupto o no hidratado nunca debe sobrescribirse con datos semilla'
+      );
+    } finally {
+      if (fs.existsSync(corruptFile)) fs.unlinkSync(corruptFile);
+    }
+
+    // 2. apiClient.updateUsuario sincroniza cambios de usuario con PUT /api/admin/usuarios/:id
+    const adminClient = new MaintenanceApiClient(baseUrl);
+    const loginRes = await adminClient.login('admin@empresa.com', 'admin12345');
+    assert.equal(loginRes.ok, true);
+
+    const updRes = await adminClient.updateUsuario(3, {
+      cargo: 'Técnica Senior Infraestructura TI',
+    });
+    assert.equal(updRes.ok, true);
+    const bootAfter = await adminClient.getBootstrap();
+    assert.equal(bootAfter.ok, true);
+    assert.ok(
+      bootAfter.data?.empleados.some((e) => e.cargo === 'Técnica Senior Infraestructura TI')
+    );
+
+    // 3. apiClient.assignTecnico persiste motivoReasignacion en el backend
+    const createSol = await adminClient.createSolicitud({
+      recursoId: 1,
+      descripcion: 'Prueba de reasignación con motivo persistido en backend.',
+    });
+    assert.equal(createSol.ok, true);
+    const solId = createSol.data!.id;
+    const asig1 = await adminClient.assignTecnico(solId, { tecnicoId: 2 });
+    assert.equal(asig1.ok, true);
+    const asig2 = await adminClient.assignTecnico(solId, {
+      tecnicoId: 3,
+      motivoReasignacion: 'Cambio de turno técnico en planta',
+    });
+    assert.equal(asig2.ok, true);
+    const bootAsig = await adminClient.getBootstrap();
+    assert.ok(
+      bootAsig.data?.asignaciones.some(
+        (a) => a.solicitudId === solId && a.motivoFin === 'Cambio de turno técnico en planta'
+      )
+    );
+  });
 });
 
 describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalización', () => {

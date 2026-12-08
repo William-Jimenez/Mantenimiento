@@ -1435,7 +1435,9 @@ export function createApiApp(
           eraReasignacion = true;
           a.vigente = false;
           a.finalizadaEn = now;
-          a.motivoFin = String(req.body?.motivo ?? '').trim() || 'Reasignación por Administrador';
+          a.motivoFin =
+            String(req.body?.motivoReasignacion ?? req.body?.motivo ?? '').trim() ||
+            'Reasignación por Administrador';
         }
       });
 

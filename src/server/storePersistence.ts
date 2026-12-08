@@ -85,6 +85,7 @@ export function createStorePersistence(options?: {
     });
 
     let writeQueue: Promise<void> = Promise.resolve();
+    let hydrationOk = false;
 
     const ensureTable = async () => {
       await pool.query(`
@@ -97,6 +98,12 @@ export function createStorePersistence(options?: {
     };
 
     const persist = async (store: BackendStore): Promise<void> => {
+      if (!hydrationOk) {
+        console.warn(
+          '[Persistence:PostgreSQL] Escritura bloqueada: la hidratación inicial no completó con éxito (se protege el snapshot existente).'
+        );
+        return;
+      }
       const payload = JSON.stringify(serializeStore(store));
       await pool.query(
         `
@@ -117,6 +124,7 @@ export function createStorePersistence(options?: {
           'SELECT payload FROM app_state_snapshot WHERE id = $1',
           [SNAPSHOT_ROW_ID]
         );
+        hydrationOk = true;
         if (res.rows.length > 0 && res.rows[0]?.payload) {
           copyStoreFields(store, res.rows[0].payload);
           console.log(
@@ -146,8 +154,15 @@ export function createStorePersistence(options?: {
   if (explicitFilePath) {
     const resolvedPath = path.resolve(process.cwd(), explicitFilePath);
     let writeQueue: Promise<void> = Promise.resolve();
+    let hydrationOk = false;
 
     const persist = async (store: BackendStore): Promise<void> => {
+      if (!hydrationOk) {
+        console.warn(
+          `[Persistence:File] Escritura bloqueada sobre ${resolvedPath}: la hidratación inicial falló (se evita sobrescribir el archivo existente).`
+        );
+        return;
+      }
       const dir = path.dirname(resolvedPath);
       fs.mkdirSync(dir, { recursive: true });
       const tmpPath = `${resolvedPath}.tmp`;
@@ -163,12 +178,18 @@ export function createStorePersistence(options?: {
             const raw = fs.readFileSync(resolvedPath, 'utf-8');
             const parsed = JSON.parse(raw) as Partial<BackendStore>;
             copyStoreFields(store, parsed);
+            hydrationOk = true;
             console.log(`[Persistence:File] Estado restaurado desde ${resolvedPath}.`);
             return;
           } catch (err) {
-            console.error('[Persistence:File] Error al leer snapshot; usando semilla inicial:', err);
+            console.error(
+              '[Persistence:File] Error al leer snapshot existente; se bloquean sobrescrituras para evitar pérdida de datos:',
+              err
+            );
+            return;
           }
         }
+        hydrationOk = true;
         await persist(store);
       },
       persist,
