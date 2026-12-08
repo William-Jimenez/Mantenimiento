@@ -22,6 +22,9 @@ import {
   sanitizePlainText,
 } from '../src/services/inputSanitizer';
 import { createStorePersistence } from '../src/server/storePersistence';
+import { mergeBootstrapSolicitudes } from '../src/context/AppContext';
+import { puedeVerSolicitud } from '../src/services/domainRules';
+import { SEED_EMPLEADOS, SEED_SOLICITUDES, SEED_USUARIOS } from '../src/data/seed';
 
 function hexToRelativeLuminance(hex: string): number {
   const clean = hex.replace('#', '');
@@ -377,6 +380,73 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     } finally {
       if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
     }
+  });
+
+  it('conserva visibles todas las solicitudes del rol CLIENTE (semilla y nuevas) tras GET /api/bootstrap sin exponer campos internos ni romper version', async () => {
+    const clientCliente = new MaintenanceApiClient(baseUrl);
+    const loginRes = await clientCliente.login('cliente@empresa.com', 'Cliente2026');
+    assert.equal(loginRes.ok, true);
+
+    // 1. Cliente crea una nueva solicitud propia
+    const createRes = await clientCliente.createSolicitud({
+      recursoId: 1,
+      descripcion: 'Verificación de visibilidad post-bootstrap para cliente autenticado tras recarga.',
+    });
+    assert.equal(createRes.ok, true);
+    const nuevaId = createRes.data!.id;
+
+    // 2. Cliente solicita GET /api/bootstrap (simulando login o recarga de página)
+    const boot = await clientCliente.getBootstrap();
+    assert.equal(boot.ok, true);
+    assert.ok(boot.data && boot.data.solicitudes.length >= 2);
+
+    // 3. Verifica privacidad RBAC en respuesta cruda del API y presencia de version/categoriaId/prioridadId
+    for (const rawSol of boot.data!.solicitudes) {
+      assert.equal('solicitanteId' in rawSol, false);
+      assert.equal('registradaPorUsuarioId' in rawSol, false);
+      assert.equal(typeof rawSol.version, 'number');
+      assert.ok(rawSol.version >= 1);
+      assert.equal('categoriaId' in rawSol, true);
+      assert.equal('prioridadId' in rawSol, true);
+    }
+
+    // 4. Hidrata en el frontend con mergeBootstrapSolicitudes (igual que AppContext)
+    const clienteEmp = SEED_EMPLEADOS.find((e) => e.correo === 'cliente@empresa.com')!;
+    const clienteUsr = SEED_USUARIOS.find((u) => u.empleadoId === clienteEmp.id)!;
+    const hidratadas = mergeBootstrapSolicitudes(
+      SEED_SOLICITUDES,
+      boot.data!.solicitudes,
+      {
+        perfil: 'CLIENTE',
+        empleadoId: clienteEmp.id,
+        usuarioId: clienteUsr.id,
+      }
+    );
+
+    // 5. Todas las solicitudes del cliente (incluyendo la recién creada) siguen siendo visibles con puedeVerSolicitud
+    const visiblesParaCliente = hidratadas.filter((s) =>
+      puedeVerSolicitud(clienteUsr, clienteEmp, s)
+    );
+    assert.ok(visiblesParaCliente.length >= boot.data!.solicitudes.length);
+    const nuevaHidratada = visiblesParaCliente.find((s) => s.id === nuevaId);
+    assert.ok(nuevaHidratada, 'La solicitud recién creada debe seguir visible tras hidratar /api/bootstrap');
+    assert.equal(nuevaHidratada!.solicitanteId, clienteEmp.id);
+    assert.equal(typeof nuevaHidratada!.version, 'number');
+    assert.ok(Number.isFinite(nuevaHidratada!.version));
+
+    // 6. Ninguna solicitud de otro cliente es visible
+    for (const vis of visiblesParaCliente) {
+      assert.equal(vis.solicitanteId, clienteEmp.id);
+    }
+
+    // 7. El cliente puede operar (cancelar) su solicitud hidratada sin version NaN ni error 403/404
+    const cancelRes = await clientCliente.updateSolicitudEstado(nuevaId, {
+      nuevoEstado: 'Cancelada',
+      motivo: 'Cancelación de prueba tras validar visibilidad post-bootstrap.',
+      version: nuevaHidratada!.version,
+    });
+    assert.equal(cancelRes.ok, true);
+    assert.equal(cancelRes.data?.estado, 'Cancelada');
   });
 });
 

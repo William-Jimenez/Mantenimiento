@@ -112,6 +112,69 @@ function mergeByIdPreserveRest<T extends { id: number }>(prev: T[], incoming: T[
   return additions.length > 0 ? [...updated, ...additions] : updated;
 }
 
+/**
+ * Fusiona solicitudes provenientes de GET /api/bootstrap preservando campos locales
+ * que el backend omite por privacidad RBAC para el rol CLIENTE (como solicitanteId
+ * y registradaPorUsuarioId) y garantizando version numérica válida.
+ */
+export function mergeBootstrapSolicitudes(
+  prev: Solicitud[],
+  incoming: Array<Partial<Solicitud> & { id: number }>,
+  sessionContext?: { perfil: PerfilUsuario; empleadoId: number; usuarioId: number } | null
+): Solicitud[] {
+  if (!Array.isArray(incoming) || incoming.length === 0) return prev;
+
+  const prevById = new Map(prev.map((item) => [item.id, item]));
+  const normalizedIncoming = incoming.map((raw) => {
+    const existing = prevById.get(raw.id);
+    const seedMatch = SEED_SOLICITUDES.find((s) => s.id === raw.id || (raw.codigo && s.codigo === raw.codigo));
+    const merged: Solicitud = {
+      ...(seedMatch ?? {}),
+      ...(existing ?? {}),
+      ...raw,
+      solicitanteId:
+        typeof raw.solicitanteId === 'number'
+          ? raw.solicitanteId
+          : typeof existing?.solicitanteId === 'number'
+          ? existing.solicitanteId
+          : typeof seedMatch?.solicitanteId === 'number'
+          ? seedMatch.solicitanteId
+          : sessionContext?.perfil === 'CLIENTE'
+          ? sessionContext.empleadoId
+          : 0,
+      registradaPorUsuarioId:
+        typeof raw.registradaPorUsuarioId === 'number'
+          ? raw.registradaPorUsuarioId
+          : typeof existing?.registradaPorUsuarioId === 'number'
+          ? existing.registradaPorUsuarioId
+          : typeof seedMatch?.registradaPorUsuarioId === 'number'
+          ? seedMatch.registradaPorUsuarioId
+          : sessionContext?.usuarioId ?? 0,
+      categoriaId:
+        raw.categoriaId !== undefined
+          ? raw.categoriaId
+          : existing?.categoriaId ?? seedMatch?.categoriaId ?? null,
+      prioridadId:
+        raw.prioridadId !== undefined
+          ? raw.prioridadId
+          : existing?.prioridadId ?? seedMatch?.prioridadId ?? null,
+      version:
+        typeof raw.version === 'number' && Number.isFinite(raw.version)
+          ? raw.version
+          : typeof existing?.version === 'number' && Number.isFinite(existing.version)
+          ? existing.version
+          : seedMatch?.version ?? 1,
+    } as Solicitud;
+    return merged;
+  });
+
+  if (sessionContext?.perfil === 'ADMINISTRADOR') {
+    return normalizedIncoming;
+  }
+
+  return mergeByIdPreserveRest(prev, normalizedIncoming);
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -142,6 +205,30 @@ function loadInitialState(): PersistedState {
         parsed.empleados = mergeMissingSeedById(parsed.empleados, SEED_EMPLEADOS, (e) => e.correo);
         parsed.usuarios = mergeMissingSeedById(parsed.usuarios ?? [], SEED_USUARIOS, (u) => String(u.empleadoId));
         parsed.recursos = mergeMissingSeedById(parsed.recursos ?? [], SEED_RECURSOS, (r) => r.codigo);
+        // Auto-reparar solicitudes previamente guardadas sin solicitanteId o version (por sanitización anterior de CLIENTE)
+        parsed.solicitudes = parsed.solicitudes.map((sol) => {
+          const seedMatch = SEED_SOLICITUDES.find((s) => s.id === sol.id || s.codigo === sol.codigo);
+          const repairedSolicitanteId =
+            typeof sol.solicitanteId === 'number' && sol.solicitanteId > 0
+              ? sol.solicitanteId
+              : seedMatch?.solicitanteId ??
+                (parsed.session?.perfil === 'CLIENTE' ? parsed.session.empleadoId : 0);
+          const repairedVersion =
+            typeof sol.version === 'number' && Number.isFinite(sol.version)
+              ? sol.version
+              : seedMatch?.version ?? 1;
+          return {
+            ...sol,
+            solicitanteId: repairedSolicitanteId,
+            registradaPorUsuarioId:
+              typeof sol.registradaPorUsuarioId === 'number' && sol.registradaPorUsuarioId > 0
+                ? sol.registradaPorUsuarioId
+                : seedMatch?.registradaPorUsuarioId ?? parsed.session?.usuarioId ?? 0,
+            categoriaId: sol.categoriaId !== undefined ? sol.categoriaId : seedMatch?.categoriaId ?? null,
+            prioridadId: sol.prioridadId !== undefined ? sol.prioridadId : seedMatch?.prioridadId ?? null,
+            version: repairedVersion,
+          };
+        });
         parsed.solicitudes = mergeMissingSeedById(parsed.solicitudes, SEED_SOLICITUDES, (s) => s.codigo);
         parsed.asignaciones = mergeMissingSeedById(parsed.asignaciones ?? [], SEED_ASIGNACIONES);
         parsed.analisisIa = mergeMissingSeedById(parsed.analisisIa ?? [], SEED_ANALISIS_IA);
@@ -592,9 +679,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               : prev.usuarios
             : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
           recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
-          solicitudes: isFullAdminView
-            ? boot.data!.solicitudes
-            : mergeByIdPreserveRest(prev.solicitudes, boot.data!.solicitudes),
+          solicitudes: mergeBootstrapSolicitudes(
+            prev.solicitudes,
+            boot.data!.solicitudes,
+            prev.session
+          ),
           evidencias: isFullAdminView
             ? boot.data!.evidencias
             : mergeByIdPreserveRest(prev.evidencias, boot.data!.evidencias),
@@ -947,9 +1036,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   : prev.usuarios
                 : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
               recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
-              solicitudes: isFullAdminView
-                ? boot.data!.solicitudes
-                : mergeByIdPreserveRest(prev.solicitudes, boot.data!.solicitudes),
+              solicitudes: mergeBootstrapSolicitudes(
+                prev.solicitudes,
+                boot.data!.solicitudes,
+                {
+                  perfil: usuario.perfil,
+                  empleadoId: empleado.id,
+                  usuarioId: usuario.id,
+                }
+              ),
               evidencias: isFullAdminView
                 ? boot.data!.evidencias
                 : mergeByIdPreserveRest(prev.evidencias, boot.data!.evidencias),
