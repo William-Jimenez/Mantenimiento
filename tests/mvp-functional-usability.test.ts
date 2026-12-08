@@ -724,4 +724,13 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     // Verificar que los tokens Mercury siguen existiendo con prefijo seguro
     assert.match(cssSrc, /--space-mercury-4:\s*4px/);
   });
+
+  it('cumple rules-of-hooks en NewRequestScreen declarando todos los hooks antes del return de permisos', () => {
+    const root = process.cwd();
+    const src = fs.readFileSync(path.join(root, 'src/screens/NewRequestScreen.tsx'), 'utf-8');
+    const guardIdx = src.indexOf('if (!puedeCrearSolicitud(currentUser))');
+    assert.ok(guardIdx > 0, 'Debe existir el guard de permisos en NewRequestScreen');
+    const afterGuard = src.slice(guardIdx);
+    assert.doesNotMatch(afterGuard, /\buse(State|Memo|Effect|Callback|Ref|Id)\s*(?:<|\()/);
+  });
 });

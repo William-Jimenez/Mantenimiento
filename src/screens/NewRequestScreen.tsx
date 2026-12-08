@@ -51,10 +51,6 @@ export function NewRequestScreen() {
     `sub-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   );
 
-  if (!puedeCrearSolicitud(currentUser)) {
-    return <ErrorScreen tipo="sin-permiso" />;
-  }
-
   const [solicitanteQuery, setSolicitanteQuery] = useState('');
   const [solicitanteId, setSolicitanteId] = useState<number>(currentEmpleado?.id ?? 0);
 
@@ -104,6 +100,10 @@ export function NewRequestScreen() {
       );
     });
   }, [recursosActivos, tipoFiltro, recursoQuery]);
+
+  if (!puedeCrearSolicitud(currentUser)) {
+    return <ErrorScreen tipo="sin-permiso" />;
+  }
 
   const hasDirtyData =
     descripcion.trim().length > 0 || recursoId !== 0 || archivos.length > 0;
