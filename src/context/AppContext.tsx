@@ -113,6 +113,30 @@ function mergeByIdPreserveRest<T extends { id: number }>(prev: T[], incoming: T[
 }
 
 /**
+ * Fusiona usuarios provenientes de GET /api/bootstrap preservando el campo password local
+ * cuando el servidor lo omite por seguridad.
+ */
+function mergeBootstrapUsuarios(
+  prev: Usuario[],
+  incoming: Array<Partial<Usuario> & { id: number }>,
+  replaceAll: boolean
+): Usuario[] {
+  if (!Array.isArray(incoming) || incoming.length === 0) return prev;
+  const prevById = new Map(prev.map((u) => [u.id, u]));
+  const normalized = incoming.map((raw) => {
+    const existing = prevById.get(raw.id);
+    const seedMatch = SEED_USUARIOS.find((u) => u.id === raw.id);
+    return {
+      ...(seedMatch ?? {}),
+      ...(existing ?? {}),
+      ...raw,
+      password: raw.password || existing?.password || seedMatch?.password || '',
+    } as Usuario;
+  });
+  return replaceAll ? normalized : mergeByIdPreserveRest(prev, normalized);
+}
+
+/**
  * Fusiona solicitudes provenientes de GET /api/bootstrap preservando campos locales
  * que el backend omite por privacidad RBAC para el rol CLIENTE (como solicitanteId
  * y registradaPorUsuarioId) y garantizando version numérica válida.
@@ -602,6 +626,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.style.fontSize = `${fontSize}px`;
+    document.documentElement.style.setProperty('--ui-text-scale', String(fontSize / 16));
   }, [fontSize]);
 
   useEffect(() => {
@@ -635,7 +660,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => observer.disconnect();
-  }, [language, pathname, state]);
+  }, [language, pathname]);
 
   const submissionCacheRef = useRef<Map<string, Solicitud>>(new Map());
   const recoveryCodesRef = useRef<
@@ -673,11 +698,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ? boot.data!.empleados
               : prev.empleados
             : mergeByIdPreserveRest(prev.empleados, boot.data!.empleados),
-          usuarios: isFullAdminView
-            ? boot.data!.usuarios.length > 0
-              ? boot.data!.usuarios
-              : prev.usuarios
-            : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
+          usuarios: mergeBootstrapUsuarios(prev.usuarios, boot.data!.usuarios, isFullAdminView),
           recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
           solicitudes: mergeBootstrapSolicitudes(
             prev.solicitudes,
@@ -810,58 +831,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [currentUser, currentEmpleado, pathname, navigate]);
 
   // Inactivity timer (28 min warning, 30 min expiry per RC-02 / 4.7)
-  useEffect(() => {
-    if (!state.session) return;
+  // Tracked via ref to avoid re-rendering AppProvider & rewriting localStorage on every scroll/key/click
+  const lastActivityRef = useRef<number>(Date.now());
+  const sessionActive = Boolean(state.session);
 
-    const recordActivity = () => {
-      setState((prev) => {
-        if (!prev.session) return prev;
-        return {
-          ...prev,
-          session: { ...prev.session, ultimaActividad: Date.now() },
-        };
-      });
-      setSessionExpiringSoon(false);
-    };
+  useEffect(() => {
+    if (!sessionActive) return;
+    lastActivityRef.current = state.session?.ultimaActividad ?? Date.now();
 
     const events = ['mousedown', 'keydown', 'scroll', 'touchstart'];
     const handleEvent = () => {
       if (!sessionExpiringSoon) {
-        recordActivity();
+        lastActivityRef.current = Date.now();
       }
     };
     events.forEach((ev) => window.addEventListener(ev, handleEvent, { passive: true }));
 
     const interval = window.setInterval(() => {
-      setState((prev) => {
-        if (!prev.session) return prev;
-        const elapsed = Date.now() - prev.session.ultimaActividad;
-        if (elapsed >= INACTIVITY_EXPIRE_MS) {
-          apiClient.clearAuthToken();
-          setSessionExpiringSoon(false);
-          setLoginNotice('Su sesión expiró, inicie sesión de nuevo');
-          navigate('/login', { replace: true });
-          return { ...prev, session: null };
-        }
-        if (elapsed >= INACTIVITY_WARNING_MS) {
-          setSessionExpiringSoon(true);
-        }
-        return prev;
-      });
+      const elapsed = Date.now() - lastActivityRef.current;
+      if (elapsed >= INACTIVITY_EXPIRE_MS) {
+        apiClient.clearAuthToken();
+        setSessionExpiringSoon(false);
+        setLoginNotice('Su sesión expiró, inicie sesión de nuevo');
+        setState((prev) => (prev.session ? { ...prev, session: null } : prev));
+        navigate('/login', { replace: true });
+        return;
+      }
+      if (elapsed >= INACTIVITY_WARNING_MS) {
+        setSessionExpiringSoon(true);
+      }
     }, 15000);
 
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, handleEvent));
       window.clearInterval(interval);
     };
-  }, [state.session, sessionExpiringSoon, navigate]);
+  }, [sessionActive, sessionExpiringSoon, navigate]);
 
   const extendSession = useCallback(() => {
+    lastActivityRef.current = Date.now();
     setState((prev) => {
       if (!prev.session) return prev;
       return {
         ...prev,
-        session: { ...prev.session, ultimaActividad: Date.now() },
+        session: { ...prev.session, ultimaActividad: lastActivityRef.current },
       };
     });
     setSessionExpiringSoon(false);
@@ -1035,11 +1048,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   ? boot.data!.empleados
                   : prev.empleados
                 : mergeByIdPreserveRest(prev.empleados, boot.data!.empleados),
-              usuarios: isFullAdminView
-                ? boot.data!.usuarios.length > 0
-                  ? boot.data!.usuarios
-                  : prev.usuarios
-                : mergeByIdPreserveRest(prev.usuarios, boot.data!.usuarios),
+              usuarios: mergeBootstrapUsuarios(prev.usuarios, boot.data!.usuarios, isFullAdminView),
               recursos: boot.data!.recursos.length > 0 ? boot.data!.recursos : prev.recursos,
               solicitudes: mergeBootstrapSolicitudes(
                 prev.solicitudes,

@@ -195,9 +195,27 @@ export function SettingsModal() {
     }, 10);
 
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-modal-layer="top"]')) return;
       if (e.key === 'Escape') {
-        if (document.querySelector('[data-modal-layer="top"]')) return;
         setOpen(false);
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -386,8 +404,12 @@ export function SettingsModal() {
             </div>
           </aside>
 
-          {/* Main Content Pane */}
-          <main className="flex-1 min-w-0 overflow-y-auto overscroll-contain p-6 sm:p-8 bg-[var(--bg-surface)] space-y-7">
+          {/* Main Content Pane (region landmark to avoid duplicate main landmark) */}
+          <div
+            role="region"
+            aria-label={isEs ? 'Contenido de ajustes' : 'Settings content'}
+            className="flex-1 min-w-0 overflow-y-auto overscroll-contain p-6 sm:p-8 bg-[var(--bg-surface)] space-y-7"
+          >
             {/* A. GENERAL */}
             {activeSection === 'general' && (
               <div className="space-y-6" data-testid="settings-section-general">
@@ -1118,7 +1140,7 @@ export function SettingsModal() {
                 </div>
               </div>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

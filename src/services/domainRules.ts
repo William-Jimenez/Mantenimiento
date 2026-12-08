@@ -600,17 +600,62 @@ export function generarInferenciaAnalisisIa(
   };
 }
 
-export function formatearFecha(iso: string | null): string {
+export function formatearFecha(
+  iso: string | null,
+  overrides?: {
+    dateFormat?: 'dmy' | 'iso' | 'DD/MM/YYYY' | 'YYYY-MM-DD';
+    timeFormat?: '24h' | '12h';
+  }
+): string {
   if (!iso) return '—';
   const fecha = new Date(iso);
   if (Number.isNaN(fecha.getTime())) return iso;
-  return new Intl.DateTimeFormat('es-CO', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
+
+  let isIsoDate =
+    overrides?.dateFormat === 'iso' || overrides?.dateFormat === 'YYYY-MM-DD';
+  let timeFormat: '24h' | '12h' = overrides?.timeFormat ?? '24h';
+
+  if (!overrides && typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem('plataforma_mantenimiento_ui_prefs');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { dateFormat?: string; timeFormat?: string };
+        if (parsed.dateFormat === 'iso' || parsed.dateFormat === 'YYYY-MM-DD') {
+          isIsoDate = true;
+        } else if (parsed.dateFormat === 'dmy' || parsed.dateFormat === 'DD/MM/YYYY') {
+          isIsoDate = false;
+        }
+        if (parsed.timeFormat === '12h' || parsed.timeFormat === '24h') {
+          timeFormat = parsed.timeFormat;
+        }
+      }
+    } catch {
+      // Fallback to defaults
+    }
+  }
+
+  const hour12 = timeFormat === '12h';
+  if (isIsoDate) {
+    const yyyy = fecha.getFullYear();
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const timePart = new Intl.DateTimeFormat('es-CO', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12,
+    }).format(fecha);
+    return `${yyyy}-${mm}-${dd} ${timePart}`;
+  }
+
+  const dd = String(fecha.getDate()).padStart(2, '0');
+  const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+  const yyyy = fecha.getFullYear();
+  const timePart = new Intl.DateTimeFormat('es-CO', {
     hour: '2-digit',
     minute: '2-digit',
+    hour12,
   }).format(fecha);
+  return `${dd}/${mm}/${yyyy} ${timePart}`;
 }
 
 export function formatearTamano(bytes: number): string {

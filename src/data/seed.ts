@@ -546,7 +546,7 @@ export const SEED_RECURSOS: Recurso[] = [
   },
   {
     id: 6,
-    codigo: 'REC-MAQ-008',
+    codigo: 'REC-MAQ-009',
     nombre: 'Torno CNC Haas ST-20',
     tipoRecursoId: 3,
     ubicacion: 'Planta de Producción — Nave B',

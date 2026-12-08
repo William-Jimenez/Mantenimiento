@@ -685,11 +685,20 @@ export function createApiApp(
       })
       .map((sol) => sanitizarSolicitudParaRol(sol, usuario.perfil));
 
+    const isClienteUser = usuario.perfil === 'CLIENTE';
     const visibleSolIds = new Set(solicitudesVisibles.map((s) => s.id));
     const empleadosVisibles = isAdminUser ? store.empleados : [empleado];
-    const usuariosVisibles = isAdminUser
-      ? store.usuarios
-      : [usuario];
+    // Nunca exponer el campo password en /api/bootstrap
+    const usuariosVisibles = (isAdminUser ? store.usuarios : [usuario]).map(
+      ({ password: _omittedPassword, ...safeUser }) => safeUser
+    );
+    const historialVisible = store.historial
+      .filter((h) => visibleSolIds.has(h.solicitudId))
+      .map((h) => {
+        if (!isClienteUser) return h;
+        const { usuarioId: _omittedUsuarioId, ...safeHist } = h;
+        return safeHist;
+      });
 
     res.json({
       ok: true,
@@ -704,9 +713,13 @@ export function createApiApp(
         evidencias: store.evidencias.filter((e) => visibleSolIds.has(e.solicitudId)),
         asignaciones: isAdminUser
           ? store.asignaciones
+          : isClienteUser
+          ? []
           : store.asignaciones.filter((a) => visibleSolIds.has(a.solicitudId)),
-        analisisIa: store.analisisIa.filter((a) => visibleSolIds.has(a.solicitudId)),
-        historial: store.historial.filter((h) => visibleSolIds.has(h.solicitudId)),
+        analisisIa: isClienteUser
+          ? []
+          : store.analisisIa.filter((a) => visibleSolIds.has(a.solicitudId)),
+        historial: historialVisible,
       },
     });
   });
@@ -1878,9 +1891,9 @@ export function createApiApp(
     }
     const nombreOriginal = sanitizePlainText(rawNombreOriginal, { maxLength: 180 });
     const dataUrl = String(req.body?.dataUrl ?? '').trim();
-    const tamanoBytes = Number(req.body?.tamanoBytes ?? 0);
+    const reportedTamanoBytes = Number(req.body?.tamanoBytes ?? 0);
 
-    if (!nombreOriginal || !dataUrl || tamanoBytes <= 0) {
+    if (!nombreOriginal || !dataUrl || reportedTamanoBytes <= 0) {
       res.status(400).json({
         ok: false,
         codigo: 'VALIDACION',
@@ -1888,6 +1901,20 @@ export function createApiApp(
       });
       return;
     }
+
+    // Validar prefijo MIME permitido y medir el tamaño real decodificado (no confiar solo en tamanoBytes del cliente)
+    const dataUrlMatch = dataUrl.match(/^data:([^;]+);base64,([A-Za-z0-9+/=\s]+)$/);
+    const allowedMimes = new Set(['image/jpeg', 'image/png', 'application/pdf']);
+    if (!dataUrlMatch || !allowedMimes.has(dataUrlMatch[1].toLowerCase())) {
+      res.status(400).json({
+        ok: false,
+        codigo: 'MIME_NO_PERMITIDO',
+        error: 'Tipo MIME no permitido. Solo se aceptan archivos image/jpeg, image/png o application/pdf.',
+      });
+      return;
+    }
+    const decodedByteLength = Buffer.from(dataUrlMatch[2].replace(/\s+/g, ''), 'base64').length;
+    const tamanoBytes = Math.max(reportedTamanoBytes, decodedByteLength);
 
     const firmaCheck = verificarFirmaBinariaEvidencia(dataUrl, nombreOriginal);
     if (!firmaCheck.ok) {

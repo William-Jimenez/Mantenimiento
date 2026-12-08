@@ -330,12 +330,20 @@ export function RequestDetailScreen({ solicitudId }: { solicitudId: number }) {
         setUploadError(check.error);
         continue;
       }
-      const dataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () =>
-          resolve(typeof reader.result === 'string' ? reader.result : '');
-        reader.readAsDataURL(file);
-      });
+      let dataUrl = '';
+      try {
+        dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () =>
+            resolve(typeof reader.result === 'string' ? reader.result : '');
+          reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+          reader.onabort = () => reject(new Error('La lectura del archivo fue cancelada.'));
+          reader.readAsDataURL(file);
+        });
+      } catch {
+        setUploadError(`No se pudo leer el archivo "${file.name}". Intente nuevamente.`);
+        continue;
+      }
       if (check.tipo === 'FOTOGRAFIA') fotosCount += 1;
       else pdfsCount += 1;
 

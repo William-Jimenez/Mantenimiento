@@ -28,8 +28,8 @@ import {
 } from '../src/services/inputSanitizer';
 import { createStorePersistence } from '../src/server/storePersistence';
 import { mergeBootstrapSolicitudes } from '../src/context/AppContext';
-import { puedeVerSolicitud } from '../src/services/domainRules';
-import { SEED_EMPLEADOS, SEED_SOLICITUDES, SEED_USUARIOS } from '../src/data/seed';
+import { formatearFecha, puedeVerSolicitud } from '../src/services/domainRules';
+import { SEED_EMPLEADOS, SEED_RECURSOS, SEED_SOLICITUDES, SEED_USUARIOS } from '../src/data/seed';
 
 function hexToRelativeLuminance(hex: string): number {
   const clean = hex.replace('#', '');
@@ -602,6 +602,124 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
         (a) => a.solicitudId === solId && a.motivoFin === 'Cambio de turno técnico en planta'
       )
     );
+  });
+
+  it('corrige los 6 hallazgos ALTOS (privacidad bootstrap, ajustes efectivos, actividad sin re-renders, códigos seed únicos, validación MIME/bytes en evidencias y focus trap en modales)', async () => {
+    const root = process.cwd();
+
+    // A1: GET /api/bootstrap nunca expone contraseñas; para CLIENTE oculta asignaciones, analisisIa y usuarioId en historial
+    const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ correo: 'admin@empresa.com', password: 'admin12345' }),
+    });
+    assert.equal(adminLogin.status, 200);
+    const adminLoginBody = (await adminLogin.json()) as { data?: { token?: string }; token?: string };
+    const adminToken = adminLoginBody.data?.token ?? adminLoginBody.token ?? '';
+    assert.ok(adminToken.length > 0);
+
+    const adminBootRes = await fetch(`${baseUrl}/api/bootstrap`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(adminBootRes.status, 200);
+    const adminBoot = (await adminBootRes.json()) as {
+      data: { usuarios: Array<Record<string, unknown>> };
+    };
+    assert.ok(adminBoot.data.usuarios.length > 0);
+    for (const u of adminBoot.data.usuarios) {
+      assert.equal('password' in u, false, `Admin bootstrap no debe exponer password (${String(u.email)})`);
+    }
+
+    const seedCliente = SEED_USUARIOS.find((u) => u.perfil === 'CLIENTE');
+    assert.ok(seedCliente, 'Debe existir un usuario CLIENTE en SEED_USUARIOS');
+    const seedClienteEmp = SEED_EMPLEADOS.find((e) => e.id === seedCliente.empleadoId);
+    assert.ok(seedClienteEmp, 'Debe existir empleado asociado al CLIENTE semilla');
+    const clientLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ correo: seedClienteEmp.correo, password: seedCliente.password }),
+    });
+    assert.equal(clientLogin.status, 200);
+    const clientLoginBody = (await clientLogin.json()) as { data?: { token?: string }; token?: string };
+    const clientToken = clientLoginBody.data?.token ?? clientLoginBody.token ?? '';
+    assert.ok(clientToken.length > 0);
+
+    const clientBootRes = await fetch(`${baseUrl}/api/bootstrap`, {
+      headers: { Authorization: `Bearer ${clientToken}` },
+    });
+    assert.equal(clientBootRes.status, 200);
+    const clientBoot = (await clientBootRes.json()) as {
+      data: {
+        usuarios: Array<Record<string, unknown>>;
+        asignaciones: unknown[];
+        analisisIa: unknown[];
+        historial: Array<Record<string, unknown>>;
+      };
+    };
+    for (const u of clientBoot.data.usuarios) {
+      assert.equal('password' in u, false, `Client bootstrap no debe exponer password (${String(u.email)})`);
+    }
+    assert.deepEqual(clientBoot.data.asignaciones, []);
+    assert.deepEqual(clientBoot.data.analisisIa, []);
+    for (const h of clientBoot.data.historial) {
+      assert.equal('usuarioId' in h, false, 'Historial para cliente no debe exponer usuarioId interno');
+    }
+
+    // A2: Ajustes de fecha/hora, escala de texto y densidad compacta realmente efectivos
+    const isoSample = '2026-11-14T15:30:00Z';
+    const formattedIso24 = formatearFecha(isoSample, { dateFormat: 'YYYY-MM-DD', timeFormat: '24h' });
+    assert.match(formattedIso24, /^2026-11-14 /);
+    const formattedLatam12 = formatearFecha(isoSample, { dateFormat: 'DD/MM/YYYY', timeFormat: '12h' });
+    assert.match(formattedLatam12, /^14\/11\/2026 /);
+    const cssSrc = fs.readFileSync(path.join(root, 'src/index.css'), 'utf-8');
+    assert.match(cssSrc, /zoom:\s*var\(--ui-text-scale/);
+    assert.match(cssSrc, /\[data-density=["']compact["']\]\s+\.surface-card/);
+
+    // A3: Inactividad mediante lastActivityRef (sin setState en cada scroll/keydown) y applyLanguageToDOM sin depender de state
+    const appCtxSrc = fs.readFileSync(path.join(root, 'src/context/AppContext.tsx'), 'utf-8');
+    assert.match(appCtxSrc, /lastActivityRef/);
+    assert.match(appCtxSrc, /\[language,\s*pathname\]/);
+
+    // A4: Todos los códigos de SEED_RECURSOS deben ser únicos
+    const codigos = SEED_RECURSOS.map((r) => r.codigo);
+    assert.equal(
+      new Set(codigos).size,
+      codigos.length,
+      `Existen códigos duplicados en SEED_RECURSOS: ${codigos.join(', ')}`
+    );
+
+    // A5: Evidencias rechazan MIME prohibido y verifican tamaño real decodificado desde base64 + manejo de onerror/onabort
+    const badMimeRes = await fetch(`${baseUrl}/api/solicitudes/1/evidencias`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        nombreOriginal: 'malicioso.html',
+        tipo: 'DOCUMENTO',
+        tipoMime: 'text/html',
+        tamanoBytes: 24,
+        dataUrl: 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+      }),
+    });
+    assert.equal(badMimeRes.status, 400);
+    const badMimeBody = (await badMimeRes.json()) as { codigo?: string };
+    assert.equal(badMimeBody.codigo, 'MIME_NO_PERMITIDO');
+
+    const newReqSrc = fs.readFileSync(path.join(root, 'src/screens/NewRequestScreen.tsx'), 'utf-8');
+    const detailSrc = fs.readFileSync(path.join(root, 'src/screens/RequestDetailScreen.tsx'), 'utf-8');
+    assert.match(newReqSrc, /reader\.onerror/);
+    assert.match(newReqSrc, /reader\.onabort/);
+    assert.match(detailSrc, /reader\.onerror/);
+    assert.match(detailSrc, /reader\.onabort/);
+
+    // A6: SettingsModal sin <main> duplicado y ModalDialog con focus trap de teclado
+    const settingsSrc = fs.readFileSync(path.join(root, 'src/components/SettingsModal.tsx'), 'utf-8');
+    const commonSrc = fs.readFileSync(path.join(root, 'src/components/CommonUI.tsx'), 'utf-8');
+    assert.doesNotMatch(settingsSrc, /<main\b/);
+    assert.match(settingsSrc, /role="region"/);
+    assert.match(commonSrc, /e\.key === 'Tab'/);
   });
 });
 
