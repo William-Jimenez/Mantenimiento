@@ -243,9 +243,61 @@ export function BlackHoleBackgroundCanvas({
     let textureLoaded = false;
     let disposed = false;
 
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const motionQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let prefersReducedMotion = motionQuery ? motionQuery.matches : false;
+    let isTabHidden = typeof document !== 'undefined' ? document.hidden : false;
+    let isInViewport = true;
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const drawFrame = (elapsedSeconds: number) => {
+      if (disposed || !textureLoaded) return;
+      gl.useProgram(program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(uTexture, 0);
+      gl.uniform2f(uViewportRes, canvas.width, canvas.height);
+      gl.uniform2f(uImageRes, imgWidth, imgHeight);
+      gl.uniform1f(uTime, prefersReducedMotion ? 0.0 : elapsedSeconds);
+      gl.uniform1f(uIsLight, isLightTheme ? 1.0 : 0.0);
+      gl.uniform1f(uMotionEnabled, prefersReducedMotion ? 0.0 : 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const render = (now: number) => {
+      rafId = 0;
+      if (disposed || !textureLoaded || isTabHidden || !isInViewport) return;
+      drawFrame((now - startTime) * 0.001);
+      if (!prefersReducedMotion) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    const syncPlayback = () => {
+      if (disposed || !textureLoaded) return;
+      if (isTabHidden || !isInViewport) {
+        stopLoop();
+        return;
+      }
+      if (prefersReducedMotion) {
+        stopLoop();
+        drawFrame(0);
+        return;
+      }
+      if (!rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -258,6 +310,7 @@ export function BlackHoleBackgroundCanvas({
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
       textureLoaded = true;
       setWebglReady(true);
+      syncPlayback();
     };
     img.src = imageSrc;
 
@@ -272,6 +325,9 @@ export function BlackHoleBackgroundCanvas({
         canvas.height = targetH;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      if (prefersReducedMotion && textureLoaded && isInViewport && !isTabHidden) {
+        drawFrame(0);
+      }
     };
 
     resize();
@@ -280,42 +336,39 @@ export function BlackHoleBackgroundCanvas({
       ro = new ResizeObserver(resize);
       ro.observe(canvas);
     }
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          isInViewport = entries.some((entry) => entry.isIntersecting);
+          syncPlayback();
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(canvas);
+    }
     window.addEventListener('resize', resize);
 
-    let isTabHidden = typeof document !== 'undefined' ? document.hidden : false;
     const onVis = () => {
       isTabHidden = document.hidden;
+      syncPlayback();
     };
     document.addEventListener('visibilitychange', onVis);
 
-    let rafId = 0;
-    const startTime = performance.now();
-
-    const render = (now: number) => {
-      rafId = requestAnimationFrame(render);
-      if (!textureLoaded || isTabHidden) return;
-
-      const elapsed = (now - startTime) * 0.001;
-      gl.useProgram(program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1i(uTexture, 0);
-      gl.uniform2f(uViewportRes, canvas.width, canvas.height);
-      gl.uniform2f(uImageRes, imgWidth, imgHeight);
-      gl.uniform1f(uTime, elapsed);
-      gl.uniform1f(uIsLight, isLightTheme ? 1.0 : 0.0);
-      gl.uniform1f(uMotionEnabled, prefersReducedMotion ? 0.0 : 1.0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    const onMotionChange = (ev: MediaQueryListEvent) => {
+      prefersReducedMotion = ev.matches;
+      syncPlayback();
     };
-
-    rafId = requestAnimationFrame(render);
+    motionQuery?.addEventListener?.('change', onMotionChange);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro?.disconnect();
+      io?.disconnect();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVis);
+      motionQuery?.removeEventListener?.('change', onMotionChange);
       gl.deleteTexture(texture);
       gl.deleteBuffer(posBuf);
       gl.deleteProgram(program);

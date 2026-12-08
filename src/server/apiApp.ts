@@ -222,12 +222,17 @@ export function createApiApp(
   >();
 
   // Endpoint público de salud (utilizado por Render, balanceadores, IIS y monitoreo local)
-  app.get('/api/health', (_req: Request, res: Response) => {
-    res.status(200).json({
-      ok: true,
-      status: 'ok',
+  app.get('/api/health', async (_req: Request, res: Response) => {
+    const dbHealth = persistence
+      ? await persistence.checkHealth()
+      : { ok: true, mode: 'memory' as const, latencyMs: 0 };
+
+    res.status(dbHealth.ok ? 200 : 503).json({
+      ok: dbHealth.ok,
+      status: dbHealth.ok ? 'ok' : 'degraded',
       service: 'plataforma-mantenimiento',
-      persistence: persistence?.mode ?? 'memory',
+      persistence: dbHealth.mode,
+      database: dbHealth,
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });

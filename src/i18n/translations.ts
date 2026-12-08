@@ -109,6 +109,21 @@ export const UI_DICTIONARY_ES_TO_EN: Record<string, string> = {
   'Cookies técnicas y esenciales': 'Technical & essential cookies',
   'Siempre activas': 'Always active',
   'Guardar preferencias': 'Save preferences',
+  'Ajustes del Sistema': 'System Settings',
+  'Apariencia y Lectura': 'Appearance & Reading',
+  'Idioma y Región': 'Language & Region',
+  'Notificaciones': 'Notifications',
+  'Privacidad y Cookies': 'Privacy & Cookies',
+  'Seguridad': 'Security',
+  'Densidad visual': 'Visual density',
+  'Cómoda': 'Comfortable',
+  'Compacta': 'Compact',
+  'Formato de fecha': 'Date format',
+  'Formato de hora': 'Time format',
+  'Tamaño de letra': 'Font size',
+  'Reducir animaciones': 'Reduce motion',
+  'Alto contraste': 'High contrast',
+  'Restablecer ajustes por defecto': 'Reset default settings',
   'Complete sus datos para habilitar su acceso como cliente y gestionar solicitudes de mantenimiento en tiempo real.':
     'Complete your details to enable client access and manage maintenance requests in real time.',
   'Iniciar sesión': 'Sign in',
@@ -143,7 +158,7 @@ export const UI_DICTIONARY_ES_TO_EN: Record<string, string> = {
     'Due to inactivity, your session will automatically close after 30 minutes. Do you want to stay signed in?',
   'Seguir conectado': 'Stay signed in',
 
-  // Narrativa 3D en Login
+  // Narrativa visual en Login
   'Qué es el servicio': 'What the service is',
   'Un ecosistema centralizado para la continuidad operativa.':
     'A centralized ecosystem for operational continuity.',

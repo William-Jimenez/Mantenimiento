@@ -721,6 +721,52 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     assert.match(settingsSrc, /role="region"/);
     assert.match(commonSrc, /e\.key === 'Tab'/);
   });
+
+  it('corrige los hallazgos MEDIOS/BAJOS solicitados (pausa GPU en canvas, i18n de ajustes, limpieza de archivos muertos, sonda DB en /api/health y SSL PostgreSQL configurable)', async () => {
+    const root = process.cwd();
+
+    // M2: BlackHoleBackgroundCanvas pausa el bucle WebGL fuera de viewport o con prefers-reduced-motion
+    const canvasSrc = fs.readFileSync(
+      path.join(root, 'src/components/BlackHoleBackgroundCanvas.tsx'),
+      'utf-8'
+    );
+    assert.match(canvasSrc, /IntersectionObserver/);
+    assert.match(canvasSrc, /prefers-reduced-motion:\s*reduce/);
+    assert.match(canvasSrc, /stopLoop/);
+
+    // M3: Traducciones actualizadas para SettingsModal y sin referencias obsoletas a 3D
+    const i18nSrc = fs.readFileSync(path.join(root, 'src/i18n/translations.ts'), 'utf-8');
+    assert.match(i18nSrc, /'Ajustes del Sistema':\s*'System Settings'/);
+    assert.match(i18nSrc, /'Densidad visual':\s*'Visual density'/);
+    assert.doesNotMatch(i18nSrc, /Narrativa 3D en Login/);
+
+    // M4: Archivos muertos eliminados del repositorio
+    assert.equal(fs.existsSync(path.join(root, 'src/components/HeroModel3D.tsx')), false);
+    assert.equal(fs.existsSync(path.join(root, 'src/components/ServiceScene3D.tsx')), false);
+    assert.equal(fs.existsSync(path.join(root, 'public/assets/hero-blue-hour.jpg')), false);
+
+    // M5: GET /api/health ejecuta sonda de persistencia y reporta objeto database
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    const healthBody = (await healthRes.json()) as {
+      ok: boolean;
+      database?: { ok: boolean; mode: string; latencyMs?: number };
+    };
+    assert.equal(healthBody.ok, true);
+    assert.equal(healthBody.database?.ok, true);
+    assert.ok(typeof healthBody.database?.mode === 'string');
+
+    // M6: SSL PostgreSQL configurable con PG_SSL_REJECT_UNAUTHORIZED / PG_SSL_CA y documentado en .env.example
+    const persistenceSrc = fs.readFileSync(
+      path.join(root, 'src/server/storePersistence.ts'),
+      'utf-8'
+    );
+    const envExampleSrc = fs.readFileSync(path.join(root, '.env.example'), 'utf-8');
+    assert.match(persistenceSrc, /PG_SSL_REJECT_UNAUTHORIZED/);
+    assert.match(persistenceSrc, /PG_SSL_CA/);
+    assert.match(envExampleSrc, /PG_SSL_REJECT_UNAUTHORIZED/);
+    assert.match(envExampleSrc, /PG_SSL_CA/);
+  });
 });
 
 describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalización', () => {

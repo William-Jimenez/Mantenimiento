@@ -5,11 +5,19 @@ import type { BackendStore } from './apiApp';
 
 export type PersistenceMode = 'postgres' | 'file' | 'memory';
 
+export interface PersistenceHealthStatus {
+  ok: boolean;
+  mode: PersistenceMode;
+  latencyMs?: number;
+  detail?: string;
+}
+
 export interface StorePersistenceController {
   mode: PersistenceMode;
   hydrate: (store: BackendStore) => Promise<void>;
   persist: (store: BackendStore) => Promise<void>;
   schedulePersist: (store: BackendStore) => void;
+  checkHealth: () => Promise<PersistenceHealthStatus>;
   close: () => Promise<void>;
 }
 
@@ -76,9 +84,31 @@ export function createStorePersistence(options?: {
       databaseUrl.includes('render.com') ||
       databaseUrl.includes('sslmode=require');
 
+    const sslRejectEnv = (process.env.PG_SSL_REJECT_UNAUTHORIZED ?? '').trim().toLowerCase();
+    const sslCa = (process.env.PG_SSL_CA ?? '').trim();
+    const rejectUnauthorized =
+      sslRejectEnv === 'true'
+        ? true
+        : sslRejectEnv === 'false'
+        ? false
+        : sslCa
+        ? true
+        : !databaseUrl.includes('render.com');
+
+    if (useSsl && !rejectUnauthorized) {
+      console.warn(
+        '[Persistence:PostgreSQL] TLS con rejectUnauthorized=false. Configure PG_SSL_REJECT_UNAUTHORIZED=true y PG_SSL_CA si usa certificado privado verificable.'
+      );
+    }
+
     const pool = new Pool({
       connectionString: databaseUrl,
-      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+      ssl: useSsl
+        ? {
+            rejectUnauthorized,
+            ...(sslCa ? { ca: sslCa } : {}),
+          }
+        : undefined,
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
@@ -143,6 +173,20 @@ export function createStorePersistence(options?: {
             console.error('[Persistence:PostgreSQL] Error al guardar snapshot:', err);
           });
       },
+      async checkHealth() {
+        const startedAt = Date.now();
+        try {
+          await pool.query('SELECT 1');
+          return { ok: true, mode: 'postgres', latencyMs: Date.now() - startedAt };
+        } catch (err) {
+          return {
+            ok: false,
+            mode: 'postgres',
+            latencyMs: Date.now() - startedAt,
+            detail: err instanceof Error ? err.message : 'PostgreSQL health check failed',
+          };
+        }
+      },
       async close() {
         await writeQueue;
         await pool.end();
@@ -200,6 +244,21 @@ export function createStorePersistence(options?: {
             console.error('[Persistence:File] Error al guardar snapshot:', err);
           });
       },
+      async checkHealth() {
+        const startedAt = Date.now();
+        try {
+          const dir = path.dirname(resolvedPath);
+          fs.accessSync(fs.existsSync(resolvedPath) ? resolvedPath : dir, fs.constants.R_OK | fs.constants.W_OK);
+          return { ok: true, mode: 'file', latencyMs: Date.now() - startedAt };
+        } catch (err) {
+          return {
+            ok: false,
+            mode: 'file',
+            latencyMs: Date.now() - startedAt,
+            detail: err instanceof Error ? err.message : 'File persistence check failed',
+          };
+        }
+      },
       async close() {
         await writeQueue;
       },
@@ -217,6 +276,9 @@ export function createStorePersistence(options?: {
     },
     schedulePersist() {
       // no-op
+    },
+    async checkHealth() {
+      return { ok: true, mode: 'memory', latencyMs: 0 };
     },
     async close() {
       // no-op
