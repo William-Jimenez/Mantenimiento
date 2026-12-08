@@ -52,19 +52,19 @@
   --text-display: 65px;
   --leading-display: 1.1;
 
-  /* Mercury Spacing Scale */
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-56: 56px;
-  --spacing-72: 72px;
-  --spacing-112: 112px;
-  --spacing-128: 128px;
+  /* Mercury Spacing Scale (non-colliding prefix so Tailwind v4's 0.25rem * N utilities stay intact) */
+  --space-mercury-4: 4px;
+  --space-mercury-8: 8px;
+  --space-mercury-12: 12px;
+  --space-mercury-16: 16px;
+  --space-mercury-20: 20px;
+  --space-mercury-24: 24px;
+  --space-mercury-32: 32px;
+  --space-mercury-40: 40px;
+  --space-mercury-56: 56px;
+  --space-mercury-72: 72px;
+  --space-mercury-112: 112px;
+  --space-mercury-128: 128px;
 
   /* Mercury Border Radius */
   --radius-md: 4px;
@@ -454,20 +454,6 @@ html.theme-light {
 /* Compact UI density preference */
 html[data-density="compact"] .surface-card {
   border-radius: 10px;
-}
-
-/* Protect Lucide SVG icons from Mercury's px-based --spacing-4 / --spacing-8 token overrides */
-svg.lucide.w-4 {
-  width: 1rem;
-}
-svg.lucide.h-4 {
-  height: 1rem;
-}
-svg.lucide.w-8 {
-  width: 2rem;
-}
-svg.lucide.h-8 {
-  height: 2rem;
 }
 
 /* ==========================================================================

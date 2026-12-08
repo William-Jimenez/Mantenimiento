@@ -617,4 +617,13 @@ describe('Pruebas de Usabilidad, Accesibilidad (WCAG 2.2 AA) e Internacionalizac
     assert.match(contextSrc, /plataforma_mantenimiento_font_size/);
     assert.match(contextSrc, /updateUiPreferences/);
   });
+
+  it('protege la escala estándar de Tailwind v4 evitando sobrescribir --spacing-4/8/12/16 en src/index.css', () => {
+    const root = process.cwd();
+    const cssSrc = fs.readFileSync(path.join(root, 'src/index.css'), 'utf-8');
+    // Ningún token --spacing-<N> debe colisionar con la escala 0.25rem * N de Tailwind v4
+    assert.doesNotMatch(cssSrc, /--spacing-(4|8|12|16|20|24|32)\s*:/);
+    // Verificar que los tokens Mercury siguen existiendo con prefijo seguro
+    assert.match(cssSrc, /--space-mercury-4:\s*4px/);
+  });
 });
