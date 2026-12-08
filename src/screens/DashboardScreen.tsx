@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   ChevronRight,
@@ -38,6 +39,7 @@ export function DashboardScreen() {
   } = useApp();
 
   const visibles = useSolicitudesVisibles();
+  const prefersReducedMotion = useReducedMotion();
 
   const contarPorEstado = (estado: EstadoNombre) =>
     visibles.filter((s) => s.estado === estado).length;
@@ -144,12 +146,22 @@ export function DashboardScreen() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-          {ESTADOS_ORDEN.map((estado) => {
+          {ESTADOS_ORDEN.map((estado, idx) => {
             const count = contarPorEstado(estado);
             return (
-              <button
+              <motion.button
                 key={estado}
                 type="button"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.4,
+                  delay: prefersReducedMotion ? 0 : idx * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                 onClick={() => irAListadoFiltrado(estado)}
                 className="group surface-card text-left p-5 sm:p-6 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-7 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
@@ -165,7 +177,7 @@ export function DashboardScreen() {
                     aria-hidden="true"
                   />
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -266,10 +278,20 @@ export function DashboardScreen() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {adminModules.map(({ title, desc, path, Icon }) => (
-              <button
+            {adminModules.map(({ title, desc, path, Icon }, idx) => (
+              <motion.button
                 key={path}
                 type="button"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.42,
+                  delay: prefersReducedMotion ? 0 : idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
                 onClick={() => navigate(path)}
                 className="group surface-card text-left p-6 sm:p-7 hover:bg-[var(--bg-subtle)] transition-colors duration-150 ease-out cursor-pointer flex flex-col justify-between gap-7 focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2"
               >
@@ -287,7 +309,7 @@ export function DashboardScreen() {
                       {title}
                     </p>
                     <ChevronRight
-                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors"
+                      className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -295,7 +317,7 @@ export function DashboardScreen() {
                     {desc}
                   </p>
                 </div>
-              </button>
+              </motion.button>
             ))}
           </div>
         </section>

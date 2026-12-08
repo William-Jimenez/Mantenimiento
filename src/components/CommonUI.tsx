@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EstadoNombre, PrioridadNombre } from '../types/domain';
 import { lockPageScroll, unlockPageScroll } from '../services/scrollLock';
 import {
@@ -43,7 +44,7 @@ export function PrimaryButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-active)] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-active)] hover:-translate-y-[0.5px] active:scale-[0.97] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity,transform] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100 ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -66,7 +67,7 @@ export function OutlineButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-transparent hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--outline-btn-border)] rounded-[40px] px-5 py-2.5 min-h-[44px] text-[15px] font-[400] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,border-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-transparent hover:bg-[var(--bg-subtle)] hover:-translate-y-[0.5px] active:scale-[0.97] text-[var(--text-primary)] border border-[var(--outline-btn-border)] rounded-[40px] px-5 py-2.5 min-h-[44px] text-[15px] font-[400] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,border-color,opacity,transform] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100 ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -89,7 +90,7 @@ export function DangerButton({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 bg-[var(--status-danger)] hover:bg-[var(--status-danger-hover)] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--status-danger-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[var(--status-danger)] hover:bg-[var(--status-danger-hover)] hover:-translate-y-[0.5px] active:scale-[0.97] text-white rounded-[32px] px-6 py-2.5 min-h-[44px] text-[15px] font-[480] tracking-[0.005em] whitespace-nowrap shrink-0 transition-[background-color,opacity,transform] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--status-danger-text)] focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100 ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
@@ -107,7 +108,7 @@ export function GhostButton({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[40px] text-[14px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 ease-out cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[40px] text-[14px] font-[420] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] active:scale-[0.97] whitespace-nowrap shrink-0 transition-[background-color,color,transform] duration-150 ease-out cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:active:scale-100 ${className}`}
       {...props}
     >
       {children}
@@ -249,7 +250,7 @@ export function FilterChip({
     <button
       type="button"
       aria-pressed={active}
-      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[38px] rounded-[40px] border text-[13px] font-[420] whitespace-nowrap transition-[background-color,border-color,color] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
+      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[38px] rounded-[40px] border text-[13px] font-[420] whitespace-nowrap active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--text-primary)] focus-visible:outline-offset-2 ${
         active
           ? activeStyle
           : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-transparent hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
@@ -270,12 +271,17 @@ export function SurfaceCard({
   className?: string;
   padded?: boolean;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <div
+    <motion.div
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.06 }}
+      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
       className={`surface-card ${padded ? 'p-6 sm:p-8' : ''} ${className}`}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -319,16 +325,20 @@ export function AlertBanner({
   };
 
   const { wrap, role, Icon } = styles[variant];
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div
+    <motion.div
       role={role}
       data-testid={dataTestId}
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={`flex items-start gap-3 rounded-[12px] border px-4 py-3.5 text-[14px] leading-[1.5] ${wrap} ${className}`}
     >
       <Icon className="w-[18px] h-[18px] shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -345,8 +355,14 @@ export function PageHeader({
   backAction?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <div className="space-y-4">
+    <motion.div
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-4"
+    >
       {backAction && <div>{backAction}</div>}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-subtle)]">
         <div className="space-y-2.5 max-w-[700px]">
@@ -366,7 +382,7 @@ export function PageHeader({
         </div>
         {actions && <div className="flex flex-wrap items-center gap-3 shrink-0">{actions}</div>}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -472,67 +488,79 @@ export function ModalDialog({
     };
   }, [open]);
 
-  if (!open) return null;
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div
-      data-modal-layer={zIndexClass !== 'z-50' ? 'top' : undefined}
-      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-overlay)] backdrop-blur-sm overscroll-contain`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onPointerDown={(e) => {
-        backdropPointerDownRef.current = e.target === e.currentTarget;
-      }}
-      onClick={(e) => {
-        if (backdropPointerDownRef.current && e.target === e.currentTarget) {
-          onClose();
-        }
-        backdropPointerDownRef.current = false;
-      }}
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className={`animate-ds-enter w-full ${maxWidth} surface-elevated p-6 sm:p-8 max-h-[90vh] overflow-y-auto overscroll-contain outline-none`}
-      >
-        {hideTitle ? (
-          <div className="flex items-center justify-end pb-2">
-            <h2 id={titleId} className="sr-only">
-              {title}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar diálogo"
-              title="Cerrar"
-              className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-2 -mr-2"
-            >
-              <X className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-subtle)]">
-            <h2
-              id={titleId}
-              className="text-[21px] sm:text-[24px] leading-[1.2] tracking-[0.015em] font-[480] text-[var(--text-primary)]"
-            >
-              {title}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar diálogo"
-              title="Cerrar"
-              className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
-            >
-              <X className="w-5 h-5" strokeWidth={2.25} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
-    </div>
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          data-modal-layer={zIndexClass !== 'z-50' ? 'top' : undefined}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-overlay)] backdrop-blur-sm overscroll-contain`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onPointerDown={(e) => {
+            backdropPointerDownRef.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (backdropPointerDownRef.current && e.target === e.currentTarget) {
+              onClose();
+            }
+            backdropPointerDownRef.current = false;
+          }}
+        >
+          <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={`w-full ${maxWidth} surface-elevated p-6 sm:p-8 max-h-[90vh] overflow-y-auto overscroll-contain outline-none`}
+          >
+            {hideTitle ? (
+              <div className="flex items-center justify-end pb-2">
+                <h2 id={titleId} className="sr-only">
+                  {title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Cerrar diálogo"
+                  title="Cerrar"
+                  className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-2 -mr-2"
+                >
+                  <X className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-[var(--border-subtle)]">
+                <h2
+                  id={titleId}
+                  className="text-[21px] sm:text-[24px] leading-[1.2] tracking-[0.015em] font-[480] text-[var(--text-primary)]"
+                >
+                  {title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Cerrar diálogo"
+                  title="Cerrar"
+                  className="text-[var(--text-secondary)] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:text-[var(--status-danger-text)] hover:bg-[var(--status-danger-soft)] hover:border-[var(--status-danger)]/40 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 cursor-pointer shrink-0 -mt-1 -mr-1"
+                >
+                  <X className="w-5 h-5" strokeWidth={2.25} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -570,8 +598,15 @@ export function EmptyState({
   description?: string;
   action?: React.ReactNode;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <div className="surface-card px-8 py-14 flex flex-col items-center text-center gap-3">
+    <motion.div
+      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      className="surface-card px-8 py-14 flex flex-col items-center text-center gap-3"
+    >
       <div
         aria-hidden="true"
         className="w-11 h-11 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)] mb-1"
@@ -587,6 +622,6 @@ export function EmptyState({
         </p>
       )}
       {action && <div className="pt-4">{action}</div>}
-    </div>
+    </motion.div>
   );
 }
