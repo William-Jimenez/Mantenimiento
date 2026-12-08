@@ -1395,6 +1395,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const recoveryRecord = recoveryCodesRef.current.get(normalized);
+      if (!recoveryRecord || !recoveryRecord.verificado || Date.now() > recoveryRecord.expiraEn) {
+        if (recoveryRecord && Date.now() > recoveryRecord.expiraEn) {
+          recoveryCodesRef.current.delete(normalized);
+        }
+        return {
+          ok: false,
+          codigo: 'VALIDACION',
+          campo: 'codigo',
+          error: 'Debe verificar un código de recuperación vigente antes de restablecer la contraseña.',
+        };
+      }
+
       const policyError = validarPoliticaPassword(nuevaPassword);
       if (policyError) {
         return {

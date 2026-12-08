@@ -162,11 +162,17 @@ export class MaintenanceApiClient {
     });
   }
 
-  async resetPassword(correo: string, codigo: string, nuevaPassword: string) {
+  async resetPassword(
+    correo: string,
+    codigo: string,
+    nuevaPassword: string,
+    confirmacion: string = nuevaPassword
+  ) {
     return this.request<{ mensaje?: string }>('POST', '/api/auth/reset-password', {
       correo,
       codigo,
       nuevaPassword,
+      confirmacion,
     });
   }
 

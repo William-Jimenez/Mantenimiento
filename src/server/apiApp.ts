@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express, { NextFunction, Request, Response } from 'express';
 import {
   SEED_ANALISIS_IA,
@@ -102,16 +103,61 @@ declare global {
   }
 }
 
-export function encodeSessionToken(usuarioId: number, perfil: PerfilUsuario): string {
-  return Buffer.from(JSON.stringify({ usuarioId, perfil }), 'utf-8').toString('base64url');
+const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+
+function getSessionSigningSecret(): string {
+  const configured = (process.env.SESSION_SECRET || process.env.JWT_SECRET || '').trim();
+  return configured.length >= 16 ? configured : EPHEMERAL_SESSION_SECRET;
 }
 
-export function decodeSessionToken(token: string): { usuarioId: number; perfil: PerfilUsuario } | null {
+export function encodeSessionToken(
+  usuarioId: number,
+  perfil: PerfilUsuario,
+  ttlMs: number = DEFAULT_SESSION_TTL_MS
+): string {
+  const iat = Date.now();
+  const exp = iat + ttlMs;
+  const payloadB64 = Buffer.from(
+    JSON.stringify({ usuarioId, perfil, iat, exp }),
+    'utf-8'
+  ).toString('base64url');
+  const sigB64 = crypto
+    .createHmac('sha256', getSessionSigningSecret())
+    .update(payloadB64)
+    .digest('base64url');
+  return `${payloadB64}.${sigB64}`;
+}
+
+export function decodeSessionToken(
+  token: string
+): { usuarioId: number; perfil: PerfilUsuario; exp: number } | null {
   try {
-    const raw = Buffer.from(token, 'base64url').toString('utf-8');
+    const parts = token.split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+    const [payloadB64, providedSig] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', getSessionSigningSecret())
+      .update(payloadB64)
+      .digest('base64url');
+    const a = Buffer.from(providedSig, 'utf-8');
+    const b = Buffer.from(expectedSig, 'utf-8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return null;
+    }
+    const raw = Buffer.from(payloadB64, 'base64url').toString('utf-8');
     const parsed = JSON.parse(raw);
-    if (typeof parsed?.usuarioId === 'number' && typeof parsed?.perfil === 'string') {
-      return parsed;
+    if (
+      typeof parsed?.usuarioId === 'number' &&
+      typeof parsed?.perfil === 'string' &&
+      typeof parsed?.exp === 'number' &&
+      parsed.exp > Date.now()
+    ) {
+      return {
+        usuarioId: parsed.usuarioId,
+        perfil: parsed.perfil as PerfilUsuario,
+        exp: parsed.exp,
+      };
     }
     return null;
   } catch {
@@ -196,7 +242,7 @@ export function createApiApp(
       if (decoded) {
         usuarioId = decoded.usuarioId;
       }
-    } else if (req.headers['x-user-id']) {
+    } else if (process.env.NODE_ENV !== 'production' && req.headers['x-user-id']) {
       const parsedId = Number(req.headers['x-user-id']);
       if (!Number.isNaN(parsedId)) {
         usuarioId = parsedId;
@@ -557,6 +603,21 @@ export function createApiApp(
         return;
       }
 
+      // Exigir código OTP previamente verificado y vigente antes de permitir el cambio de contraseña
+      const recoveryRecord = recoveryCodes.get(correo);
+      if (!recoveryRecord || !recoveryRecord.verificado || Date.now() > recoveryRecord.expiraEn) {
+        if (recoveryRecord && Date.now() > recoveryRecord.expiraEn) {
+          recoveryCodes.delete(correo);
+        }
+        res.status(403).json({
+          ok: false,
+          codigo: 'CODIGO_NO_VERIFICADO',
+          campo: 'codigo',
+          error: 'Debe verificar un código de recuperación vigente antes de restablecer la contraseña.',
+        });
+        return;
+      }
+
       const policyError = validarPoliticaPassword(nuevaPassword);
       if (policyError) {
         res.status(400).json({
@@ -582,6 +643,7 @@ export function createApiApp(
       usuario.debeCambiarPassword = false;
       usuario.intentosFallidos = 0;
       usuario.bloqueadoHasta = null;
+      recoveryCodes.delete(correo);
 
       res.json({
         ok: true,

@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createApiApp, createInitialBackendStore } from '../src/server/apiApp';
+import {
+  createApiApp,
+  createInitialBackendStore,
+  decodeSessionToken,
+  encodeSessionToken,
+} from '../src/server/apiApp';
 import { MaintenanceApiClient } from '../src/services/apiClient';
 import {
   buildCookiePreferences,
@@ -447,6 +452,99 @@ describe('Pruebas Funcionales del MVP, Resiliencia API y Despliegue Render', () 
     });
     assert.equal(cancelRes.ok, true);
     assert.equal(cancelRes.data?.estado, 'Cancelada');
+  });
+
+  it('endurece autenticación: exige firma HMAC-SHA256 con expiración, bloquea x-user-id en producción y exige OTP verificado de un solo uso en reset-password', async () => {
+    // 1. Token falsificado sin firma (formato base64url antiguo) es rechazado -> 401
+    const forgedUnsigned = Buffer.from(
+      JSON.stringify({ usuarioId: 1, perfil: 'ADMINISTRADOR' }),
+      'utf-8'
+    ).toString('base64url');
+    assert.equal(decodeSessionToken(forgedUnsigned), null);
+    const resForged = await fetch(`${baseUrl}/api/me`, {
+      headers: { Authorization: `Bearer ${forgedUnsigned}` },
+    });
+    assert.equal(resForged.status, 401);
+
+    // 2. Token firmado pero manipulado o expirado es rechazado -> 401
+    const validToken = encodeSessionToken(1, 'ADMINISTRADOR');
+    const tamperedToken = `${validToken.slice(0, -2)}AA`;
+    assert.equal(decodeSessionToken(tamperedToken), null);
+    const expiredToken = encodeSessionToken(1, 'ADMINISTRADOR', -5000);
+    assert.equal(decodeSessionToken(expiredToken), null);
+    const resExpired = await fetch(`${baseUrl}/api/me`, {
+      headers: { Authorization: `Bearer ${expiredToken}` },
+    });
+    assert.equal(resExpired.status, 401);
+
+    // 3. Header x-user-id es bloqueado en NODE_ENV=production -> 401
+    const prevEnv = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = 'production';
+      const resHeaderBypass = await fetch(`${baseUrl}/api/me`, {
+        headers: { 'x-user-id': '1' },
+      });
+      assert.equal(resHeaderBypass.status, 401);
+    } finally {
+      if (prevEnv === undefined) {
+        delete process.env.NODE_ENV;
+      } else {
+        process.env.NODE_ENV = prevEnv;
+      }
+    }
+
+    // 4. POST /api/auth/reset-password sin OTP verificado previo es bloqueado -> 403
+    const resResetNoOtp = await fetch(`${baseUrl}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        correo: 'mateo.rojas@empresa.com',
+        nuevaPassword: 'ClaveSinOtp2026',
+        confirmacion: 'ClaveSinOtp2026',
+      }),
+    });
+    assert.equal(resResetNoOtp.status, 403);
+    const noOtpJson = (await resResetNoOtp.json()) as { codigo?: string };
+    assert.equal(noOtpJson.codigo, 'CODIGO_NO_VERIFICADO');
+
+    // 5. Flujo legítimo de 3 pasos con OTP verificado funciona y consume el código (un solo uso)
+    const sendRes = await fetch(`${baseUrl}/api/auth/recovery/send-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ correo: 'mateo.rojas@empresa.com' }),
+    });
+    assert.equal(sendRes.status, 200);
+    const sendJson = (await sendRes.json()) as { codigoSimulado: string };
+
+    const verifyRes = await fetch(`${baseUrl}/api/auth/recovery/verify-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ correo: 'mateo.rojas@empresa.com', codigo: sendJson.codigoSimulado }),
+    });
+    assert.equal(verifyRes.status, 200);
+
+    const resetOk = await fetch(`${baseUrl}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        correo: 'mateo.rojas@empresa.com',
+        nuevaPassword: 'ClaveConOtpValido2026',
+        confirmacion: 'ClaveConOtpValido2026',
+      }),
+    });
+    assert.equal(resetOk.status, 200);
+
+    // 6. Reintentar reset-password con el mismo OTP ya consumido falla -> 403
+    const replayRes = await fetch(`${baseUrl}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        correo: 'mateo.rojas@empresa.com',
+        nuevaPassword: 'OtraClaveReplay2026',
+        confirmacion: 'OtraClaveReplay2026',
+      }),
+    });
+    assert.equal(replayRes.status, 403);
   });
 });
 

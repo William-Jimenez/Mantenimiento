@@ -23,5 +23,7 @@ services:
         fromDatabase:
           name: plataforma-mantenimiento-db
           property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
       - key: GEMINI_API_KEY
         sync: false
